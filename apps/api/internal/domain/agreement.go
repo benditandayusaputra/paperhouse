@@ -241,11 +241,13 @@ func AgreementPayload(a Agreement, v AgreementVersion) map[string]any {
 }
 
 type Notification struct {
-	ID     string
-	UserID string
-	Kind   string
-	Tone   string
-	Title  string
-	Body   string
-	Link   string
+	ID        string
+	UserID    string
+	Kind      string
+	Tone      string
+	Title     string
+	Body      string
+	Link      string
+	ReadAt    *time.Time
+	CreatedAt time.Time
 }

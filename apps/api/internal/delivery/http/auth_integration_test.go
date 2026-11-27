@@ -32,6 +32,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -90,7 +91,8 @@ func newHarness(t *testing.T) *harness {
 		},
 		Reference: postgres.NewReference(pool),
 		Applications: &applications.Service{
-			Repo: postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
+			Notify: postgres.NewNotifications(pool),
+			Repo:   postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
 			Files: postgres.NewFiles(pool), Tx: tx, Clock: clk,
 		},
 		Agreements: &agreements.Service{
@@ -105,6 +107,9 @@ func newHarness(t *testing.T) *harness {
 			Repo: postgres.NewPortfolios(pool), Entries: postgres.NewLogbook(pool), Agreements: postgres.NewAgreements(pool),
 			Users: users, Keys: postgres.NewSigningKeys(pool), Audit: postgres.NewAudit(pool), Signer: testSigner(t), Tx: tx, Clock: clk,
 			BaseURL: cfg.AppBaseURL,
+		},
+		Notifications: &notifications.Service{
+			Repo: postgres.NewNotifications(pool), Agreements: postgres.NewAgreements(pool), Entries: postgres.NewLogbook(pool), Clock: clk,
 		},
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,

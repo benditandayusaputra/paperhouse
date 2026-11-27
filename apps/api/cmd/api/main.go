@@ -31,6 +31,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -113,6 +114,11 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 	tx := postgres.NewTxManager(pool)
 	users := postgres.NewUsers(pool)
 
+	notifier := &notifications.Service{
+		Repo: postgres.NewNotifications(pool), Agreements: postgres.NewAgreements(pool), Entries: postgres.NewLogbook(pool), Clock: clk,
+	}
+	notifier.Start(ctx, time.Hour, func(err error) { logger.Error("log due reminders failed", "error", err) })
+
 	app := httpdelivery.NewRouter(httpdelivery.Deps{
 		Config:          cfg,
 		Logger:          logger,
@@ -133,7 +139,8 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 		},
 		Reference: postgres.NewReference(pool),
 		Applications: &applications.Service{
-			Repo: postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
+			Notify: postgres.NewNotifications(pool),
+			Repo:   postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
 			Files: postgres.NewFiles(pool), Tx: tx, Clock: clk,
 		},
 		Agreements: &agreements.Service{
@@ -149,6 +156,7 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 			Users: users, Keys: postgres.NewSigningKeys(pool), Audit: postgres.NewAudit(pool), Signer: sign, Tx: tx, Clock: clk,
 			BaseURL: cfg.AppBaseURL,
 		},
+		Notifications: notifier,
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: cfg.UploadDir}, Clock: clk, MaxUploadMB: cfg.MaxUploadMB,
 		},

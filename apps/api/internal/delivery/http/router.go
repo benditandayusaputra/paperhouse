@@ -21,6 +21,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -43,6 +44,7 @@ type Deps struct {
 	Agreements      *agreements.Service
 	Logbook         *logbook.Service
 	Portfolio       *portfolio.Service
+	Notifications   *notifications.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -86,6 +88,10 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Get("/me", signedIn, meH.Get)
 	v1.Post("/me/onboarding", signedIn, meH.Onboard)
 	v1.Patch("/me/view", signedIn, meH.SetView)
+
+	notificationsH := handler.Notifications{Service: deps.Notifications}
+	v1.Get("/notifications", signedIn, notificationsH.List)
+	v1.Post("/notifications/read", signedIn, notificationsH.MarkRead)
 
 	ref := handler.Reference{Source: deps.Reference}
 	v1.Get("/reference/credit-roles", ref.CreditRoles)

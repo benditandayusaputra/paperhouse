@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
@@ -39,7 +40,12 @@ type Files interface {
 	GetFile(ctx context.Context, id string) (domain.File, error)
 }
 
+type Notifier interface {
+	Notify(ctx context.Context, n domain.Notification) error
+}
+
 type Service struct {
+	Notify   Notifier
 	Repo     Repository
 	Projects Projects
 	Users    Users
@@ -178,7 +184,17 @@ func (s *Service) Apply(ctx context.Context, actor domain.Actor, needID string, 
 	in.StudentID = actor.UserID
 	in.SubmittedAt = s.Clock.Now()
 	in.MatchPercent = domain.MatchPercent(student.Skills, student.Program, need.Skills, project.Program)
-	if err := s.Repo.CreateApplication(ctx, in); err != nil {
+	err = s.Tx.WithinTx(ctx, func(ctx context.Context) error {
+		if err := s.Repo.CreateApplication(ctx, in); err != nil {
+			return err
+		}
+		return s.Notify.Notify(ctx, domain.Notification{
+			ID: usecase.NewID(), UserID: project.OwnerID, Kind: "application_submitted", Tone: "info",
+			Title: "New applicant for " + strings.ToLower(need.Title[:1]) + need.Title[1:], Body: student.Name + ", " + project.Title,
+			Link: "/owner/applicants?need=" + need.ID + "&app=" + in.ID,
+		})
+	})
+	if err != nil {
 		return domain.Application{}, err
 	}
 	return s.Repo.GetApplication(ctx, in.ID)
@@ -292,6 +308,12 @@ func (s *Service) Decide(ctx context.Context, actor domain.Actor, id, action str
 	return s.Repo.GetApplication(ctx, id)
 }
 
+var statusNotice = map[string]struct{ prefix, tone string }{
+	domain.AppShortlisted: {"Shortlisted for ", "info"},
+	domain.AppAccepted:    {"Accepted for ", "ok"},
+	domain.AppDeclined:    {"Not selected for ", "warn"},
+}
+
 func (s *Service) transition(ctx context.Context, a domain.Application, next string, at time.Time) error {
 	changed, err := s.Repo.UpdateApplicationStatus(ctx, a.ID, a.Status, next, at)
 	if err != nil {
@@ -300,7 +322,18 @@ func (s *Service) transition(ctx context.Context, a domain.Application, next str
 	if !changed {
 		return domain.ErrInvalidTransition
 	}
-	return nil
+	notice, ok := statusNotice[next]
+	if !ok {
+		return nil
+	}
+	title := a.Need.Title
+	if title != "" {
+		title = strings.ToLower(title[:1]) + title[1:]
+	}
+	return s.Notify.Notify(ctx, domain.Notification{
+		ID: usecase.NewID(), UserID: a.StudentID, Kind: "application_status", Tone: notice.tone,
+		Title: notice.prefix + title, Body: a.Project.Title, Link: "/student/applications",
+	})
 }
 
 type BulkResult struct {

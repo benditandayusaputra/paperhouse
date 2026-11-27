@@ -193,17 +193,10 @@ UPDATE agreements SET status = $2, active_version_no = $3, pending_version_no = 
 	return err
 }
 
-type Notifications struct {
-	pool *pgxpool.Pool
-}
-
-func NewNotifications(pool *pgxpool.Pool) *Notifications {
-	return &Notifications{pool: pool}
-}
-
-func (r *Notifications) Notify(ctx context.Context, n domain.Notification) error {
-	_, err := Conn(ctx, r.pool).Exec(ctx, `
-INSERT INTO notifications (id, user_id, kind, tone, title, body, link) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		n.ID, n.UserID, n.Kind, n.Tone, n.Title, n.Body, n.Link)
-	return err
+func (r *Agreements) ActiveAgreementIDs(ctx context.Context) ([]string, error) {
+	rows, err := Conn(ctx, r.pool).Query(ctx, `SELECT id FROM agreements WHERE active_version_no IS NOT NULL`)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
 }

@@ -21,11 +21,14 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/storage"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/testsupport/pgtest"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -52,7 +55,7 @@ func newHarness(t *testing.T) *harness {
 	pool, _ := pgtest.NewDatabase(t)
 	clk := &clock.Fixed{At: time.Date(2026, 11, 27, 3, 0, 0, 0, time.UTC)}
 	cfg := config.Config{
-		AppBaseURL: "http://web.test", DemoLoginEnabled: true, RateLimitAuthPerMin: 1000,
+		AppBaseURL: "http://web.test", DemoLoginEnabled: true, RateLimitAuthPerMin: 1000, MaxUploadMB: 10,
 		RefreshTokenTTL: 336 * time.Hour,
 	}
 	issuer, _ := token.NewIssuer(bytes.Repeat([]byte("j"), 32), 15*time.Minute)
@@ -73,6 +76,13 @@ func newHarness(t *testing.T) *harness {
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},
 		Reference: postgres.NewReference(pool),
+		Applications: &applications.Service{
+			Repo: postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
+			Files: postgres.NewFiles(pool), Tx: tx, Clock: clk,
+		},
+		Files: &files.Service{
+			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,
+		},
 	})
 	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk}
 	h.exec(`INSERT INTO campus_domains (domain, audience) VALUES ('student.demo.ac.id', 'students'), ('demo.ac.id', 'staff')`)
@@ -146,6 +156,8 @@ func (b *browser) do(method, path string, body any) response {
 	_ = json.Unmarshal(raw, &out.body)
 	return out
 }
+
+func jsonUnmarshal(raw []byte, v any) error { return json.Unmarshal(raw, v) }
 
 func (b *browser) primeCSRF() { b.do("GET", "/api/v1/config", nil) }
 

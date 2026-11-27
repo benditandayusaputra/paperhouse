@@ -21,10 +21,13 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/storage"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -126,6 +129,13 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},
 		Reference: postgres.NewReference(pool),
+		Applications: &applications.Service{
+			Repo: postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
+			Files: postgres.NewFiles(pool), Tx: tx, Clock: clk,
+		},
+		Files: &files.Service{
+			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: cfg.UploadDir}, Clock: clk, MaxUploadMB: cfg.MaxUploadMB,
+		},
 	})
 	logger.Info("api listening", "addr", cfg.Addr, "env", cfg.AppEnv)
 	return app.Listen(cfg.Addr, fiber.ListenConfig{GracefulContext: ctx, DisableStartupMessage: true})

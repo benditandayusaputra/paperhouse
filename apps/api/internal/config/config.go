@@ -35,6 +35,8 @@ type Config struct {
 	RefreshTokenTTL     time.Duration
 	RateLimitAuthPerMin int
 	IPHashSalt          string
+	UploadDir           string
+	MaxUploadMB         int
 	GeneratedSecrets    bool
 }
 
@@ -96,6 +98,8 @@ func Load() (Config, error) {
 		RefreshTokenTTL:     durationEnv("REFRESH_TOKEN_TTL", 336*time.Hour),
 		RateLimitAuthPerMin: intEnv("RATE_LIMIT_AUTH_PER_MIN", 10),
 		IPHashSalt:          os.Getenv("IP_HASH_SALT"),
+		UploadDir:           stringEnv("UPLOAD_DIR", "./.uploads"),
+		MaxUploadMB:         intEnv("MAX_UPLOAD_MB", 10),
 	}
 	if err := cfg.LogLevel.UnmarshalText([]byte(stringEnv("LOG_LEVEL", "info"))); err != nil {
 		errs = append(errs, fmt.Errorf("LOG_LEVEL: %w", err))

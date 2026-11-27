@@ -16,7 +16,9 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -33,6 +35,8 @@ type Deps struct {
 	Account         *account.Service
 	Projects        *projects.Service
 	Reference       handler.ReferenceSource
+	Applications    *applications.Service
+	Files           *files.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -42,6 +46,7 @@ func NewRouter(deps Deps) *fiber.App {
 		ProxyHeader:      fiber.HeaderXForwardedFor,
 		TrustProxy:       true,
 		TrustProxyConfig: fiber.TrustProxyConfig{Private: true, Loopback: true},
+		BodyLimit:        (max(deps.Config.MaxUploadMB, 1) + 1) << 20,
 	})
 	app.Use(requestid.New())
 	app.Use(middleware.Logging(deps.Logger))
@@ -84,6 +89,19 @@ func NewRouter(deps Deps) *fiber.App {
 	projectsH := handler.Projects{Service: deps.Projects}
 	v1.Get("/public/projects/:slug", projectsH.Public)
 
+	appsH := handler.Applications{Service: deps.Applications}
+	asStudent := middleware.RequireCap(domain.CapStudent)
+	v1.Get("/needs", signedIn, asStudent, appsH.Explore)
+	v1.Post("/needs/:needId/applications", signedIn, asStudent, appsH.Apply)
+	student := v1.Group("/student", signedIn, asStudent)
+	student.Get("/projects/:slug", appsH.StudentProject)
+	student.Get("/applications", appsH.Mine)
+	student.Post("/applications/:applicationId/withdraw", appsH.Withdraw)
+
+	filesH := handler.Files{Service: deps.Files}
+	v1.Post("/files", signedIn, uploadLimit(), filesH.Upload)
+	v1.Get("/files/:fileId", signedIn, filesH.Download)
+
 	owner := v1.Group("/owner", signedIn, middleware.RequireCap(domain.CapOwner))
 	owner.Get("/dashboard", projectsH.Dashboard)
 	owner.Get("/projects", projectsH.List)
@@ -96,7 +114,23 @@ func NewRouter(deps Deps) *fiber.App {
 	owner.Post("/projects/:projectId/needs", projectsH.AddNeed)
 	owner.Patch("/needs/:needId", projectsH.UpdateNeed)
 	owner.Delete("/needs/:needId", projectsH.DeleteNeed)
+	owner.Get("/needs/:needId/applications", appsH.Applicants)
+	owner.Post("/applications/bulk-decision", appsH.BulkDecide)
+	owner.Get("/applications/:applicationId", appsH.Applicant)
+	owner.Post("/applications/:applicationId/decision", appsH.Decide)
 	return app
+}
+
+func uploadLimit() fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:          20,
+		Expiration:   time.Hour,
+		KeyGenerator: func(c fiber.Ctx) string { return "upload:" + handler.ActorOf(c).UserID },
+		LimitReached: func(c fiber.Ctx) error {
+			c.Set(fiber.HeaderRetryAfter, "3600")
+			return &domain.Error{Code: "rate_limited", Message: "Too many uploads. Try again later."}
+		},
+	})
 }
 
 func rateLimit(perMinute int) fiber.Handler {

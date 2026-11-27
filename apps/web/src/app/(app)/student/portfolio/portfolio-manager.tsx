@@ -9,6 +9,7 @@ import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { plural, PortfolioPreview } from "@/components/domain/portfolio-preview";
 import { MockDataLabel, PrototypeLink } from "@/components/domain/prototype";
 import { displayUrl, QrImage } from "@/components/domain/qr-block";
+import { Alert } from "@/components/ui/alert";
 import { Badge, type BadgeStatus } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,6 +23,7 @@ import {
   useSignPortfolio,
   type PortfolioManager as Manager,
 } from "@/features/portfolio/queries";
+import { portfolioErrorMessage, portfolioMessages } from "@/features/portfolio/messages";
 import { errorCode } from "@/lib/api/errors";
 import { formatDate, formatHours, formatTime, shortHash } from "@/lib/format";
 
@@ -59,16 +61,23 @@ function Manage({ data }: { data: Manager }) {
   const setPublic = useSetPublicEntries();
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const active = data.link?.status === "active" ? data.link : null;
   const badge = signatureBadges[data.signatureStatus];
   const verified = data.entries.filter((e) => e.selectable);
-  const publicIds = data.entries.filter((e) => e.isPublic).map((e) => e.entryId);
+  const publicIds = verified.filter((e) => e.isPublic).map((e) => e.entryId);
+  const signError = sign.error && <FieldError>{portfolioErrorMessage(sign.error)}</FieldError>;
 
   const copy = async () => {
     if (!active?.url) return;
-    await navigator.clipboard.writeText(active.url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(active.url);
+      setCopyFailed(false);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopyFailed(true);
+    }
   };
 
   const toggle = (entryId: string, on: boolean) =>
@@ -94,6 +103,14 @@ function Manage({ data }: { data: Manager }) {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex flex-col gap-6">
+          {data.mode === "never" && (
+            <Alert tone="warning" title="Your portfolio is set to never public">
+              {portfolioMessages.portfolio_mode_never}{" "}
+              <Link href="/profile" className="font-medium text-paper-blue underline">
+                Open profile
+              </Link>
+            </Alert>
+          )}
           <Card className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-h3">Share</h2>
@@ -111,19 +128,24 @@ function Manage({ data }: { data: Manager }) {
             </div>
             {active ? (
               <>
-                <Field label="Your link">
-                  <div className="flex gap-2">
+                <div className="flex items-end gap-2">
+                  <Field label="Your link" className="min-w-0 grow">
                     <Input readOnly value={displayUrl(active.url ?? "")} className="font-mono" />
-                    <Button variant="secondary" onClick={copy}>
-                      {copied ? (
-                        <Check aria-hidden size={20} strokeWidth={1.75} />
-                      ) : (
-                        <Copy aria-hidden size={20} strokeWidth={1.75} />
-                      )}
-                      {copied ? "Copied" : "Copy"}
-                    </Button>
-                  </div>
-                </Field>
+                  </Field>
+                  <Button variant="secondary" onClick={copy}>
+                    {copied ? (
+                      <Check aria-hidden size={20} strokeWidth={1.75} />
+                    ) : (
+                      <Copy aria-hidden size={20} strokeWidth={1.75} />
+                    )}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </div>
+                {copyFailed && (
+                  <FieldError>
+                    We could not copy the link. Select it and copy it yourself.
+                  </FieldError>
+                )}
                 <div className="flex flex-wrap items-start gap-4">
                   <QrImage
                     src={`/api/v1/student/portfolio/qr.svg?slug=${active.slug}`}
@@ -175,6 +197,7 @@ function Manage({ data }: { data: Manager }) {
                   <Signature aria-hidden size={20} strokeWidth={1.75} />
                   Sign and create link
                 </Button>
+                {signError}
                 {data.link?.status === "revoked" && (
                   <PrototypeLink href={`/verify/${data.link.slug}`}>
                     Prototype: see what a verifier sees
@@ -230,7 +253,7 @@ function Manage({ data }: { data: Manager }) {
                 </Button>
               </div>
             )}
-            {sign.error && <FieldError>{sign.error.message}</FieldError>}
+            {active && signError}
           </Card>
 
           <Card className="flex flex-col gap-3">
@@ -261,12 +284,13 @@ function Manage({ data }: { data: Manager }) {
                       <span className="shrink-0 font-semibold">{formatHours(entry.minutes)}</span>
                     </label>
                   ) : (
-                    <div className="flex min-h-11 items-center gap-3 py-2 text-body-sm text-text-muted">
+                    <label className="flex min-h-11 items-center gap-3 py-2 text-body-sm text-text-muted">
                       <input
                         type="checkbox"
-                        disabled
-                        aria-label={`Week ${entry.weekNo} not verified`}
-                        className="size-5 shrink-0"
+                        checked={entry.isPublic}
+                        disabled={!entry.isPublic || setPublic.isPending}
+                        onChange={() => setPublic.mutate(publicIds)}
+                        className="size-5 shrink-0 accent-paper-blue"
                       />
                       <span className="min-w-0 grow">
                         Week {entry.weekNo} ·{" "}
@@ -277,12 +301,12 @@ function Manage({ data }: { data: Manager }) {
                             : "Draft, not submitted"}
                       </span>
                       <Badge status={entry.status} />
-                    </div>
+                    </label>
                   )}
                 </li>
               ))}
             </ul>
-            {setPublic.error && <FieldError>{setPublic.error.message}</FieldError>}
+            {setPublic.error && <FieldError>{portfolioErrorMessage(setPublic.error)}</FieldError>}
           </Card>
         </div>
 
@@ -304,7 +328,7 @@ function Manage({ data }: { data: Manager }) {
           description={`Anyone who opens ${displayUrl(active.url ?? "")} or scans its QR code will see "This link was revoked by the student". Your entries stay in your logbook. You can create a new link later; it gets a new QR code.`}
           confirmLabel="Revoke link"
           pending={revoke.isPending}
-          error={revoke.error && <FieldError>{revoke.error.message}</FieldError>}
+          error={revoke.error && <FieldError>{portfolioErrorMessage(revoke.error)}</FieldError>}
           onConfirm={() => revoke.mutate(undefined, { onSuccess: () => setConfirming(false) })}
         />
       )}

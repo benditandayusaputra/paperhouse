@@ -43,7 +43,11 @@ describe("TopBar", () => {
   test("shows Post a need only for owners", () => {
     const { rerender } = render(<TopBar role="owner" title="Home" unreadCount={3} />);
     expect(screen.getByRole("link", { name: "Post a need" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Notifications, 3 unread" })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Notifications, 3 unread" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Notifications, 3 unread" })).toHaveAttribute(
+      "href",
+      "/notifications",
+    );
     rerender(<TopBar role="student" title="Home" />);
     expect(screen.queryByRole("link", { name: "Post a need" })).not.toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveAttribute("name", "q");

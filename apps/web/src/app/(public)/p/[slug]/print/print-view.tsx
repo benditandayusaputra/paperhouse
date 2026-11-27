@@ -2,17 +2,15 @@
 
 import { Ban, ChevronLeft, Printer } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { BrandMark } from "@/components/layout/brand";
 import { degreeLabels, roleLabel } from "@/components/domain/credit";
-import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { MockDataLabel } from "@/components/domain/prototype";
 import { displayUrl, QrImage } from "@/components/domain/qr-block";
 import { VerificationSeal } from "@/components/domain/verification-seal";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { usePublicPortfolio } from "@/features/portfolio/queries";
-import { PublicLoadError } from "@/features/portfolio/public-states";
+import { publicLink, publicQrSrc } from "@/features/portfolio/links";
+import type { PublicPortfolio } from "@/features/portfolio/queries";
 import {
   formatDate,
   formatDateRange,
@@ -20,31 +18,15 @@ import {
   formatWeeklyHours,
   shortHash,
 } from "@/lib/format";
-import { absoluteUrl, studentMeta } from "../portfolio-view";
+import { studentMeta } from "../portfolio-view";
 
 const printCss =
   "@media print { body > div > header, body > div > footer { display: none !important; } }";
 
 const cell = "border border-border px-3 py-2 text-left";
 
-export function PrintView() {
-  const { slug } = useParams<{ slug: string }>();
-  const portfolio = usePublicPortfolio(slug);
-  if (portfolio.isPending) {
-    return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <PageSkeleton label="Loading portfolio" />
-      </main>
-    );
-  }
-  if (portfolio.isError) {
-    return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-10">
-        <PublicLoadError prefix="POR" error={portfolio.error} onRetry={() => portfolio.refetch()} />
-      </main>
-    );
-  }
-  if (portfolio.data.status === "revoked") {
+export function PrintView({ data }: { data: PublicPortfolio }) {
+  if (data.status === "revoked") {
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-10">
         <EmptyState
@@ -55,9 +37,8 @@ export function PrintView() {
       </main>
     );
   }
-  const data = portfolio.data;
   const signedAt = data.signature?.signedAt;
-  const link = absoluteUrl(`/p/${data.slug}`);
+  const link = publicLink(data.verifyUrl, data.slug);
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 print:max-w-none print:p-0">
       <style>{printCss}</style>
@@ -179,7 +160,11 @@ export function PrintView() {
           );
         })}
         <div className="flex items-center gap-6 rounded-card border border-border p-5 break-inside-avoid">
-          <QrImage alt="QR code for the verify page" className="size-28" />
+          <QrImage
+            src={publicQrSrc(data.slug)}
+            alt="QR code for the verify page"
+            className="size-28"
+          />
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-h3 text-ink-navy">Scan to verify</span>
             <span className="text-body-sm">

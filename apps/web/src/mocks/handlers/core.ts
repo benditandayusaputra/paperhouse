@@ -29,6 +29,10 @@ export const handlers = [
     setMockPersona(persona);
     return HttpResponse.json({ data: personas[persona] });
   }),
+  http.get(api("/notifications"), () =>
+    HttpResponse.json({ data: [], meta: { page: 1, pageSize: 20, total: 0, unread: 0 } }),
+  ),
+  http.post(api("/notifications/read"), () => new HttpResponse(null, { status: 204 })),
   http.post(api("/auth/refresh"), () => new HttpResponse(null, { status: 204 })),
   http.post(api("/auth/logout"), () => new HttpResponse(null, { status: 204 })),
 ];

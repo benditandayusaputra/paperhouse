@@ -32,7 +32,12 @@ export function ChangeDiffTable({
       {groupDiffs(diffs).map(({ context, rows }) => (
         <div key={context} className="flex flex-col gap-3">
           {context && <p className="text-body-sm text-text-muted">{context}</p>}
-          <div className="overflow-x-auto rounded-control border border-border">
+          <div
+            role="region"
+            aria-label={context || "What changed"}
+            tabIndex={0}
+            className="overflow-x-auto rounded-control border border-border"
+          >
             <table className="w-full min-w-96 border-collapse text-left text-body-sm">
               <thead className="bg-canvas text-caption text-text-muted">
                 <tr>

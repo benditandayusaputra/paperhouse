@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAs } from "./support/auth";
-import { activeAgreement, jakartaDate, owner, student } from "./support/api";
+import { activeAgreement, apiCall, jakartaDate, owner, student } from "./support/api";
+import { expectNoSeriousA11yViolations } from "./support/axe";
 
 test("J4 student logs a week, owner returns with a note, student resubmits, owner verifies", async ({
   page,
@@ -12,6 +13,7 @@ test("J4 student logs a week, owner returns with a note, student resubmits, owne
 
   await page.goto(logbook);
   await expect(page.getByRole("heading", { name: "No entries yet" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "C7 empty");
   await page.getByRole("button", { name: "Log your first week" }).click();
   const form = page.getByRole("form", { name: "New entry" });
   await form.getByLabel("Date", { exact: true }).fill(jakartaDate(0));
@@ -21,10 +23,13 @@ test("J4 student logs a week, owner returns with a note, student resubmits, owne
   await form.getByRole("button", { name: "Submit entry" }).click();
   await expect(page.getByText(`Waiting for ${owner} to verify.`)).toBeVisible();
   await expect(page.getByText(description)).toHaveCount(2);
+  await expectNoSeriousA11yViolations(page, "C7");
 
   await signInAs(page, "owner");
   await page.goto("/owner/verify");
   const card = page.getByRole("article").filter({ hasText: description });
+  await expect(card).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "D6");
   await card.getByRole("button", { name: "Return" }).click();
   await card
     .getByRole("textbox", { name: "Note to Nadia (required to return)" })
@@ -66,4 +71,32 @@ test("J4 student logs a week, owner returns with a note, student resubmits, owne
   await signInAs(page, "student");
   await page.goto(logbook);
   await expect(page.getByText(new RegExp(`Verified by ${owner} on`))).toBeVisible();
+});
+
+test("F5.4 owner selects two entries and verifies them in bulk", async ({ page }, testInfo) => {
+  const stamp = `${testInfo.project.name} ${Date.now()}`;
+  const { agreementId } = await activeAgreement(page, stamp, 21);
+  const descriptions = [-14, -7].map((days) => ({ days, text: `Bulk week ${days} ${stamp}` }));
+  for (const { days, text } of descriptions) {
+    await apiCall(page, "POST", `/student/agreements/${agreementId}/entries`, {
+      workDate: jakartaDate(days),
+      minutes: 180,
+      role: "investigation",
+      description: text,
+      submit: true,
+    });
+  }
+
+  await signInAs(page, "owner");
+  await page.goto("/owner/verify");
+  for (const { text } of descriptions) {
+    const card = page.getByRole("article").filter({ hasText: text });
+    await card.getByRole("checkbox", { name: /^Select / }).check();
+  }
+  await expect(page.getByText("2 selected")).toBeVisible();
+  await page.getByRole("button", { name: "Verify selected" }).click();
+  await expect(page.getByText("2 entries verified and signed.")).toBeVisible();
+  for (const { text } of descriptions) {
+    await expect(page.getByRole("article").filter({ hasText: text })).toBeHidden();
+  }
 });

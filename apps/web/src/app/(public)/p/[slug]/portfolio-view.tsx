@@ -2,11 +2,9 @@
 
 import { BadgeCheck, Check, Copy, Info, Printer, ScanQrCode, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useState } from "react";
 import { CreditRoleChip } from "@/components/domain/credit-role-chip";
 import { roleLabel } from "@/components/domain/credit";
-import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { MockDataLabel } from "@/components/domain/prototype";
 import { displayUrl, QrImage } from "@/components/domain/qr-block";
 import { recordSurface } from "@/components/domain/record-card";
@@ -14,14 +12,10 @@ import { Stat } from "@/components/domain/stat-card";
 import { SealBlock, VerificationSeal } from "@/components/domain/verification-seal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { usePublicPortfolio, type PublicPortfolio } from "@/features/portfolio/queries";
-import { PublicLoadError } from "@/features/portfolio/public-states";
+import { publicLink, publicQrSrc } from "@/features/portfolio/links";
+import type { PublicPortfolio } from "@/features/portfolio/queries";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatHours, formatWeeklyHours } from "@/lib/format";
-
-export function absoluteUrl(path: string) {
-  return typeof window === "undefined" ? path : `${window.location.origin}${path}`;
-}
 
 export function studentMeta(student: PublicPortfolio["student"]) {
   const place = [student.faculty, student.campus].filter(Boolean).join(", ");
@@ -30,25 +24,9 @@ export function studentMeta(student: PublicPortfolio["student"]) {
     .join(" · ");
 }
 
-export function PortfolioView() {
-  const { slug } = useParams<{ slug: string }>();
-  const portfolio = usePublicPortfolio(slug);
-  if (portfolio.isPending) {
-    return (
-      <main className="mx-auto w-full max-w-content px-4 py-10 md:px-6">
-        <PageSkeleton label="Loading portfolio" />
-      </main>
-    );
-  }
-  if (portfolio.isError) {
-    return (
-      <main className="mx-auto w-full max-w-content px-4 py-10 md:px-6">
-        <PublicLoadError prefix="POR" error={portfolio.error} onRetry={() => portfolio.refetch()} />
-      </main>
-    );
-  }
-  if (portfolio.data.status === "revoked") return <Revoked slug={slug} />;
-  return <Portfolio data={portfolio.data} />;
+export function PortfolioView({ data }: { data: PublicPortfolio }) {
+  if (data.status === "revoked") return <Revoked slug={data.slug} />;
+  return <Portfolio data={data} />;
 }
 
 function Revoked({ slug }: { slug: string }) {
@@ -71,7 +49,7 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
   const [copied, setCopied] = useState(false);
   const valid = data.status === "valid";
   const signedAt = data.signature?.signedAt;
-  const link = absoluteUrl(`/p/${data.slug}`);
+  const link = publicLink(data.verifyUrl, data.slug);
   const copy = async () => {
     await navigator.clipboard.writeText(link);
     setCopied(true);
@@ -226,6 +204,7 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
               Scan to verify
             </span>
             <QrImage
+              src={publicQrSrc(data.slug)}
               alt="QR code that opens the verify page for this portfolio"
               className="size-48"
             />

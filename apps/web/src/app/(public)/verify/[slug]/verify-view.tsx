@@ -2,10 +2,8 @@
 
 import { CircleCheck, CircleX, Info } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { ChangeDiffTable } from "@/components/domain/change-diff-table";
 import { CreditRoleChip } from "@/components/domain/credit-role-chip";
-import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { MockDataLabel, PrototypeBar, PrototypeLink } from "@/components/domain/prototype";
 import { displayUrl } from "@/components/domain/qr-block";
 import { recordSurface } from "@/components/domain/record-card";
@@ -16,17 +14,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PublicLoadError } from "@/features/portfolio/public-states";
-import { useVerifyResult, type VerifyResult } from "@/features/verify/queries";
+import type { VerifyResult } from "@/features/verify/queries";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatHours, formatTime, shortHash } from "@/lib/format";
-
-const fallbackHeadlines: Record<VerifyResult["status"], string> = {
-  valid: "This record is genuine",
-  changed: "This record changed after it was signed",
-  revoked: "This link was revoked by the student",
-  invalid_signature: "This record's signature does not match",
-};
 
 const algorithmLabels = { ed25519: "Ed25519 key", "ml-dsa-65": "ML-DSA-65 key" } as const;
 
@@ -34,18 +24,10 @@ function dateTime(value: string) {
   return `${formatDate(value)}, ${formatTime(value)}`;
 }
 
-export function VerifyView() {
-  const { slug } = useParams<{ slug: string }>();
-  const result = useVerifyResult(slug);
+export function VerifyView({ slug, data }: { slug: string; data: VerifyResult }) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-10 pb-16">
-      {result.isPending ? (
-        <PageSkeleton label="Checking the record" />
-      ) : result.isError ? (
-        <PublicLoadError prefix="VFY" error={result.error} onRetry={() => result.refetch()} />
-      ) : (
-        <Result slug={slug} data={result.data} />
-      )}
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-10 pb-16">
+      <Result slug={slug} data={data} />
     </main>
   );
 }
@@ -72,7 +54,7 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
         ) : (
           <Badge status="notValid" icon={CircleX} />
         )}
-        <h1 className="text-h2 md:text-h1">{data.headline ?? fallbackHeadlines[data.status]}</h1>
+        <h1 className="text-h2 md:text-h1">{data.headline}</h1>
         {data.subline && <p className="max-w-md text-text-muted">{data.subline}</p>}
       </section>
 

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signInAs } from "./support/auth";
 import { applyAsStudent, decide, jakartaDate, publishAssistantNeed, student } from "./support/api";
+import { expectNoSeriousA11yViolations } from "./support/axe";
 
 test("J3 owner drafts and sends, student requests a change, owner sends v2, both see Active v2", async ({
   page,
@@ -19,6 +20,7 @@ test("J3 owner drafts and sends, student requests a change, owner sends v2, both
   const agreementId = agreementPath.split("/").pop();
 
   await expect(page.getByText("Draft of version 1")).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "D5");
   await page.getByRole("spinbutton", { name: "Hours per week" }).fill("8");
   await page.getByLabel("Start", { exact: true }).fill(jakartaDate(7));
   await page.getByLabel("End", { exact: true }).fill(jakartaDate(62));
@@ -30,6 +32,7 @@ test("J3 owner drafts and sends, student requests a change, owner sends v2, both
   await signInAs(page, "student");
   await page.goto(`/student/agreements/${agreementId}`);
   await expect(page.getByText("Awaiting your approval")).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "C6");
   await page.goto(`/student/logbook?agreement=${agreementId}`);
   await expect(page.getByText("Agreement not active yet")).toBeVisible();
   await page.goto(`/student/agreements/${agreementId}`);

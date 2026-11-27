@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  bulkFailureText,
+  useBulkVerify,
   useReturnEntry,
   useVerifyEntry,
   useVerifyQueue,
@@ -44,6 +46,9 @@ export function VerifyQueue() {
   const queue = useVerifyQueue();
   const { mutateAsync: verifyAsync } = useVerifyEntry();
   const returnEntry = useReturnEntry();
+  const bulk = useBulkVerify();
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [bulkReport, setBulkReport] = useState<{ verified: number; failures: string[] }>();
   const [hidden, setHidden] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [returningId, setReturningId] = useState<string | null>(null);
@@ -56,6 +61,15 @@ export function VerifyQueue() {
   const items = (queue.data?.data ?? []).filter((item) => !hidden.includes(item.entry.id));
   const selected = items.find((item) => item.entry.id === selectedId) ?? items[0];
   const meta = queue.data?.meta;
+  const checkedItems = items.filter((item) => checked.has(item.entry.id));
+
+  const toggleChecked = (id: string, on: boolean) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
 
   const commit = useCallback(async () => {
     const pending = pendingRef.current;
@@ -105,6 +119,23 @@ export function VerifyQueue() {
     setToast(null);
     setHidden((ids) => ids.filter((id) => id !== pending.item.entry.id));
     setSelectedId(pending.item.entry.id);
+  };
+
+  const verifySelected = async () => {
+    await commit();
+    setBulkReport(undefined);
+    const byId = new Map(checkedItems.map((item) => [item.entry.id, item]));
+    bulk.mutate([...byId.keys()], {
+      onSuccess: (results) => {
+        setChecked(new Set());
+        setBulkReport({
+          verified: results.filter((r) => r.ok).length,
+          failures: results
+            .filter((r) => !r.ok)
+            .map((r) => bulkFailureText(byId.get(r.id)!, r.errorCode)),
+        });
+      },
+    });
   };
 
   const submitReturn = async (item: QueueItem, note: string) => {
@@ -225,6 +256,46 @@ export function VerifyQueue() {
         )}
       </div>
 
+      {checkedItems.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-blue-100 bg-blue-50 px-3 py-2">
+          <span className="text-body-sm font-medium text-ink-navy">
+            {checkedItems.length} selected
+          </span>
+          <div className="flex gap-2">
+            <Button variant="tertiary" size="sm" onClick={() => setChecked(new Set())}>
+              Clear
+            </Button>
+            <Button size="sm" loading={bulk.isPending} onClick={verifySelected}>
+              <CircleCheck aria-hidden size={16} strokeWidth={1.75} />
+              Verify selected
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
+        {bulkReport && bulkReport.verified > 0 && (
+          <Alert tone="success">
+            {bulkReport.verified} {bulkReport.verified === 1 ? "entry" : "entries"} verified and
+            signed.
+          </Alert>
+        )}
+        {bulkReport && bulkReport.failures.length > 0 && (
+          <Alert tone="error" title="Some entries were not verified">
+            <ul className="flex flex-col gap-1">
+              {bulkReport.failures.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
+        {bulk.isError && (
+          <Alert tone="error" title="Nothing was verified">
+            {bulk.error.message}
+          </Alert>
+        )}
+      </div>
+
       {verifyError && (
         <Alert tone="error" title="Not verified">
           {verifyError}
@@ -291,6 +362,8 @@ export function VerifyQueue() {
               }}
               onCancelReturn={() => setReturningId(null)}
               onReturn={(note) => submitReturn(item, note)}
+              checked={checked.has(item.entry.id)}
+              onCheckedChange={(on) => toggleChecked(item.entry.id, on)}
             />
           ))}
         </div>

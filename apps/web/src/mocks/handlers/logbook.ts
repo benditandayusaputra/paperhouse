@@ -91,6 +91,17 @@ const now = () => new Date().toISOString();
 const entryNotFound = () => apiError(404, "not_found", "We could not find this entry.");
 const findEntry = (id: unknown) => story.entries.find((e) => e.id === String(id));
 
+function verify(entry: Entry) {
+  story.queueCounts.verified += 1;
+  return setCurrent(entry, {
+    ...entry.current,
+    status: "verified",
+    verifiedBy: owner,
+    verifiedAt: now(),
+    contentHash: fakeHash(`${entry.id}:${entry.current.versionNo}`),
+  });
+}
+
 export const handlers: HttpHandler[] = [
   http.get(apiPath("/student/agreements/:id/entries"), async ({ params }) => {
     const state = await viewStateResponse();
@@ -235,16 +246,18 @@ export const handlers: HttpHandler[] = [
     if (!entry) return entryNotFound();
     if (entry.status !== "pending")
       return apiError(409, "invalid_transition", "This action is not possible right now.");
-    story.queueCounts.verified += 1;
-    return HttpResponse.json({
-      data: setCurrent(entry, {
-        ...entry.current,
-        status: "verified",
-        verifiedBy: owner,
-        verifiedAt: now(),
-        contentHash: fakeHash(`${entry.id}:${entry.current.versionNo}`),
-      }),
+    return HttpResponse.json({ data: verify(entry) });
+  }),
+  http.post(apiPath("/owner/entries/bulk-verify"), async ({ request }) => {
+    const { ids } = (await request.json()) as { ids: string[] };
+    const data = ids.map((id) => {
+      const entry = findEntry(id);
+      if (!entry) return { id, ok: false, errorCode: "not_found" };
+      if (entry.status !== "pending") return { id, ok: false, errorCode: "invalid_transition" };
+      verify(entry);
+      return { id, ok: true };
     });
+    return HttpResponse.json({ data });
   }),
   http.post(apiPath("/owner/entries/:id/return"), async ({ params, request }) => {
     const entry = findEntry(params.id);

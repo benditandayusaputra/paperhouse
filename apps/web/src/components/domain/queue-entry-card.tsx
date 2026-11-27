@@ -32,6 +32,8 @@ type QueueEntryCardProps = {
   onStartReturn: () => void;
   onCancelReturn: () => void;
   onReturn: (note: string) => void;
+  checked?: boolean;
+  onCheckedChange?: (on: boolean) => void;
   ref?: Ref<HTMLElement>;
 };
 
@@ -46,6 +48,8 @@ export function QueueEntryCard({
   onStartReturn,
   onCancelReturn,
   onReturn,
+  checked,
+  onCheckedChange,
   ref,
 }: QueueEntryCardProps) {
   const { entry, student, agreementRole } = item;
@@ -68,6 +72,17 @@ export function QueueEntryCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pr-4">
         <div className="flex items-center gap-3">
+          {onCheckedChange && (
+            <label className="-m-3 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+              <input
+                type="checkbox"
+                aria-label={`Select ${student.name}, week ${entry.weekNo}`}
+                checked={Boolean(checked)}
+                onChange={(e) => onCheckedChange(e.target.checked)}
+                className="size-5 accent-paper-blue"
+              />
+            </label>
+          )}
           <Avatar initials={student.initials} />
           <div className="flex flex-col">
             <span className="text-body-sm font-semibold">

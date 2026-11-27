@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { NotificationsMenu, notificationsLabel } from "@/features/notifications/notifications-menu";
 import { cn } from "@/lib/cn";
 import { BrandMark } from "./brand";
 import { searchPlaceholders, type Role } from "./nav";
@@ -15,9 +16,8 @@ type TopBarProps = {
 };
 
 function NotificationsLink({ unreadCount }: { unreadCount: number }) {
-  const label = unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications";
   return (
-    <IconButton asChild aria-label={label} count={unreadCount}>
+    <IconButton asChild aria-label={notificationsLabel(unreadCount)} count={unreadCount}>
       <Link href="/notifications">
         <Bell aria-hidden strokeWidth={1.75} />
       </Link>
@@ -55,7 +55,7 @@ export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps)
           </form>
         )}
         <div className="grow" />
-        <NotificationsLink unreadCount={unreadCount} />
+        <NotificationsMenu unreadCount={unreadCount} />
         {role === "owner" && (
           <Button asChild>
             <Link href="/owner/projects/new">

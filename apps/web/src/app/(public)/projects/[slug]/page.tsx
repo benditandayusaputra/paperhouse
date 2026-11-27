@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ProjectBody } from "@/components/domain/project-body";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShareButton } from "@/features/projects/share-button";
+import { StudentRedirect } from "@/features/projects/student-redirect";
 import { serverApi } from "@/lib/api/server";
 
 async function getProject(slug: string) {
@@ -43,6 +44,7 @@ async function PublicProject({ params }: { params: Promise<{ slug: string }> }) 
           </span>
         </div>
       </div>
+      <StudentRedirect slug={project.slug} />
       <main id="main" className="mx-auto w-full max-w-content px-4 pt-10 pb-20 md:px-6">
         <ProjectBody project={project} mode="public" headerActions={<ShareButton />} />
       </main>

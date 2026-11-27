@@ -3,7 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
+  fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
+  timeout: 60_000,
   reporter: [["html", { open: "never" }], ["list"]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000",

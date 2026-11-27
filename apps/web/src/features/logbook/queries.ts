@@ -105,6 +105,27 @@ export function useVerifyEntry() {
   });
 }
 
+export function useBulkVerify() {
+  const invalidate = useInvalidateLogbook();
+  return useMutation({
+    mutationFn: async (ids: string[]) =>
+      unwrap(await api.POST("/owner/entries/bulk-verify", { body: { ids } })).data,
+    onSettled: invalidate,
+  });
+}
+
+const bulkReasons: Record<string, string> = {
+  cannot_verify_own_entry: "you cannot verify your own entry",
+  forbidden: "it is not in your projects",
+  not_found: "it no longer exists",
+  invalid_transition: "it is no longer waiting for verification",
+};
+
+export function bulkFailureText(item: QueueItem, errorCode?: string) {
+  const reason = bulkReasons[errorCode ?? ""] ?? "something went wrong, try again";
+  return `Week ${item.entry.weekNo} for ${item.student.name} was not verified: ${reason}.`;
+}
+
 export function verifyOnPageHide(entryId: string) {
   const token = readCookie("ph_csrf");
   void fetch(`/api/v1/owner/entries/${entryId}/verify`, {

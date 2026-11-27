@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signInAs } from "./support/auth";
+import { expectNoSeriousA11yViolations } from "./support/axe";
 
 function isoDateFromToday(days: number) {
   const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
@@ -23,6 +24,7 @@ test("J1 owner publishes a project and the public page shows the need", async ({
 
   await expect(page).toHaveURL(/\/owner\/projects\/[0-9a-f-]+\/edit\?step=2/);
   await expect(page.getByRole("heading", { name: "Add a need" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "D3");
 
   await page.getByRole("textbox", { name: "Role title" }).fill(needTitle);
   await page.getByRole("button", { name: "Investigation" }).click();
@@ -49,4 +51,5 @@ test("J1 owner publishes a project and the public page shows the need", async ({
   await expect(page.getByRole("heading", { level: 1, name: projectTitle })).toBeVisible();
   await expect(page.getByRole("heading", { name: needTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in to apply" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "A2");
 });

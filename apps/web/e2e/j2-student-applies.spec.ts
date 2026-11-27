@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./support/auth";
+import { expectNoSeriousA11yViolations } from "./support/axe";
 
 const apiURL = process.env.E2E_API_URL ?? "";
 
@@ -50,12 +51,14 @@ const motivation =
 test("J2 student finds a need on Explore, sees the match and applies", async ({
   page,
 }, testInfo) => {
-  const { projectTitle, needTitle } = await publishAssistantNeed(
+  const { projectTitle, needTitle, slug } = await publishAssistantNeed(
     page,
     `${testInfo.project.name} ${Date.now()}`,
   );
 
   await signInAs(page, "student");
+  await page.goto(`/projects/${slug}`);
+  await expect(page).toHaveURL(new RegExp(`/student/projects/${slug}$`));
   await page.goto("/student/explore");
   const search = page.getByRole("searchbox", { name: "Search needs" });
   await search.fill(projectTitle);
@@ -64,10 +67,12 @@ test("J2 student finds a need on Explore, sees the match and applies", async ({
   const card = page.getByRole("article").filter({ hasText: projectTitle });
   await expect(card.getByRole("heading", { name: needTitle })).toBeVisible();
   await expect(card.getByText(/\d+% skill match/)).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "C2");
 
   await card.getByRole("link", { name: `Apply: ${needTitle}` }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByText(projectTitle)).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "C4");
   await sheet.getByRole("textbox", { name: "Motivation" }).fill(motivation);
   await sheet.getByRole("checkbox", { name: /Share my profile/ }).check();
   await sheet.getByRole("button", { name: "Submit application" }).click();
@@ -78,6 +83,7 @@ test("J2 student finds a need on Explore, sees the match and applies", async ({
   const application = page.getByRole("article", { name: needTitle });
   await expect(application.getByText("Submitted").first()).toBeVisible();
   await expect(application.getByRole("button", { name: "Withdraw" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "C5");
 });
 
 test("J2 owner accepts on D4 and the student sees Accepted", async ({ page }, testInfo) => {
@@ -100,6 +106,7 @@ test("J2 owner accepts on D4 and the student sees Accepted", async ({ page }, te
   await page.getByRole("button", { name: "Nadia Putri" }).click();
   const panel = page.getByRole("dialog", { name: "Nadia Putri" });
   await expect(panel.getByText("Shown after you accept")).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "D4");
   await panel.getByRole("button", { name: "Accept and draft agreement" }).click();
   await expect(panel.getByRole("link", { name: "Open agreement draft" })).toHaveAttribute(
     "href",

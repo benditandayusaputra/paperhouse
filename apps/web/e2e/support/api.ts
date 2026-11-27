@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { signInAs } from "./auth";
+import { signInAs, type Persona } from "./auth";
 
 const apiURL = process.env.E2E_API_URL ?? "";
 const day = 24 * 60 * 60 * 1000;
@@ -54,8 +54,8 @@ export async function publishAssistantNeed(page: Page, stamp: string) {
   return { projectTitle, needTitle, needId: need.id };
 }
 
-export async function applyAsStudent(page: Page, needId: string) {
-  await signInAs(page, "student");
+export async function applyAsStudent(page: Page, needId: string, persona: Persona = "student") {
+  await signInAs(page, persona);
   return apiCall<{ id: string }>(page, "POST", `/needs/${needId}/applications`, {
     motivation:
       "I counted seats for a campus survey last term and cleaned the data in Python, so I can help.",
@@ -76,9 +76,14 @@ export async function decide(page: Page, applicationId: string, action: "shortli
   );
 }
 
-export async function activeAgreement(page: Page, stamp: string, startDaysAgo: number) {
+export async function activeAgreement(
+  page: Page,
+  stamp: string,
+  startDaysAgo: number,
+  persona: Persona = "student",
+) {
   const need = await publishAssistantNeed(page, stamp);
-  const application = await applyAsStudent(page, need.needId);
+  const application = await applyAsStudent(page, need.needId, persona);
   const { agreementId } = await decide(page, application.id, "accept");
   if (!agreementId) throw new Error("accepting the application did not create an agreement");
   await apiCall(page, "PUT", `/owner/agreements/${agreementId}/draft`, {
@@ -92,7 +97,26 @@ export async function activeAgreement(page: Page, stamp: string, startDaysAgo: n
     recognition: { acknowledgement: true, certificate: false },
   });
   await apiCall(page, "POST", `/owner/agreements/${agreementId}/send`, { version: 1 });
-  await signInAs(page, "student");
+  await signInAs(page, persona);
   await apiCall(page, "POST", `/student/agreements/${agreementId}/approve`, { version: 1 });
   return { ...need, agreementId };
+}
+
+export async function verifiedEntry(
+  page: Page,
+  agreementId: string,
+  description: string,
+  persona: Persona = "student",
+) {
+  await signInAs(page, persona);
+  const entry = await apiCall<{ id: string }>(
+    page,
+    "POST",
+    `/student/agreements/${agreementId}/entries`,
+    { workDate: jakartaDate(-14), minutes: 360, role: "investigation", description, submit: true },
+  );
+  await signInAs(page, "owner");
+  await apiCall(page, "POST", `/owner/entries/${entry.id}/verify`);
+  await signInAs(page, persona);
+  return entry.id;
 }

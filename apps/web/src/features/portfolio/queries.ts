@@ -17,11 +17,7 @@ function usePortfolioMutation<T>(run: (input: T) => Promise<PortfolioManager>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSuccess: (data) => {
-      queryClient.setQueryData(["portfolio"], data);
-      queryClient.invalidateQueries({ queryKey: ["publicPortfolio"] });
-      queryClient.invalidateQueries({ queryKey: ["verify"] });
-    },
+    onSuccess: (data) => queryClient.setQueryData(["portfolio"], data),
   });
 }
 
@@ -38,13 +34,4 @@ export function useSignPortfolio() {
 
 export function useRevokePortfolio() {
   return usePortfolioMutation(async () => unwrap(await api.POST("/student/portfolio/revoke")).data);
-}
-
-export function usePublicPortfolio(slug: string) {
-  return useQuery({
-    queryKey: ["publicPortfolio", slug],
-    queryFn: async () =>
-      unwrap(await api.GET("/public/portfolios/{slug}", { params: { path: { slug } } })).data,
-    retry: false,
-  });
 }

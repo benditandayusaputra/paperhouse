@@ -231,6 +231,11 @@ The design's prototype note: press Play on D3. Path: **D3 -> C2 -> C3 -> C4 -> D
 | Top bar search | Active search field | P2; navigates to Explore with `q` for students | Scope |
 | Verified and pending badge text | #1E8E3E and #B06000 | #137333 and #995200 | Text on the light badge backgrounds failed WCAG AA contrast (3.7:1 and 4.3:1) in the axe checks |
 | C9 email notifications | Toggle | Toggle is stored; emails are not sent | Non-goal (PRD 2.2) |
+| C9 tabs | Tab strip Profile, Skills, Privacy, Account | Anchor links to the sections on one page (hidden on mobile); skills and privacy save on change, profile saves with "Save profile" | One page keeps every setting reachable at 390 px |
+| F1 blocked attempts | "Last attempt" with a time | Day only | Attempts are counted per domain per day without names (F1.3), so no time exists |
+| F1 "Added by" | Admin name | Admin name, or "Setup" for domains created by migrations or seed | Seeded domains have no admin |
+| G3 403 | Project-specific copy and "Switch to owner view" | Generic copy and "Open your profile" | The route guard does not know which project or role the page needed |
+| Wide tables (D2, D4, F1, F2, Users) | Fixed width | Scroll horizontally inside a focusable region at 390 px | Columns stay readable; axe `scrollable-region-focusable` |
 
 ## 9. Quality bar for every screen
 

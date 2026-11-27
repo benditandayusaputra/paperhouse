@@ -27,6 +27,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/testsupport/pgtest"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/admin"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
@@ -85,7 +86,8 @@ func newHarness(t *testing.T) *harness {
 			Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk, Issuer: issuer,
 			Config: auth.Config{RefreshTTL: cfg.RefreshTokenTTL, DemoEnabled: true},
 		},
-		Account: &account.Service{Users: users, Tx: tx, Clock: clk},
+		Account: &account.Service{Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
+		Admin:   &admin.Service{Repo: postgres.NewAdmin(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
 		Projects: &projects.Service{
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},

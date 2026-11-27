@@ -3073,6 +3073,11 @@ export interface paths {
                             data: {
                                 domain: string;
                                 attempts: number;
+                                /**
+                                 * Format: date
+                                 * @description Day only
+                                 */
+                                lastAttemptOn: string;
                             }[];
                         };
                     };
@@ -3187,7 +3192,13 @@ export interface paths {
         /** Audit log CSV with the same filters */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    action?: components["schemas"]["AuditAction"][];
+                    actorId?: string;
+                    from?: string;
+                    to?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -4610,6 +4621,8 @@ export interface components {
             domain: string;
             /** @enum {string} */
             audience: "students" | "staff";
+            /** @description Name of the admin who added it; empty for seeded domains */
+            addedBy?: string;
             userCount: number;
             /** Format: date-time */
             createdAt: string;

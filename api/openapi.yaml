@@ -1359,10 +1359,11 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [domain, attempts]
+                      required: [domain, attempts, lastAttemptOn]
                       properties:
                         domain: { type: string }
                         attempts: { type: integer }
+                        lastAttemptOn: { type: string, format: date, description: Day only, because attempts are counted per day (F1.3) }
   /admin/users:
     get:
       tags: [admin]
@@ -1409,6 +1410,12 @@ paths:
     get:
       tags: [admin]
       summary: Audit log CSV with the same filters
+      parameters:
+        - { name: action, in: query, schema: { type: array, items: { $ref: '#/components/schemas/AuditAction' } }, style: form, explode: false }
+        - { name: actorId, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, schema: { type: string, description: Record code or hash prefix } }
       responses:
         '200':
           description: CSV
@@ -2564,6 +2571,7 @@ components:
       properties:
         domain: { type: string }
         audience: { type: string, enum: [students, staff] }
+        addedBy: { type: string, description: Name of the admin who added it; empty for seeded domains }
         userCount: { type: integer }
         createdAt: { type: string, format: date-time }
     AdminUser:

@@ -1,19 +1,37 @@
+import { House, Lock } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ErrorState } from "@/components/ui/error-state";
+import { StatusPage } from "@/components/domain/status-page";
+import { PubBar } from "@/components/layout/pub-bar";
+import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "No access · PaperHouse" };
 
 export default function Forbidden() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-content items-center justify-center p-6">
-      <ErrorState
+    <div className="flex min-h-dvh flex-col">
+      <PubBar showSignIn={false} />
+      <StatusPage
+        icon={Lock}
+        code="Error 403"
         title="You do not have access to this page"
-        description="Your account does not have the role this page needs."
-        code="APP-403"
-        action={
-          <Link href="/" className="text-body font-medium text-paper-blue underline">
-            Go to the home page
-          </Link>
+        actions={
+          <>
+            <Button asChild>
+              <Link href="/">
+                <House aria-hidden size={20} strokeWidth={1.75} />
+                Go to home
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/profile">Open your profile</Link>
+            </Button>
+          </>
         }
-      />
-    </main>
+      >
+        This page needs a role your account does not have. If you think you should have access, ask
+        the project owner or your campus admin, or switch roles from the sidebar.
+      </StatusPage>
+    </div>
   );
 }

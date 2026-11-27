@@ -1,0 +1,65 @@
+import { expect, test, type Page } from "@playwright/test";
+import { signInAs, type Persona } from "./support/auth";
+import { expectNoSeriousA11yViolations } from "./support/axe";
+
+const screens: { persona?: Persona; paths: string[] }[] = [
+  {
+    paths: [
+      "/",
+      "/signin",
+      "/projects/does-not-exist",
+      "/p/nadia-putri-7f3k9q",
+      "/verify/nadia-putri-7f3k9q",
+      "/403",
+    ],
+  },
+  {
+    persona: "student",
+    paths: [
+      "/student",
+      "/student/explore",
+      "/student/applications",
+      "/student/agreements",
+      "/student/logbook",
+      "/student/portfolio",
+      "/notifications",
+      "/profile",
+    ],
+  },
+  {
+    persona: "owner",
+    paths: [
+      "/owner",
+      "/owner/projects",
+      "/owner/projects/new",
+      "/owner/applicants",
+      "/owner/agreements",
+      "/owner/verify",
+    ],
+  },
+  { persona: "admin", paths: ["/admin/domains", "/admin/users", "/admin/audit"] },
+];
+
+async function expectNoHorizontalScroll(page: Page, path: string) {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth, `${path} is wider than the viewport`).toBeLessThanOrEqual(clientWidth);
+}
+
+for (const group of screens) {
+  test(`F12 screens fit the viewport and pass axe: ${group.persona ?? "public"}`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    if (group.persona) await signInAs(page, group.persona);
+    for (const path of group.paths) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+      await expectNoHorizontalScroll(page, path);
+      await expectNoSeriousA11yViolations(page, path);
+    }
+  });
+}

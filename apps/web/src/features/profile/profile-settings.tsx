@@ -1,0 +1,456 @@
+"use client";
+
+import { LogOut, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { ConfirmDialog } from "@/components/domain/confirm-dialog";
+import { PageSkeleton } from "@/components/domain/page-skeleton";
+import { Alert } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
+import { Field, FieldError } from "@/components/ui/field";
+import { controlClasses, Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  useLogoutAll,
+  useMe,
+  useReference,
+  useRequestDeletion,
+  useUpdatePrivacy,
+  useUpdateProfile,
+} from "@/features/me/queries";
+import { skillsSchema } from "@/features/onboarding/schema";
+import { SkillsInput } from "@/features/onboarding/skills-input";
+import { ApiError, errorCode } from "@/lib/api/errors";
+import type { Me } from "@/lib/api/types";
+import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/format";
+import { applyServerErrors, zodResolver } from "@/lib/forms";
+
+const profileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter a name between 2 and 80 characters.")
+    .max(80, "Enter a name between 2 and 80 characters."),
+  title: z.string().trim().max(80, "Use 80 characters or fewer."),
+  program: z.string().trim().max(80, "Use 80 characters or fewer."),
+  semester: z.string(),
+  bio: z.string().trim().max(280, "Use 280 characters or fewer."),
+});
+
+type ProfileValues = z.output<typeof profileSchema>;
+
+const skillList = skillsSchema(0, 12, "Add up to 12 skills.");
+
+const semesters = Array.from({ length: 14 }, (_, i) => String(i + 1));
+
+const sectionClasses = "flex scroll-mt-24 flex-col gap-4 rounded-card bg-surface p-6 shadow-card";
+
+const sections = [
+  { id: "profile", label: "Profile" },
+  { id: "skills", label: "Skills" },
+  { id: "privacy", label: "Privacy" },
+  { id: "account", label: "Account" },
+];
+
+function failure(error: unknown) {
+  return error instanceof ApiError ? error.message : "Something went wrong. Try again.";
+}
+
+function defaults(me: Me): ProfileValues {
+  return {
+    name: me.name,
+    title: me.title ?? "",
+    program: me.program ?? "",
+    semester: me.semester ? String(me.semester) : "",
+    bio: me.bio ?? "",
+  };
+}
+
+function roleLine(me: Me) {
+  if (me.capabilities.student && me.program) return `Student · ${me.program}`;
+  if (me.title) return me.title;
+  return me.capabilities.student ? "Student" : "Project owner";
+}
+
+export function ProfileSettings() {
+  const me = useMe();
+  if (me.isPending) return <PageSkeleton label="Loading your profile" />;
+  if (me.isError) {
+    return (
+      <ErrorState
+        title="We could not load your profile"
+        description="Check your connection and try again."
+        code={errorCode("PRF", me.error)}
+        action={
+          <Button variant="secondary" size="sm" onClick={() => me.refetch()}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  }
+  return <Settings me={me.data} />;
+}
+
+function Settings({ me }: { me: Me }) {
+  const [current, setCurrent] = useState("profile");
+  const isStudent = me.capabilities.student;
+  const shown = sections.filter((s) => s.id !== "skills" || isStudent);
+
+  return (
+    <div className="flex max-w-[960px] flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-h2 md:text-h1">Profile and settings</h1>
+        <span className="text-text-muted">Owners see your profile when you apply.</span>
+      </div>
+      <nav aria-label="Sections" className="hidden gap-1 border-b border-border md:flex">
+        {shown.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            onClick={() => setCurrent(s.id)}
+            aria-current={current === s.id ? "location" : undefined}
+            className={cn(
+              "-mb-px flex h-11 items-center border-b-2 px-3 text-body-sm font-medium",
+              current === s.id
+                ? "border-paper-blue text-paper-blue"
+                : "border-transparent text-text-muted hover:text-ink-navy",
+            )}
+          >
+            {s.label}
+          </a>
+        ))}
+      </nav>
+      <ProfileCard me={me} />
+      {isStudent && <SkillsCard me={me} />}
+      <PrivacyCard me={me} />
+      <AccountCard me={me} />
+      <DeleteCard />
+    </div>
+  );
+}
+
+function Section({
+  id,
+  title,
+  children,
+  className,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={cn(sectionClasses, className)}>
+      <h2 id={`${id}-title`} className="text-h3">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function ProfileCard({ me }: { me: Me }) {
+  const programs = useReference("/reference/programs");
+  const update = useUpdateProfile();
+  const [saved, setSaved] = useState(false);
+  const form = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: defaults(me),
+  });
+  const { register, handleSubmit, reset, watch, setError, formState } = form;
+  const errors = formState.errors;
+  const bio = watch("bio") ?? "";
+  const isStudent = me.capabilities.student;
+  const isOwner = me.capabilities.owner;
+
+  const submit = handleSubmit((values) => {
+    setSaved(false);
+    update.mutate(
+      {
+        name: values.name,
+        bio: values.bio,
+        ...(isOwner ? { title: values.title } : {}),
+        ...(isStudent
+          ? {
+              program: values.program,
+              ...(values.semester ? { semester: Number(values.semester) } : {}),
+            }
+          : {}),
+      },
+      {
+        onSuccess: (data) => {
+          reset(defaults(data));
+          setSaved(true);
+        },
+        onError: (error) => applyServerErrors(error, setError),
+      },
+    );
+  });
+
+  return (
+    <section id="profile" aria-labelledby="profile-title" className={sectionClasses}>
+      <div className="flex items-center gap-4">
+        <Avatar initials={me.initials} size="lg" />
+        <div className="flex flex-col">
+          <h2 id="profile-title" className="text-h3">
+            {me.name}
+          </h2>
+          <span className="text-body-sm text-text-muted">{roleLine(me)}</span>
+        </div>
+      </div>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Full name" error={errors.name?.message}>
+            <Input autoComplete="name" {...register("name")} />
+          </Field>
+          {isOwner && (
+            <Field label="Job title" error={errors.title?.message}>
+              <Input {...register("title")} />
+            </Field>
+          )}
+          {isStudent && (
+            <>
+              <Field label="Study program" error={errors.program?.message}>
+                <Input list="profile-programs" {...register("program")} />
+              </Field>
+              <datalist id="profile-programs">
+                {programs.data?.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
+              <Field label="Semester" error={errors.semester?.message}>
+                <select className={cn(controlClasses, "h-12 md:h-10")} {...register("semester")}>
+                  <option value="">Choose a semester</option>
+                  {semesters.map((s) => (
+                    <option key={s} value={s}>
+                      Semester {s}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </>
+          )}
+          <Field label="Faculty" hint="Set by your campus">
+            <Input disabled readOnly value={me.faculty ?? "Not set"} />
+          </Field>
+        </div>
+        <Field label="Short bio" error={errors.bio?.message} counter={`${bio.length} / 280`}>
+          <Textarea rows={3} {...register("bio")} />
+        </Field>
+        <div aria-live="polite">
+          {update.isError && !Object.keys(errors).length && (
+            <Alert tone="error">{failure(update.error)}</Alert>
+          )}
+          {saved && !formState.isDirty && <Alert tone="success">Profile saved.</Alert>}
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="tertiary"
+            disabled={!formState.isDirty || update.isPending}
+            onClick={() => reset(defaults(me))}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" loading={update.isPending}>
+            Save profile
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function SkillsCard({ me }: { me: Me }) {
+  const suggestions = useReference("/reference/skills");
+  const update = useUpdateProfile();
+  const [skills, setSkills] = useState(me.skills);
+  const [error, setError] = useState<string | null>(null);
+
+  const change = (next: string[]) => {
+    const parsed = skillList.safeParse(next);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Check your skills.");
+      return;
+    }
+    const previous = skills;
+    setSkills(next);
+    setError(null);
+    update.mutate(
+      { skills: next },
+      {
+        onError: (e) => {
+          setSkills(previous);
+          setError(e instanceof ApiError && e.fields.skills ? e.fields.skills : failure(e));
+        },
+      },
+    );
+  };
+
+  return (
+    <Section id="skills" title="Skills">
+      <Field
+        label="Your skills"
+        hint={`Skill match on Explore uses these. ${skills.length} of 12.`}
+        error={error ?? undefined}
+      >
+        <SkillsInput value={skills} onChange={change} suggestions={suggestions.data} />
+      </Field>
+      <p aria-live="polite" className="text-body-sm text-text-muted">
+        {update.isPending ? "Saving..." : update.isSuccess ? "Skills saved." : ""}
+      </p>
+    </Section>
+  );
+}
+
+function PrivacyCard({ me }: { me: Me }) {
+  const update = useUpdatePrivacy();
+  const rows = [
+    {
+      key: "portfolio",
+      label: "Public portfolio",
+      text: "Anyone with your link can see verified entries you choose.",
+      checked: me.privacy.portfolioMode === "share",
+      body: (on: boolean) => ({ portfolioMode: on ? ("share" as const) : ("never" as const) }),
+    },
+    {
+      key: "discoverable",
+      label: "Let owners find me",
+      text: "Owners can suggest a need to you based on your skills.",
+      checked: me.privacy.discoverable,
+      body: (on: boolean) => ({ discoverable: on }),
+    },
+    {
+      key: "email",
+      label: "Email notifications",
+      text: "Status changes, returned entries and weekly reminders.",
+      checked: me.privacy.emailNotifications,
+      body: (on: boolean) => ({ emailNotifications: on }),
+    },
+  ];
+
+  return (
+    <Section id="privacy" title="Privacy">
+      <ul className="flex flex-col divide-y divide-border">
+        {rows.map((row) => (
+          <li key={row.key} className="flex items-center justify-between gap-4 py-3">
+            <span className="flex flex-col">
+              <span id={`privacy-${row.key}`} className="text-body-sm font-semibold">
+                {row.label}
+              </span>
+              <span id={`privacy-${row.key}-text`} className="text-body-sm text-text-muted">
+                {row.text}
+              </span>
+            </span>
+            <span className="flex min-h-11 items-center">
+              <Switch
+                checked={row.checked}
+                disabled={update.isPending}
+                aria-labelledby={`privacy-${row.key}`}
+                aria-describedby={`privacy-${row.key}-text`}
+                onCheckedChange={(on) => update.mutate(row.body(on))}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div aria-live="polite">
+        {update.isError && <Alert tone="error">{failure(update.error)}</Alert>}
+      </div>
+    </Section>
+  );
+}
+
+function AccountCard({ me }: { me: Me }) {
+  const router = useRouter();
+  const logoutAll = useLogoutAll();
+  const connected = me.googleConnectedAt ?? me.onboardedAt;
+  const detail = [
+    connected ? `Connected ${formatDate(connected)}` : null,
+    me.campus ? `Managed by ${me.campus}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <Section id="account" title="Connected Google account">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Mail aria-hidden size={20} strokeWidth={1.75} className="shrink-0 text-paper-blue" />
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate font-mono text-mono text-ink-navy">{me.email}</span>
+            {detail && <span className="text-caption text-text-muted">{detail}</span>}
+          </div>
+        </div>
+        <Badge status="verified" icon={ShieldCheck}>
+          Campus domain
+        </Badge>
+      </div>
+      <p className="text-body-sm text-text-muted">
+        We never store your password. Sign in is handled by your campus Google account.
+      </p>
+      {logoutAll.isError && <Alert tone="error">{failure(logoutAll.error)}</Alert>}
+      <Button
+        variant="secondary"
+        className="self-start"
+        loading={logoutAll.isPending}
+        onClick={() => logoutAll.mutate(undefined, { onSuccess: () => router.replace("/signin") })}
+      >
+        <LogOut aria-hidden size={20} strokeWidth={1.75} />
+        Sign out on all devices
+      </Button>
+    </Section>
+  );
+}
+
+function DeleteCard() {
+  const request = useRequestDeletion();
+  const [confirming, setConfirming] = useState(false);
+  const text =
+    "We delete your profile and logbook within 30 days. Your portfolio link stops working. Owners keep their own project records. The admin reviews each request.";
+
+  return (
+    <section
+      aria-labelledby="delete-title"
+      className="flex flex-col gap-3 rounded-card border border-returned-bg bg-surface p-6"
+    >
+      <h2 id="delete-title" className="text-h3">
+        Delete account
+      </h2>
+      <p className="text-body-sm text-text-muted">{text}</p>
+      <div aria-live="polite">
+        {request.isSuccess && (
+          <Alert tone="success" title="Request sent">
+            The admin reviews your request. You can keep using PaperHouse until then.
+          </Alert>
+        )}
+      </div>
+      {!request.isSuccess && (
+        <Button variant="destructive" className="self-start" onClick={() => setConfirming(true)}>
+          <Trash2 aria-hidden size={20} strokeWidth={1.75} />
+          Request account deletion
+        </Button>
+      )}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        icon={Trash2}
+        title="Request account deletion?"
+        description={text}
+        confirmLabel="Request deletion"
+        pending={request.isPending}
+        error={request.isError && <FieldError>{failure(request.error)}</FieldError>}
+        onConfirm={() => request.mutate(undefined, { onSuccess: () => setConfirming(false) })}
+      />
+    </section>
+  );
+}

@@ -78,7 +78,7 @@ function MoreActions({ project }: { project: ProjectSummary }) {
 
 function ProjectsTable({ projects }: { projects: ProjectSummary[] }) {
   return (
-    <div className="overflow-x-auto rounded-card border border-border bg-surface">
+    <div className="relative overflow-x-auto rounded-card border border-border bg-surface">
       <table className="w-full min-w-[760px] text-left text-body-sm">
         <thead className="bg-canvas text-text-muted">
           <tr>

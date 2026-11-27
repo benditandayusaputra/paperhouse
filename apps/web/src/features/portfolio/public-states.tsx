@@ -1,19 +1,25 @@
 "use client";
 
 import { FileQuestion } from "lucide-react";
+import Link from "next/link";
+import { StatusPage } from "@/components/domain/status-page";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 
 export function PublicNotFound() {
   return (
-    <main id="main" className="mx-auto w-full max-w-2xl px-4 py-16">
-      <EmptyState
-        icon={FileQuestion}
-        title="We could not find this link"
-        description="Check the link or the QR code, or ask the student for a current one."
-      />
-    </main>
+    <StatusPage
+      icon={FileQuestion}
+      code="Error 404"
+      title="We could not find this link"
+      actions={
+        <Button asChild variant="secondary">
+          <Link href="/verify">Open the verify page</Link>
+        </Button>
+      }
+    >
+      Check the link or the QR code, or ask the student for a current one.
+    </StatusPage>
   );
 }
 

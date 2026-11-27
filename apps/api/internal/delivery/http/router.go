@@ -16,6 +16,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/admin"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
@@ -45,6 +46,7 @@ type Deps struct {
 	Logbook         *logbook.Service
 	Portfolio       *portfolio.Service
 	Notifications   *notifications.Service
+	Admin           *admin.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -88,6 +90,9 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Get("/me", signedIn, meH.Get)
 	v1.Post("/me/onboarding", signedIn, meH.Onboard)
 	v1.Patch("/me/view", signedIn, meH.SetView)
+	v1.Patch("/me/profile", signedIn, meH.UpdateProfile)
+	v1.Patch("/me/privacy", signedIn, meH.UpdatePrivacy)
+	v1.Post("/me/deletion-request", signedIn, meH.RequestDeletion)
 
 	notificationsH := handler.Notifications{Service: deps.Notifications}
 	v1.Get("/notifications", signedIn, notificationsH.List)
@@ -161,6 +166,16 @@ func NewRouter(deps Deps) *fiber.App {
 	owner.Post("/applications/bulk-decision", appsH.BulkDecide)
 	owner.Get("/applications/:applicationId", appsH.Applicant)
 	owner.Post("/applications/:applicationId/decision", appsH.Decide)
+
+	adminH := handler.Admin{Service: deps.Admin, Clock: deps.Clock}
+	adminG := v1.Group("/admin", signedIn, middleware.RequireCap(domain.CapAdmin))
+	adminG.Get("/domains", adminH.Domains)
+	adminG.Post("/domains", adminH.AddDomain)
+	adminG.Delete("/domains/:domain", adminH.RemoveDomain)
+	adminG.Get("/blocked-signins", adminH.Blocked)
+	adminG.Get("/users", adminH.Users)
+	adminG.Get("/audit", adminH.Audit)
+	adminG.Get("/audit.csv", adminH.AuditCSV)
 	return app
 }
 

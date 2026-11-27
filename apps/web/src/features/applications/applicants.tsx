@@ -54,7 +54,7 @@ function ApplicantsTable({
   const allOn = selectable.length > 0 && selectable.every((id) => selected.has(id));
   const th = "px-4 py-3 font-medium";
   return (
-    <div className="overflow-x-auto rounded-card border border-border bg-surface">
+    <div className="relative overflow-x-auto rounded-card border border-border bg-surface">
       <table className="w-full min-w-[880px] text-left text-body-sm">
         <thead className="bg-canvas text-text-muted">
           <tr>

@@ -1,21 +1,24 @@
-import { FileQuestion } from "lucide-react";
+import { FileQuestion, House } from "lucide-react";
 import Link from "next/link";
+import { StatusPage } from "@/components/domain/status-page";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 
 export default function ProjectNotFound() {
   return (
-    <main id="main" className="mx-auto w-full max-w-content px-4 py-16 md:px-6">
-      <EmptyState
-        icon={FileQuestion}
-        title="This project is not available"
-        description="The link may be wrong, or the project is no longer public."
-        action={
-          <Button asChild variant="secondary">
-            <Link href="/">Go to the home page</Link>
-          </Button>
-        }
-      />
-    </main>
+    <StatusPage
+      icon={FileQuestion}
+      code="Error 404"
+      title="This project is not available"
+      actions={
+        <Button asChild>
+          <Link href="/">
+            <House aria-hidden size={20} strokeWidth={1.75} />
+            Go to home
+          </Link>
+        </Button>
+      }
+    >
+      The link may be wrong, or the project is no longer public.
+    </StatusPage>
   );
 }

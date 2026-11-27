@@ -51,4 +51,15 @@ Maps every PRD acceptance criterion (Section 6), every SPEC 9.5 security test an
 | J6 | Student edits a verified public entry (6 h to 9 h); `/verify/{slug}` shows Changed with the diff | e2e | `J6 edited entry makes verify show Changed with diff` | T2.6 |
 | J7 | Student revokes the link; `/verify/{slug}` shows Revoked | e2e | `J7 revoked link makes verify show Revoked` | T2.6 |
 | SPEC 17 a11y | No serious or critical axe violations on main screens | e2e | `a11y main screens have no serious violations` | T2.8 |
+| F1.7 | Profile partial edits keep other fields; privacy `never` blocks signing | Go integration | `TestMe_F1_7_ProfileAndPrivacyEdits` | T3.5 |
+| F1.7 (UI) | C9 bio and email toggle persist after reload | e2e | `F1.7 profile edits and privacy toggles persist` | T3.5 |
+| F11.1 done-when | Removing a domain blocks new sign-ins; existing `/verify` links stay Valid; typed confirm required | Go integration | `TestAdmin_F11_1_RemovingADomainBlocksSignInButKeepsVerifyLinksValid` | T3.3 |
+| F11.1 | Added domains are normalised, duplicates rejected, sign-in works on the new domain | Go integration | `TestAdmin_F11_1_AddDomainNormalisesAndRejectsDuplicates` | T3.3 |
+| F11.1 (UI) | Add a domain, remove it with typed confirmation | e2e | `F11.1 add a domain, then remove it with typed confirmation` | T3.3 |
+| F11.2 | Blocked attempts grouped by domain for 7 days, no names | Go integration | `TestAdmin_F11_2_BlockedAttemptsGroupedByDomainWithoutNames` | T3.3 |
+| F11.3 done-when | CSV rows match the filtered list; formula cells are neutralised | Go integration | `TestAdmin_F11_3_AuditFiltersAndCSVMatchTheList` | T3.4 |
+| F11.3 (UI) | Action chip filters the list and the CSV link | e2e | `F11.3 audit log filters and the CSV export uses the same filters` | T3.4 |
+| F11.4 | User search; deletion request shows on the user, one request and one audit event | Go integration | `TestAdmin_F11_4_UsersSearchShowsDeletionRequests` | T3.3 |
+| SPEC 9.5 admin | Students and owners get 403 on every admin endpoint | Go integration | `TestAdmin_SPEC9_5_OnlyAdminsReachAdminEndpoints` | T3.3 |
+| F12 | Every main screen fits 390 px without horizontal scroll and passes axe | e2e | `F12 screens fit the viewport and pass axe: <persona>` | T3.5 |
 | PRD 8 usability | 5 students, 2 lecturers: at least 80% task completion, SUS above 68 | manual | Think-aloud sessions in `docs/USABILITY.md` | T3.1 |

@@ -44,20 +44,24 @@ const sizes: Record<SealSize, { outer: string; icon: number }> = {
 type VerificationSealProps = {
   variant?: SealVariant;
   size?: SealSize;
+  icon?: LucideIcon;
   className?: string;
 };
 
 export function VerificationSeal({
   variant = "signed",
   size = "md",
+  icon,
   className,
 }: VerificationSealProps) {
-  const { icon: Icon, label, ring, paper } = variants[variant];
+  const { label, ring, paper } = variants[variant];
+  const Icon = icon ?? variants[variant].icon;
   const dims = sizes[size];
   return (
     <span
-      role="img"
-      aria-label={label}
+      role={icon ? undefined : "img"}
+      aria-label={icon ? undefined : label}
+      aria-hidden={icon ? true : undefined}
       data-variant={variant}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full border-2 border-dashed bg-surface",

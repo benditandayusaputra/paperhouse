@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,7 +24,7 @@ import { Field, FieldError } from "@/components/ui/field";
 import { controlClasses, Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { useMe } from "@/features/me/queries";
+import { useMe, useReference } from "@/features/me/queries";
 import { api } from "@/lib/api/client";
 import { ApiError, errorCode, unwrap } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/types";
@@ -68,15 +68,6 @@ const semesters = Array.from({ length: 14 }, (_, i) => String(i + 1));
 function parseStep(value: string | null): 1 | 2 | 3 {
   const n = Number(value);
   return n === 2 || n === 3 ? n : 1;
-}
-
-function useReference(path: "/reference/programs" | "/reference/skills") {
-  return useQuery({
-    queryKey: ["reference", path],
-    queryFn: async () => unwrap(await api.GET(path)).data,
-    staleTime: Infinity,
-    retry: false,
-  });
 }
 
 function Shell({ step, children }: { step?: number; children: React.ReactNode }) {

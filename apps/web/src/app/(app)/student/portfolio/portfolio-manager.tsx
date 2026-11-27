@@ -2,7 +2,7 @@
 
 import { Ban, Check, Copy, Download, ExternalLink, RefreshCw, Signature } from "lucide-react";
 import Link from "next/link";
-import { Switch } from "radix-ui";
+import { Switch } from "@/components/ui/switch";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/domain/confirm-dialog";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
@@ -115,14 +115,11 @@ function Manage({ data }: { data: Manager }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-h3">Share</h2>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 text-body-sm font-medium">
-                <Switch.Root
+                <Switch
                   checked={Boolean(active)}
                   disabled={sign.isPending || revoke.isPending}
                   onCheckedChange={(on) => (on ? sign.mutate() : setConfirming(true))}
-                  className="relative h-6 w-10 shrink-0 cursor-pointer rounded-full bg-border transition-colors ease-standard data-[state=checked]:bg-paper-blue disabled:opacity-40"
-                >
-                  <Switch.Thumb className="block size-5 translate-x-0.5 rounded-full bg-surface shadow-card transition-transform ease-standard data-[state=checked]:translate-x-4.5" />
-                </Switch.Root>
+                />
                 Public link on
               </label>
             </div>

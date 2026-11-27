@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
+import type { Schemas } from "@/lib/api/types";
 
 export function useMe() {
   return useQuery({
@@ -26,5 +27,52 @@ export function useSetView() {
       if (error) unwrap({ error, response });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me"] }),
+  });
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: Schemas["ProfileInput"]) =>
+      unwrap(await api.PATCH("/me/profile", { body })).data,
+    onSuccess: (data) => queryClient.setQueryData(["me"], data),
+  });
+}
+
+export function useUpdatePrivacy() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: Schemas["PrivacyInput"]) =>
+      unwrap(await api.PATCH("/me/privacy", { body })).data,
+    onSuccess: (data) => queryClient.setQueryData(["me"], data),
+  });
+}
+
+export function useLogoutAll() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await api.POST("/auth/logout-all");
+      if (error) unwrap({ error, response });
+    },
+    onSuccess: () => queryClient.clear(),
+  });
+}
+
+export function useRequestDeletion() {
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await api.POST("/me/deletion-request");
+      if (error) unwrap({ error, response });
+    },
+  });
+}
+
+export function useReference(path: "/reference/programs" | "/reference/skills") {
+  return useQuery({
+    queryKey: ["reference", path],
+    queryFn: async () => unwrap(await api.GET(path)).data,
+    staleTime: Infinity,
+    retry: false,
   });
 }

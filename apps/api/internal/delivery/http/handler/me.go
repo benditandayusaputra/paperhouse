@@ -142,3 +142,50 @@ func (h Me) SetView(c fiber.Ctx) error {
 	}
 	return c.SendStatus(fiber.StatusNoContent)
 }
+
+func (h Me) UpdateProfile(c fiber.Ctx) error {
+	var in struct {
+		Name     *string  `json:"name"`
+		Title    *string  `json:"title"`
+		Program  *string  `json:"program"`
+		Semester *int     `json:"semester"`
+		Faculty  *string  `json:"faculty"`
+		Bio      *string  `json:"bio"`
+		Skills   []string `json:"skills"`
+	}
+	if err := bind(c, &in); err != nil {
+		return err
+	}
+	user, err := h.Service.UpdateProfile(c.Context(), ActorOf(c).UserID, account.ProfilePatch{
+		Name: in.Name, Title: in.Title, Program: in.Program, Semester: in.Semester, Faculty: in.Faculty, Bio: in.Bio, Skills: in.Skills,
+	})
+	if err != nil {
+		return err
+	}
+	return Data(c, fiber.StatusOK, toMe(user))
+}
+
+func (h Me) UpdatePrivacy(c fiber.Ctx) error {
+	var in struct {
+		PortfolioMode      *string `json:"portfolioMode"`
+		Discoverable       *bool   `json:"discoverable"`
+		EmailNotifications *bool   `json:"emailNotifications"`
+	}
+	if err := bind(c, &in); err != nil {
+		return err
+	}
+	user, err := h.Service.UpdatePrivacy(c.Context(), ActorOf(c).UserID, account.PrivacyPatch{
+		PortfolioMode: in.PortfolioMode, Discoverable: in.Discoverable, EmailNotifications: in.EmailNotifications,
+	})
+	if err != nil {
+		return err
+	}
+	return Data(c, fiber.StatusOK, toMe(user))
+}
+
+func (h Me) RequestDeletion(c fiber.Ctx) error {
+	if err := h.Service.RequestDeletion(c.Context(), ActorOf(c).UserID); err != nil {
+		return err
+	}
+	return c.SendStatus(fiber.StatusAccepted)
+}

@@ -10,6 +10,7 @@ const (
 	nadiaID = "019a0000-0000-7000-8000-000000000001"
 	rinaID  = "019a0000-0000-7000-8000-000000000002"
 	fajarID = "019a0000-0000-7000-8000-000000000004"
+	yusufID = "019a0000-0000-7000-8000-000000000003"
 )
 
 func (h *harness) signedIn(persona string) *browser {
@@ -21,6 +22,9 @@ func (h *harness) signedIn(persona string) *browser {
 		h.seedPersona(rinaID, "rina.kartika@demo.ac.id", "Dr. Rina Kartika", false, true)
 	case "both":
 		h.seedPersona(fajarID, "fajar.pratama@student.demo.ac.id", "Fajar Pratama", true, true)
+	case "admin":
+		h.seedPersona(yusufID, "yusuf.hakim@demo.ac.id", "Yusuf Hakim", false, false)
+		h.exec(`UPDATE users SET is_admin = true WHERE id = $1`, yusufID)
 	}
 	b := h.browser()
 	b.primeCSRF()

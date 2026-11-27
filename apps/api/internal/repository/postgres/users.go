@@ -119,3 +119,26 @@ func (r *Users) SetLastView(ctx context.Context, id, view string) error {
 	_, err := Conn(ctx, r.pool).Exec(ctx, `UPDATE users SET last_view = $2, updated_at = now() WHERE id = $1`, id, view)
 	return err
 }
+
+func (r *Users) UpdateProfile(ctx context.Context, id string, p domain.Profile) error {
+	_, err := Conn(ctx, r.pool).Exec(ctx, `
+UPDATE users SET name = $2, title = NULLIF($3, ''), program = NULLIF($4, ''), semester = NULLIF($5, 0),
+       faculty = NULLIF($6, ''), bio = NULLIF($7, ''), updated_at = now()
+WHERE id = $1`, id, p.Name, p.Title, p.Program, p.Semester, p.Faculty, p.Bio)
+	return err
+}
+
+func (r *Users) UpdatePrivacy(ctx context.Context, id string, privacy domain.Privacy) error {
+	_, err := Conn(ctx, r.pool).Exec(ctx, `
+UPDATE users SET portfolio_mode = $2, discoverable = $3, email_notifications = $4, updated_at = now() WHERE id = $1`,
+		id, privacy.PortfolioMode, privacy.Discoverable, privacy.EmailNotifications)
+	return err
+}
+
+func (r *Users) RequestDeletion(ctx context.Context, requestID, userID string, at time.Time) (bool, error) {
+	tag, err := Conn(ctx, r.pool).Exec(ctx, `
+INSERT INTO deletion_requests (id, user_id, created_at)
+SELECT $1, $2, $3
+WHERE NOT EXISTS (SELECT 1 FROM deletion_requests WHERE user_id = $2 AND status = 'requested')`, requestID, userID, at)
+	return tag.RowsAffected() == 1, err
+}

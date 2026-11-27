@@ -35,4 +35,15 @@ export const handlers = [
   http.post(api("/notifications/read"), () => new HttpResponse(null, { status: 204 })),
   http.post(api("/auth/refresh"), () => new HttpResponse(null, { status: 204 })),
   http.post(api("/auth/logout"), () => new HttpResponse(null, { status: 204 })),
+  http.post(api("/auth/logout-all"), () => new HttpResponse(null, { status: 204 })),
+  http.patch(api("/me/profile"), async ({ request }) => {
+    Object.assign(personas[current], await request.json());
+    return HttpResponse.json({ data: personas[current] });
+  }),
+  http.patch(api("/me/privacy"), async ({ request }) => {
+    const me = personas[current];
+    me.privacy = { ...me.privacy, ...((await request.json()) as object) };
+    return HttpResponse.json({ data: me });
+  }),
+  http.post(api("/me/deletion-request"), () => new HttpResponse(null, { status: 202 })),
 ];

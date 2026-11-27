@@ -15,6 +15,7 @@ type ConfirmDialogProps = {
   onConfirm: () => void;
   pending?: boolean;
   error?: ReactNode;
+  children?: ReactNode;
 };
 
 export function ConfirmDialog({
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   onConfirm,
   pending,
   error,
+  children,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -42,6 +44,7 @@ export function ConfirmDialog({
           <AlertDialog.Description className="text-body-sm text-text-muted">
             {description}
           </AlertDialog.Description>
+          {children}
           {error}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild>

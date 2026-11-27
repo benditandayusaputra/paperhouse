@@ -108,6 +108,8 @@ test("J2 owner accepts on D4 and the student sees Accepted", async ({ page }, te
 
   await signInAs(page, "owner");
   await page.goto(`/owner/applicants?need=${needId}`);
+  const waiting = page.getByRole("table", { name: "Waiting for your decision" });
+  await expect(waiting.getByRole("checkbox", { name: "Select Nadia Putri" })).toBeVisible();
   await page.getByRole("button", { name: "Nadia Putri" }).click();
   const panel = page.getByRole("dialog", { name: "Nadia Putri" });
   await expect(panel.getByText("Shown after you accept")).toBeVisible();
@@ -118,6 +120,10 @@ test("J2 owner accepts on D4 and the student sees Accepted", async ({ page }, te
     /\/owner\/agreements\/[0-9a-f-]+/,
   );
   await expect(panel.getByRole("link", { name: /@/ })).toBeVisible();
+  await panel.getByRole("button", { name: "Close" }).click();
+  const handled = page.getByRole("table", { name: "Already handled" });
+  await expect(handled.getByRole("button", { name: "Nadia Putri" })).toBeVisible();
+  await expect(handled.getByRole("checkbox")).toHaveCount(0);
 
   await signInAs(page, "student");
   await page.goto("/student/applications?tab=active");

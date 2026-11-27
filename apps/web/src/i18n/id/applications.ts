@@ -224,4 +224,11 @@ export const applications: Record<string, string> = {
   "No active agreement yet": "Belum ada perjanjian aktif",
   "When an owner accepts your application and you approve the agreement, your weekly log starts here.":
     "Saat pemilik menerima lamaran Anda dan Anda menyetujui perjanjiannya, log mingguan Anda dimulai di sini.",
+  "Waiting for your decision": "Menunggu keputusan Anda",
+  "Select applicants to shortlist or decline them together.":
+    "Pilih pelamar untuk memasukkan ke daftar pendek atau menolak sekaligus.",
+  "Every applicant has an answer.": "Semua pelamar sudah mendapat jawaban.",
+  "Already handled": "Sudah diproses",
+  "Accepted, declined or withdrawn. Open one to see the details.":
+    "Diterima, ditolak, atau ditarik. Buka salah satunya untuk melihat detail.",
 };

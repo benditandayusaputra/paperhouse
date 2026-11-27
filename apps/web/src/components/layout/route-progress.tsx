@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 
@@ -14,26 +14,19 @@ function isInternalNavigation(event: MouseEvent) {
   if (anchor.target && anchor.target !== "_self") return false;
   const url = new URL(anchor.href, window.location.href);
   if (url.origin !== window.location.origin || url.pathname.startsWith("/api/")) return false;
-  return url.pathname !== window.location.pathname || url.search !== window.location.search;
+  return url.pathname !== window.location.pathname;
 }
 
 export function RouteProgress() {
-  const key = `${usePathname()}?${useSearchParams().toString()}`;
+  const key = usePathname();
   const [phase, setPhase] = useState<Phase>(null);
 
   useEffect(() => {
-    const here = () => `${window.location.pathname}?${window.location.search.slice(1)}`;
-    const start = (event?: MouseEvent) => {
-      if (event && !isInternalNavigation(event)) return;
-      setPhase({ from: here() });
+    const start = (event: MouseEvent) => {
+      if (isInternalNavigation(event)) setPhase({ from: window.location.pathname });
     };
-    const onPop = () => start();
     document.addEventListener("click", start, true);
-    window.addEventListener("popstate", onPop);
-    return () => {
-      document.removeEventListener("click", start, true);
-      window.removeEventListener("popstate", onPop);
-    };
+    return () => document.removeEventListener("click", start, true);
   }, []);
 
   const done = phase !== null && phase.from !== key;
@@ -52,7 +45,7 @@ export function RouteProgress() {
           "h-full bg-paper-blue",
           done
             ? "w-full opacity-0 transition-[width,opacity] duration-300 ease-standard"
-            : "animate-[route-progress_8s_cubic-bezier(0.1,0.7,0.2,1)_forwards]",
+            : "animate-[route-progress_8s_cubic-bezier(0.1,0.7,0.2,1)_150ms_both]",
         )}
       />
     </div>

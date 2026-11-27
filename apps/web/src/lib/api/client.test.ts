@@ -78,3 +78,10 @@ test("a failed refresh sends the user to sign in without retrying", async () => 
   expect(calls).toBe(1);
   expect(onUnauthenticated).toHaveBeenCalledOnce();
 });
+
+test("a request that never answers fails after the timeout instead of loading forever", async () => {
+  server.use(http.get(`${baseUrl}/me`, () => new Promise<never>(() => {})));
+  await expect(createApiClient({ baseUrl, timeoutMs: 50 }).GET("/me")).rejects.toMatchObject({
+    name: "TimeoutError",
+  });
+});

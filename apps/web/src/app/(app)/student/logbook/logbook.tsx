@@ -51,6 +51,10 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatHours, formatWeeklyHours } from "@/lib/format";
 import { applyServerErrors, zodResolver } from "@/lib/forms";
 
+function failureText(t: T, error: unknown) {
+  return error instanceof ApiError ? t(error.message) : t("Check your connection and try again.");
+}
+
 type AgreementSummary = Schemas["AgreementSummary"];
 type Totals = Schemas["LogbookTotals"];
 type EntryVersion = Schemas["EntryVersion"];
@@ -391,11 +395,12 @@ function EntryDetail({
   const [done, setDone] = useState(false);
   const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<unknown>(null);
   const update = useUpdateEntry();
   const submit = useSubmitEntry();
   const { current } = entry;
   const editable = canLog && (entry.status === "returned" || entry.status === "draft");
-  const error = update.error ?? submit.error;
+  const error = uploadError ?? update.error ?? submit.error;
 
   if (editing) {
     return (
@@ -411,10 +416,19 @@ function EntryDetail({
 
   const resubmit = async () => {
     setDone(false);
+    setUploadError(null);
     try {
       if (file) {
         setUploading(true);
-        const meta = await uploadEvidence(file).finally(() => setUploading(false));
+        let meta;
+        try {
+          meta = await uploadEvidence(file);
+        } catch (error) {
+          setUploadError(error);
+          return;
+        } finally {
+          setUploading(false);
+        }
         await update.mutateAsync({
           entryId: entry.id,
           body: {
@@ -498,7 +512,7 @@ function EntryDetail({
           {t("Edit entry")}
         </Button>
       )}
-      {error && <FieldError>{error.message}</FieldError>}
+      {error && <FieldError>{failureText(t, error)}</FieldError>}
       {done && (
         <p aria-live="polite" className="flex flex-col gap-1 text-body-sm text-verified">
           {t("Sent to {name} for verification.", { name: agreement.owner.name })}
@@ -532,6 +546,8 @@ function EntryForm({
   const update = useUpdateEntry();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<unknown>(null);
+  const [action, setAction] = useState<"draft" | "submit">("submit");
   const [created, setCreated] = useState<Entry | null>(null);
   const [existingId, setExistingId] = useState<string>();
   const form = useForm<EntryValues>({
@@ -549,20 +565,29 @@ function EntryForm({
   const hours = useWatch({ control, name: "hours" });
   const description = useWatch({ control, name: "description" });
   const errors = formState.errors;
-  const failure = entry ? update.error : create.error;
+  const failure = uploadError ?? (entry ? update.error : create.error);
   const busy = create.isPending || update.isPending || uploading;
   const today = todayInJakarta();
   const title = entry ? t("Edit week {week}", { week: entry.weekNo }) : t("New entry");
 
   const save = (submit: boolean) =>
     form.handleSubmit(async (values) => {
+      setAction(submit ? "submit" : "draft");
       setCreated(null);
       setExistingId(undefined);
+      setUploadError(null);
       try {
         let fileId = entry?.current.file?.id;
         if (file) {
           setUploading(true);
-          fileId = (await uploadEvidence(file).finally(() => setUploading(false))).id;
+          try {
+            fileId = (await uploadEvidence(file)).id;
+          } catch (error) {
+            setUploadError(error);
+            return;
+          } finally {
+            setUploading(false);
+          }
         }
         const body = {
           ...toEntryInput(values, submit),
@@ -663,7 +688,9 @@ function EntryForm({
           </div>
         ) : (
           failure &&
-          !formFields.some((name) => errors[name]) && <FieldError>{failure.message}</FieldError>
+          !formFields.some((name) => errors[name]) && (
+            <FieldError>{failureText(t, failure)}</FieldError>
+          )
         )}
         <p aria-live="polite" className="text-body-sm text-verified empty:hidden">
           {created
@@ -682,11 +709,16 @@ function EntryForm({
             </Button>
           )}
           {(!entry || entry.status === "draft") && (
-            <Button variant="tertiary" onClick={save(false)} disabled={busy}>
+            <Button
+              variant="tertiary"
+              onClick={save(false)}
+              disabled={busy}
+              loading={busy && action === "draft"}
+            >
               {t("Save draft")}
             </Button>
           )}
-          <Button type="submit" loading={busy}>
+          <Button type="submit" disabled={busy} loading={busy && action === "submit"}>
             {entry?.status === "returned" ? t("Resubmit for verification") : t("Submit entry")}
           </Button>
         </div>

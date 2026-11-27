@@ -7,6 +7,7 @@ type ClientOptions = {
   baseUrl?: string;
   fetch?: typeof globalThis.fetch;
   onUnauthenticated?: () => void;
+  timeoutMs?: number;
 };
 
 export function readCookie(name: string): string | undefined {
@@ -37,9 +38,14 @@ function redirectToSignIn() {
 
 export function createApiClient({
   baseUrl = "/api/v1",
-  fetch: fetchImpl = (...args) => globalThis.fetch(...args),
+  fetch: baseFetch = (...args) => globalThis.fetch(...args),
   onUnauthenticated = redirectToSignIn,
+  timeoutMs = 90_000,
 }: ClientOptions = {}) {
+  const fetchImpl = (request: Request) =>
+    baseFetch(request, {
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
+    });
   const originals = new WeakMap<Request, Request>();
   let refreshing: Promise<boolean> | null = null;
 

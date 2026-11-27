@@ -47,32 +47,35 @@ function ApplicantsTable({
   onSelect,
   onOpen,
   openId,
+  label,
 }: {
   applicants: ApplicantSummary[];
-  selected: Set<string>;
-  onSelect: (ids: string[], on: boolean) => void;
+  selected?: Set<string>;
+  onSelect?: (ids: string[], on: boolean) => void;
   onOpen: (id: string) => void;
   openId?: string;
+  label: string;
 }) {
   const t = useT();
-  const selectable = applicants.filter((a) => decidable(a.status)).map((a) => a.id);
-  const allOn = selectable.length > 0 && selectable.every((id) => selected.has(id));
+  const selectable = applicants.map((a) => a.id);
+  const allOn = selectable.length > 0 && selectable.every((id) => selected?.has(id));
   const th = "px-4 py-3 font-medium";
   return (
     <div className="relative overflow-x-auto rounded-card border border-border bg-surface">
-      <table className="w-full min-w-[880px] text-left text-body-sm">
+      <table aria-label={label} className="w-full min-w-[880px] text-left text-body-sm">
         <thead className="bg-canvas text-text-muted">
           <tr>
-            <th scope="col" className="w-12 px-4 py-3">
-              <input
-                type="checkbox"
-                aria-label={t("Select all")}
-                checked={allOn}
-                disabled={selectable.length === 0}
-                onChange={(e) => onSelect(selectable, e.target.checked)}
-                className="size-4.5 accent-paper-blue"
-              />
-            </th>
+            {onSelect && (
+              <th scope="col" className="w-12 px-4 py-3">
+                <input
+                  type="checkbox"
+                  aria-label={t("Select all")}
+                  checked={allOn}
+                  onChange={(e) => onSelect(selectable, e.target.checked)}
+                  className="size-4.5 accent-paper-blue"
+                />
+              </th>
+            )}
             <th scope="col" className={th}>
               {t("Name")}
             </th>
@@ -99,21 +102,22 @@ function ApplicantsTable({
               key={a.id}
               className={cn(
                 "border-t border-border hover:bg-canvas",
-                (selected.has(a.id) || openId === a.id) && "bg-blue-50 hover:bg-blue-50",
+                (selected?.has(a.id) || openId === a.id) && "bg-blue-50 hover:bg-blue-50",
               )}
             >
-              <td className="px-4 py-2">
-                <label className="flex size-11 items-center justify-center">
-                  <input
-                    type="checkbox"
-                    aria-label={t("Select {name}", { name: a.student.name })}
-                    checked={selected.has(a.id)}
-                    disabled={!decidable(a.status)}
-                    onChange={(e) => onSelect([a.id], e.target.checked)}
-                    className="size-4.5 accent-paper-blue"
-                  />
-                </label>
-              </td>
+              {onSelect && (
+                <td className="px-4 py-2">
+                  <label className="flex size-11 items-center justify-center">
+                    <input
+                      type="checkbox"
+                      aria-label={t("Select {name}", { name: a.student.name })}
+                      checked={Boolean(selected?.has(a.id))}
+                      onChange={(e) => onSelect([a.id], e.target.checked)}
+                      className="size-4.5 accent-paper-blue"
+                    />
+                  </label>
+                </td>
+              )}
               <td className="px-4 py-2">
                 <button
                   type="button"
@@ -144,6 +148,75 @@ function ApplicantsTable({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function ApplicantGroups({
+  applicants,
+  selected,
+  onSelect,
+  onOpen,
+  openId,
+}: {
+  applicants: ApplicantSummary[];
+  selected: Set<string>;
+  onSelect: (ids: string[], on: boolean) => void;
+  onOpen: (id: string) => void;
+  openId?: string;
+}) {
+  const t = useT();
+  const open = applicants.filter((a) => decidable(a.status));
+  const handled = applicants.filter((a) => !decidable(a.status));
+  const groups = [
+    {
+      key: "open",
+      title: t("Waiting for your decision"),
+      hint: t("Select applicants to shortlist or decline them together."),
+      empty: t("Every applicant has an answer."),
+      list: open,
+      selectable: true,
+    },
+    {
+      key: "handled",
+      title: t("Already handled"),
+      hint: t("Accepted, declined or withdrawn. Open one to see the details."),
+      empty: "",
+      list: handled,
+      selectable: false,
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-8">
+      {groups.map((g) =>
+        g.list.length === 0 && !g.empty ? null : (
+          <section
+            key={g.key}
+            aria-labelledby={`applicants-${g.key}`}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex flex-col gap-1">
+              <h2 id={`applicants-${g.key}`} className="flex items-center gap-2 text-h3">
+                {g.title}
+                <span className="text-body-sm font-normal text-text-muted">({g.list.length})</span>
+              </h2>
+              {g.list.length > 0 && <p className="text-body-sm text-text-muted">{g.hint}</p>}
+            </div>
+            {g.list.length === 0 ? (
+              <p className="text-body-sm text-text-muted">{g.empty}</p>
+            ) : (
+              <ApplicantsTable
+                label={g.title}
+                applicants={g.list}
+                selected={g.selectable ? selected : undefined}
+                onSelect={g.selectable ? onSelect : undefined}
+                onOpen={onOpen}
+                openId={openId}
+              />
+            )}
+          </section>
+        ),
+      )}
     </div>
   );
 }
@@ -498,7 +571,7 @@ export function Applicants() {
               description={t("Students who apply to this need appear here, sorted by skill match.")}
             />
           ) : (
-            <ApplicantsTable
+            <ApplicantGroups
               applicants={applicants.data}
               selected={selected}
               onSelect={select}

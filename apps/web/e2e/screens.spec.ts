@@ -58,6 +58,12 @@ for (const group of screens) {
     for (const path of group.paths) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      if (!path.includes("does-not-exist") && path !== "/403") {
+        await expect(
+          page.getByText(/^Error 40[34]$/),
+          `${path} must not be an error page`,
+        ).toHaveCount(0);
+      }
       await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
       await expectNoHorizontalScroll(page, path);
       await expectNoSeriousA11yViolations(page, path);

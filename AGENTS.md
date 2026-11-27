@@ -23,8 +23,8 @@ Work on **one task ID** from `docs/PLAN.md` at a time. Before coding, list the f
 - When you finish, print: a short summary, the list of changed files, how you tested, and the commit message (suggested to the human, or used when asked to commit) in this format: gitmoji + imperative English sentence about the real change (for example `✨ Add Google sign-in with campus domain allowlist`). No task-number-only messages.
 - The human adds the module to the README "AI assistance" table; remind them in your summary.
 
-## 3. Final Day rule
-F7 (paste-to-post), F8 (informant consent) and F9 (funding goals) are reserved for the Final Day build session on **16 Dec 2026**. Before that date do not write their code, migrations, endpoints or screens, even if a prompt asks. Their specs exist in SPEC Section 14 so the team can build them quickly on the day. If the human says they are in the Final Day session, proceed.
+## 3. Final Day features
+F7 (paste-to-post), F8 (informant consent) and F9 (funding goals) were first reserved for the Final Day session. On 27 Nov 2026 the team confirmed that the organisers allow finishing the whole application before Final Day, so they may be built now. Each stays behind its feature flag (`FEATURE_PASTE_TO_POST`, `FEATURE_CONSENT`, `FEATURE_FUNDING`) and is specified in SPEC Section 14 and `docs/FINAL_DAY.md`.
 
 ## 4. Engineering rules
 - **The API decides.** Enforce every permission and business rule in the Go API (`apps/api`). The web app mirrors rules only for UX.
@@ -46,7 +46,7 @@ F7 (paste-to-post), F8 (informant consent) and F9 (funding goals) are reserved f
 - Check each screen at 1440 px and 390 px.
 
 ## 6. Writing rules (code, UI copy, docs, messages)
-- English for code, identifiers, UI, docs and commit messages.
+- English for code, identifiers, docs and commit messages. The UI is bilingual: Indonesian (default) and English, with every string in both dictionaries under `apps/web/src/i18n/`.
 - Never use the em dash character. Use commas, colons, parentheses or two sentences.
 - Dates `28 Oct 2026`, times `16:42 WIB`, money `Rp2.700.000`.
 

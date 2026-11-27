@@ -91,20 +91,24 @@ test("F1.7 profile edits and privacy toggles persist", async ({ page }) => {
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
 
+  await page.getByRole("tab", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/tab=privacy/);
+  await expect(page.getByLabel("Short bio")).toBeHidden();
   const email = page.getByRole("switch", { name: "Email notifications" });
   const before = await email.getAttribute("aria-checked");
   await email.click();
   await expect(email).not.toHaveAttribute("aria-checked", before!);
   await page.reload();
-  await expect(page.getByLabel("Short bio")).toHaveValue(
-    "Information Systems student working on campus mobility data.",
-  );
   await expect(page.getByRole("switch", { name: "Email notifications" })).not.toHaveAttribute(
     "aria-checked",
     before!,
   );
-
   await page.getByRole("switch", { name: "Email notifications" }).click();
+  await page.getByRole("tab", { name: "Profile" }).click();
+  await expect(page.getByLabel("Short bio")).toHaveValue(
+    "Information Systems student working on campus mobility data.",
+  );
+
   await page.getByLabel("Short bio").fill(original);
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTransition } from "react";
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Mail, ScanQrCode, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -32,6 +34,7 @@ function DemoButtons({ returnTo }: { returnTo?: string }) {
   const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [navigating, startNavigation] = useTransition();
   const demo = useMutation({
     mutationFn: async (persona: DemoPersona) =>
       unwrap(await api.POST("/auth/demo", { body: { persona } })).data,
@@ -39,7 +42,7 @@ function DemoButtons({ returnTo }: { returnTo?: string }) {
       queryClient.clear();
       queryClient.setQueryData(["me"], me);
       const home = demoPersonas.find((p) => p.persona === persona)?.home ?? "/";
-      router.replace(returnTo ?? home);
+      startNavigation(() => router.replace(returnTo ?? home));
     },
   });
 
@@ -55,13 +58,16 @@ function DemoButtons({ returnTo }: { returnTo?: string }) {
           key={persona}
           variant="secondary"
           className="w-full"
-          loading={demo.isPending && demo.variables === persona}
-          disabled={demo.isPending}
+          loading={(demo.isPending || navigating || demo.isSuccess) && demo.variables === persona}
+          disabled={demo.isPending || navigating || demo.isSuccess}
           onClick={() => demo.mutate(persona)}
         >
           {t(label)}
         </Button>
       ))}
+      <p aria-live="polite" className="sr-only">
+        {demo.isPending || navigating || demo.isSuccess ? t("Signing you in…") : ""}
+      </p>
       {demo.isError && (
         <Alert tone="error" className="text-left">
           {demo.error instanceof ApiError

@@ -50,7 +50,7 @@ export function NotificationsMenu({ unreadCount }: { unreadCount: number }) {
             <NotificationList pageSize={10} onNavigate={close} />
           </div>
           <div className="flex justify-between border-t border-border px-5 py-1">
-            <Link href="/profile" onClick={close} className={footerLink}>
+            <Link href="/profile?tab=privacy" onClick={close} className={footerLink}>
               {t("Notification settings")}
             </Link>
             <Link href="/notifications" onClick={close} className={footerLink}>

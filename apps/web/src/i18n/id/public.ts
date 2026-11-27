@@ -356,4 +356,5 @@ export const publicPages: Record<string, string> = {
   "Confirm that you understand how signing works.":
     "Konfirmasi bahwa Anda memahami cara kerja tanda tangan.",
   "Choose who can see your portfolio.": "Pilih siapa yang bisa melihat portofolio Anda.",
+  "Signing you in…": "Sedang masuk…",
 };

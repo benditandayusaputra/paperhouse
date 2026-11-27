@@ -1,7 +1,8 @@
 "use client";
 
 import { Camera, LogOut, Mail, ShieldCheck, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Tabs } from "radix-ui";
 import { useId, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -53,7 +54,7 @@ const skillList = skillsSchema(0, 12, "Add up to 12 skills.");
 
 const semesters = Array.from({ length: 14 }, (_, i) => String(i + 1));
 
-const sectionClasses = "flex scroll-mt-24 flex-col gap-4 rounded-card bg-surface p-6 shadow-card";
+const sectionClasses = "flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card";
 
 const sections = [
   { id: "profile", label: "Profile" },
@@ -105,9 +106,12 @@ export function ProfileSettings() {
 
 function Settings({ me }: { me: Me }) {
   const t = useT();
-  const [current, setCurrent] = useState("profile");
+  const router = useRouter();
+  const pathname = usePathname();
   const isStudent = me.capabilities.student;
   const shown = sections.filter((s) => s.id !== "skills" || isStudent);
+  const requested = useSearchParams().get("tab");
+  const current = shown.some((s) => s.id === requested) ? requested! : "profile";
 
   return (
     <div className="flex max-w-[960px] flex-col gap-6">
@@ -115,29 +119,43 @@ function Settings({ me }: { me: Me }) {
         <h1 className="text-h2 md:text-h1">{t("Profile and settings")}</h1>
         <span className="text-text-muted">{t("Owners see your profile when you apply.")}</span>
       </div>
-      <nav aria-label={t("Sections")} className="hidden gap-1 border-b border-border md:flex">
-        {shown.map((s) => (
-          <a
-            key={s.id}
-            href={`#${s.id}`}
-            onClick={() => setCurrent(s.id)}
-            aria-current={current === s.id ? "location" : undefined}
-            className={cn(
-              "-mb-px flex h-11 items-center border-b-2 px-3 text-body-sm font-medium",
-              current === s.id
-                ? "border-paper-blue text-paper-blue"
-                : "border-transparent text-text-muted hover:text-ink-navy",
-            )}
-          >
-            {t(s.label)}
-          </a>
-        ))}
-      </nav>
-      <ProfileCard me={me} />
-      {isStudent && <SkillsCard me={me} />}
-      <PrivacyCard me={me} />
-      <AccountCard me={me} />
-      <DeleteCard />
+      <Tabs.Root
+        value={current}
+        onValueChange={(tab) =>
+          router.replace(tab === "profile" ? pathname : `${pathname}?tab=${tab}`, { scroll: false })
+        }
+        className="flex flex-col gap-6"
+      >
+        <Tabs.List
+          aria-label={t("Sections")}
+          className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 md:mx-0 md:px-0"
+        >
+          {shown.map((s) => (
+            <Tabs.Trigger
+              key={s.id}
+              value={s.id}
+              className="-mb-px flex h-11 shrink-0 cursor-pointer items-center border-b-2 border-transparent px-3 text-body-sm font-medium whitespace-nowrap text-text-muted hover:text-ink-navy data-[state=active]:border-paper-blue data-[state=active]:text-paper-blue"
+            >
+              {t(s.label)}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        <Tabs.Content value="profile">
+          <ProfileCard me={me} />
+        </Tabs.Content>
+        {isStudent && (
+          <Tabs.Content value="skills">
+            <SkillsCard me={me} />
+          </Tabs.Content>
+        )}
+        <Tabs.Content value="privacy">
+          <PrivacyCard me={me} />
+        </Tabs.Content>
+        <Tabs.Content value="account" className="flex flex-col gap-6">
+          <AccountCard me={me} />
+          <DeleteCard />
+        </Tabs.Content>
+      </Tabs.Root>
     </div>
   );
 }

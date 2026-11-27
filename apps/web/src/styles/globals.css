@@ -124,6 +124,12 @@
     --shadow-modal: 0 8px 24px rgb(0 0 0 / 0.6);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   html {
     color: var(--color-text);
     background-color: var(--color-canvas);

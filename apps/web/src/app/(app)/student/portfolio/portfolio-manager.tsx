@@ -111,7 +111,7 @@ function Manage({ data }: { data: Manager }) {
           {data.mode === "never" && (
             <Alert tone="warning" title={t("Your portfolio is set to never public")}>
               {t(portfolioMessages.portfolio_mode_never)}{" "}
-              <Link href="/profile" className="font-medium text-paper-blue underline">
+              <Link href="/profile?tab=privacy" className="font-medium text-paper-blue underline">
                 {t("Open profile")}
               </Link>
             </Alert>

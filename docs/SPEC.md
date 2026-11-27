@@ -928,7 +928,7 @@ Store as `apps/api/testdata/paste/*.txt` with expected JSON next to each. Done w
 |---|---|
 | Project title | 5 to 140 chars |
 | Project abstract | up to 1,500 chars |
-| Need role title | 5 to 100 chars |
+| Need title | 3 to 100 chars |
 | Need skills | 1 to 10, each 2 to 40 chars |
 | Need CRediT roles | 1 to 5 |
 | Need hours per week | integer 1 to 40 |

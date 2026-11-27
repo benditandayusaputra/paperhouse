@@ -294,6 +294,9 @@ func TestProjects_CoverPhotoIsPrivateWhileDraftAndPublicOnceOpen(t *testing.T) {
 	if public["coverUrl"] != "/api/v1/public/projects/"+slug+"/cover?v="+cover[:8] {
 		t.Fatalf("public cover url: %v", public["coverUrl"])
 	}
+	if detail := data(student.do("GET", "/api/v1/student/projects/"+slug, nil)); detail["coverUrl"] != public["coverUrl"] {
+		t.Fatalf("student project cover url: %v", detail["coverUrl"])
+	}
 	status, header := h.browser().raw("/api/v1/public/projects/" + slug + "/cover")
 	if status != 200 || header.Get("Content-Type") != "image/png" || !strings.Contains(header.Get("Cache-Control"), "public") {
 		t.Fatalf("public cover: %d %v", status, header)

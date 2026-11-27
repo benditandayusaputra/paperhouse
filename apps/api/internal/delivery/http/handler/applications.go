@@ -102,12 +102,12 @@ func (h Applications) StudentProject(c fiber.Ctx) error {
 		p.Needs = append(p.Needs, card.Need)
 		needs[i] = studentNeedDTO{needDTO: toNeed(card.Need), MatchPercent: card.MatchPercent, MyApplication: toMyApplication(card.MyApplication)}
 	}
-	out := toPublicProject(p)
-	return Data(c, fiber.StatusOK, fiber.Map{
-		"id": out.ID, "slug": out.Slug, "title": out.Title, "abstract": out.Abstract, "status": out.Status,
-		"faculty": out.Faculty, "campus": out.Campus, "program": out.Program, "startDate": out.StartDate, "endDate": out.EndDate,
-		"owner": out.Owner, "needs": needs, "summary": out.Summary,
-	})
+	return Data(c, fiber.StatusOK, studentProjectDTO{publicProjectDTO: toPublicProject(p), Needs: needs})
+}
+
+type studentProjectDTO struct {
+	publicProjectDTO
+	Needs []studentNeedDTO `json:"needs"`
 }
 
 type timelineStepDTO struct {

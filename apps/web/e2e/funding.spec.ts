@@ -41,18 +41,24 @@ test("F9 owner sets a funding goal, an anonymous supporter pledges, the owner se
   await expect(goal.getByText("No supporters yet")).toBeVisible();
   await expectNoSeriousA11yViolations(page, "E3 owner");
 
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Share goal" }).first().click();
+  await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/pledge\//);
   const pledgeHref = await goal
     .getByRole("link", { name: "Preview pledge sheet" })
     .getAttribute("href");
   expect(pledgeHref).toMatch(/^\/projects\/[a-z0-9-]+\/pledge\/[0-9a-f-]+$/);
 
   await page.context().clearCookies();
-  await page.context().addCookies([
-    { name: "ph_locale", value: "en", url: new URL("/", baseURL).toString() },
-  ]);
+  await page
+    .context()
+    .addCookies([{ name: "ph_locale", value: "en", url: new URL("/", baseURL).toString() }]);
   await page.goto(pledgeHref!);
 
-  await expect(page.getByRole("heading", { level: 1, name: `Pledge to ${goalTitle}` })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: `Pledge to ${goalTitle}` }),
+  ).toBeVisible();
   await expect(page.getByText("Simulation: no real money moves")).toBeVisible();
   const bar = page.getByRole("progressbar", { name: "Funding progress" });
   await expect(bar).toHaveAttribute("aria-valuenow", "0");
@@ -60,17 +66,19 @@ test("F9 owner sets a funding goal, an anonymous supporter pledges, the owner se
   await page.getByRole("button", { name: "Rp250.000", exact: true }).click();
   await page.getByRole("switch", { name: "Show me as anonymous on the public page" }).click();
   await page.getByRole("combobox", { name: "You are" }).selectOption({ label: "Lab" });
-  await page.getByRole("textbox", { name: "Message (optional)" }).fill("Good luck with the sensors");
+  await page
+    .getByRole("textbox", { name: "Message (optional)" })
+    .fill("Good luck with the sensors");
   await page.getByRole("button", { name: "Pledge Rp250.000 (simulation)" }).click();
   await expect(page.getByText("Confirm that this pledge is a simulation.")).toBeVisible();
   await expectNoSeriousA11yViolations(page, "E3 pledge");
 
-  await page
-    .getByRole("checkbox", { name: /I understand this is a simulation/ })
-    .check();
+  await page.getByRole("checkbox", { name: /I understand this is a simulation/ }).check();
   await page.getByRole("button", { name: "Pledge Rp250.000 (simulation)" }).click();
 
-  await expect(page.getByRole("status").filter({ hasText: "Thank you for your pledge" })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Thank you for your pledge" }),
+  ).toBeVisible();
   await expect(bar).toHaveAttribute("aria-valuenow", "25");
   await expect(page.getByText("1 supporter", { exact: true })).toBeVisible();
   await expect(page.getByText("Simulation: no real money moves")).toBeVisible();

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import { useT } from "@/i18n/i18n";
+import { AddToCalendar } from "./add-to-calendar";
 import { ApiError } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 import { dateTime, sessionTime } from "./format";
@@ -91,6 +92,22 @@ function Agreed({
               </a>
             </span>
           </p>
+          {session.startsAt && session.endsAt && (
+            <AddToCalendar
+              event={{
+                uid: `paperhouse-${receipt.code.toLowerCase()}-${session.startsAt.slice(0, 10)}`,
+                title: t("PaperHouse interview: {topic}", { topic: session.topic ?? "" }),
+                start: session.startsAt,
+                end: session.endsAt,
+                location: session.onlineLink ?? session.place,
+                description: t("Your informant code is {code}. Contact: {name}, {email}.", {
+                  code: receipt.code,
+                  name: session.ownerName ?? "",
+                  email: session.ownerEmail ?? "",
+                }),
+              }}
+            />
+          )}
         </section>
       )}
       <Card variant="flat" className="flex flex-col gap-3">

@@ -104,4 +104,5 @@ export const funding: Record<string, string> = {
   "Confirm that this pledge is a simulation.": "Pastikan bahwa janji dukungan ini adalah simulasi.",
   "Pledged so far": "Terkumpul sejauh ini",
   "{pledged} of {target} pledged (simulation)": "{pledged} dari {target} terkumpul (simulasi)",
+  "Share goal": "Bagikan target",
 };

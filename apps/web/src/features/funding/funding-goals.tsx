@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DataTable, TableLoading } from "@/features/admin/table";
 import { useConfig } from "@/features/me/queries";
 import { useOwnerProject, useOwnerProjects } from "@/features/projects/queries";
+import { ShareButton } from "@/features/projects/share-button";
 import { useT, type T } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
@@ -111,8 +112,7 @@ function ProjectPicker() {
         }
       />
     );
-  const selected =
-    chosen ?? (list.find((p) => p.fundingPercent !== undefined) ?? list[0]).id;
+  const selected = chosen ?? (list.find((p) => p.fundingPercent !== undefined) ?? list[0]).id;
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,7 +139,8 @@ function ProjectFunding({ projectId }: { projectId: string }) {
   const project = useOwnerProject(projectId);
   const goals = useFundingGoals(projectId);
 
-  if (project.isPending || goals.isPending) return <TableLoading label={t("Loading funding goals")} />;
+  if (project.isPending || goals.isPending)
+    return <TableLoading label={t("Loading funding goals")} />;
   if (project.isError)
     return retry(t, "We could not load the project", project.error, () => project.refetch());
   if (goals.isError)
@@ -233,7 +234,8 @@ function GoalForm({
   const [local, setLocal] = useState<Record<string, string>>({});
   const server = save.error instanceof ApiError ? save.error.fields : {};
   const errors = { ...server, ...local };
-  const set = (key: keyof GoalValues) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
+  const set = (key: keyof GoalValues) => (value: string) =>
+    setValues((v) => ({ ...v, [key]: value }));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -253,13 +255,13 @@ function GoalForm({
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       <Field label={t("Goal title")} error={errors.title}>
-        <Input value={values.title} onChange={(e) => set("title")(e.target.value)} maxLength={120} />
+        <Input
+          value={values.title}
+          onChange={(e) => set("title")(e.target.value)}
+          maxLength={120}
+        />
       </Field>
-      <Field
-        label={t("Purpose")}
-        error={errors.purpose}
-        counter={`${values.purpose.length} / 300`}
-      >
+      <Field label={t("Purpose")} error={errors.purpose} counter={`${values.purpose.length} / 300`}>
         <Textarea
           value={values.purpose}
           onChange={(e) => set("purpose")(e.target.value)}
@@ -306,7 +308,15 @@ function GoalForm({
   );
 }
 
-function GoalCard({ goal, projectId, slug }: { goal: FundingGoal; projectId: string; slug: string }) {
+function GoalCard({
+  goal,
+  projectId,
+  slug,
+}: {
+  goal: FundingGoal;
+  projectId: string;
+  slug: string;
+}) {
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -386,6 +396,12 @@ function GoalCard({ goal, projectId, slug }: { goal: FundingGoal; projectId: str
             <Button variant="secondary" onClick={() => setEditing(true)}>
               {t("Edit goal")}
             </Button>
+            <ShareButton
+              url={`/projects/${slug}/pledge/${goal.id}`}
+              title={goal.title}
+              label={t("Share goal")}
+              variant="tertiary"
+            />
             <Button asChild variant="tertiary">
               <Link href={`/projects/${slug}/pledge/${goal.id}`}>
                 <ExternalLink aria-hidden size={20} strokeWidth={1.75} />

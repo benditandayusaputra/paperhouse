@@ -17,6 +17,7 @@ import { useT, type T } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
+import { ShareButton } from "@/features/projects/share-button";
 import { GoalProgress, SimulationLabel } from "./goal-progress";
 import {
   acceptsPledges,
@@ -49,7 +50,11 @@ export function PledgeSheet() {
   let body;
   if (goal.isPending)
     body = (
-      <div aria-busy="true" aria-label={t("Loading the funding goal")} className="flex flex-col gap-4">
+      <div
+        aria-busy="true"
+        aria-label={t("Loading the funding goal")}
+        className="flex flex-col gap-4"
+      >
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-28 w-full rounded-card" />
         <Skeleton className="h-64 w-full rounded-card" />
@@ -79,7 +84,10 @@ export function PledgeSheet() {
   else body = <Sheet goal={goal.data} slug={slug} back={back} />;
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-6 pb-20 md:pt-10">
+    <main
+      id="main"
+      className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-6 pb-20 md:pt-10"
+    >
       <Button asChild variant="tertiary" className="self-start">
         <Link href={back}>
           <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
@@ -105,9 +113,10 @@ function Sheet({ goal, slug, back }: { goal: FundingGoal; slug: string; back: st
         {t("Pledge to {title}", { title: goal.title })}
       </h1>
       <div className="flex flex-col gap-3 rounded-card border border-dashed border-pending bg-canvas p-4">
-        <span className="self-start">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <SimulationLabel />
-        </span>
+          <ShareButton title={goal.title} label={t("Share goal")} variant="tertiary" />
+        </div>
         {heading.data && (
           <span className="text-body-sm text-text-muted">
             {heading.data.title} · {heading.data.owner}
@@ -285,7 +294,9 @@ function PledgeForm({
             aria-describedby={errors.acknowledgeSimulation ? ackError : undefined}
             className="mt-0.5 size-5 shrink-0 accent-paper-blue"
           />
-          {t("I understand this is a simulation. No payment is made and no bank details are asked.")}
+          {t(
+            "I understand this is a simulation. No payment is made and no bank details are asked.",
+          )}
         </label>
         {errors.acknowledgeSimulation && (
           <FieldError id={ackError}>{errors.acknowledgeSimulation}</FieldError>

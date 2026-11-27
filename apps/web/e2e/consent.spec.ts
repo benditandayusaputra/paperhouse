@@ -69,6 +69,17 @@ test("F8 owner opens a session, an informant agrees and withdraws", async ({
 
   await expect(page.getByText("Thank you. Your consent is recorded.")).toBeVisible();
   await expect(page.getByText("INF-01")).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Add to calendar" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/\.ics$/);
+  const ics = await (await download.createReadStream()).toArray();
+  expect(Buffer.concat(ics).toString()).toContain("BEGIN:VEVENT");
+  await expect(page.getByRole("link", { name: "Google Calendar" })).toHaveAttribute(
+    "href",
+    /calendar\.google\.com/,
+  );
   await expect(page.getByText(place)).toBeVisible();
   const receiptUrl = await page
     .getByRole("textbox", { name: "Your private receipt link" })

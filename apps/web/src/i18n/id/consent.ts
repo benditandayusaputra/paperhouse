@@ -116,4 +116,9 @@ export const consent: Record<string, string> = {
   "Choose consented or withdrawn.": "Pilih setuju atau ditarik.",
   "Tick the box to agree.": "Centang kotak untuk setuju.",
   "Choose draft, open or closed.": "Pilih draf, dibuka, atau ditutup.",
+  "Add to calendar": "Tambahkan ke kalender",
+  "Google Calendar": "Google Kalender",
+  "PaperHouse interview: {topic}": "Wawancara PaperHouse: {topic}",
+  "Your informant code is {code}. Contact: {name}, {email}.":
+    "Kode informan Anda {code}. Kontak: {name}, {email}.",
 };

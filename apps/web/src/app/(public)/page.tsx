@@ -105,6 +105,7 @@ function StepCard({
 }) {
   return (
     <div
+      data-reveal
       className={cn(
         "relative flex w-full max-w-[360px] flex-col gap-3 rounded-card border border-border bg-surface px-5 py-4 shadow-card",
         align === "end" ? "self-end" : "self-start",
@@ -131,7 +132,7 @@ export default function Home() {
     <main id="main" className="flex flex-col">
       <section className="dotgrid border-b border-border">
         <div className="mx-auto grid w-full max-w-content items-center gap-16 px-4 py-16 md:px-6 md:py-22 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-          <div className="flex flex-col gap-6">
+          <div data-reveal className="flex flex-col gap-6">
             <Overline>Pilot · Faculty of Computing, Universitas Demo Nusantara</Overline>
             <h1 className="text-display text-ink-navy">
               Find research roles. Prove every contribution.
@@ -163,6 +164,7 @@ export default function Home() {
 
           <figure
             aria-label="How a week of research work becomes a record anyone can check"
+            data-parallax
             className="relative m-0 flex flex-col gap-5 py-2"
           >
             <div
@@ -253,7 +255,7 @@ export default function Home() {
         id="how"
         className="mx-auto flex w-full max-w-content scroll-mt-20 flex-col gap-8 px-4 py-16 md:px-6 md:py-22"
       >
-        <div className="flex max-w-[640px] flex-col gap-2">
+        <div data-reveal className="flex max-w-[640px] flex-col gap-2">
           <Overline>How it works</Overline>
           <h2 className="text-h1 text-ink-navy">Four steps from a post to a proof</h2>
           <p className="text-text-muted">
@@ -264,6 +266,7 @@ export default function Home() {
           {steps.map(({ icon: Icon, title, text }, i) => (
             <li
               key={title}
+              data-reveal
               className="flex flex-col gap-3 rounded-card border border-border bg-surface p-6"
             >
               <div className="flex items-center justify-between">
@@ -283,7 +286,7 @@ export default function Home() {
 
       <section className="border-y border-border bg-canvas">
         <div className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 py-16 md:px-6 md:py-22">
-          <div className="flex flex-col gap-2">
+          <div data-reveal className="flex flex-col gap-2">
             <Overline>Who it is for</Overline>
             <h2 className="text-h1 text-ink-navy">One record, three audiences</h2>
           </div>
@@ -291,6 +294,7 @@ export default function Home() {
             {audiences.map(({ icon: Icon, title, points, cta, href }) => (
               <div
                 key={title}
+                data-reveal
                 className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card"
               >
                 <Icon aria-hidden size={32} strokeWidth={1.75} className="text-paper-blue" />
@@ -314,7 +318,10 @@ export default function Home() {
       </section>
 
       <section className="mx-auto w-full max-w-content px-4 py-16 md:px-6 md:py-22">
-        <div className="dotgrid flex flex-col gap-8 rounded-sheet border border-border p-6 md:flex-row md:items-center md:gap-12 md:px-12 md:py-10">
+        <div
+          data-reveal
+          className="dotgrid flex flex-col gap-8 rounded-sheet border border-border p-6 md:flex-row md:items-center md:gap-12 md:px-12 md:py-10"
+        >
           <span className="flex size-42 shrink-0 items-center justify-center rounded-card border border-border bg-surface">
             <QrCode aria-hidden size={120} strokeWidth={1.25} className="text-ink-navy" />
           </span>

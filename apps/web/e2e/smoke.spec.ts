@@ -13,3 +13,17 @@ test("smoke: home page and API health", async ({ page, request }) => {
   const health = await request.get(`${apiURL}/api/v1/healthz`);
   expect(health.status()).toBe(200);
 });
+
+test.describe("landing motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("sections fade in as they scroll into view", async ({ page }) => {
+    await page.goto("/");
+    const block = page.locator("[data-reveal]", {
+      has: page.locator("h2", { hasText: "Every portfolio carries a QR code" }),
+    });
+    await expect(block).toHaveCSS("opacity", "0");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(block).toHaveCSS("opacity", "1");
+  });
+});

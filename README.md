@@ -124,6 +124,7 @@ The handbook asks teams to disclose material AI assistance. Every module where a
 | Radix UI, Lucide icons | Accessible primitives (dialogs, menus, switches), icons | MIT, ISC |
 | TanStack Query, openapi-fetch, openapi-typescript | Data fetching and the typed API client generated from `api/openapi.yaml` | MIT |
 | React Hook Form, Zod | Forms and validation | MIT |
+| GSAP with ScrollTrigger | Scroll animations on public pages (off with reduced motion) | GSAP Standard License (no charge) |
 | Mock Service Worker | Mock mode and unit test fixtures | MIT |
 | Vitest, Testing Library, Playwright, axe-core | Unit, end-to-end and accessibility tests | MIT, Apache 2.0, MPL 2.0 |
 | Go standard library (including `crypto/ed25519` and `crypto/mldsa`) | API and signatures | BSD-3-Clause |

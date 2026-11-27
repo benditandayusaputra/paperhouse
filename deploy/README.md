@@ -39,6 +39,17 @@ PRD F1.8 turns demo personas off in production, and the PRD risk table keeps the
 - judges use production: set `DEMO_LOGIN_ENABLED=true` there and add a line to DESIGN Section 8;
 - judges use staging: keep production `false` and put the staging URL in the README demo access section.
 
+### Demo data on a server
+
+The API image also holds the seed tool. It runs the real services, so the demo portfolio is signed with that server's keys:
+
+```bash
+cd ~/paperhouse
+docker compose -f compose.production.yml run --rm --no-deps --entrypoint /seed api -anchor 2026-12-16
+```
+
+Add `-reset` to start over before a demo. `-reset` deletes every user, project and record (signing keys are kept), so never use it once real people use the deployment. Staging is the same with `compose.staging.yml` in `~/paperhouse-staging`.
+
 ### Backups
 
 - `backup` dumps the database with `pg_dump -Fc` every night at 02:00 WIB into the `backups` volume, checks the dump with `pg_restore --list`, and keeps 14 days.

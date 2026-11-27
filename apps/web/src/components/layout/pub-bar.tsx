@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { demoProjectSlug } from "@/lib/demo";
 import { BrandMark } from "./brand";
 
 const publicLinks = [
   { label: "How it works", href: "/#how" },
-  { label: "Projects", href: "/#projects" },
+  { label: "Projects", href: `/projects/${demoProjectSlug}` },
   { label: "Verify a record", href: "/verify" },
 ];
 

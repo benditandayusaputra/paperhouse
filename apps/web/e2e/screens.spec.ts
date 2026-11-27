@@ -7,6 +7,7 @@ const screens: { persona?: Persona; paths: string[] }[] = [
     paths: [
       "/",
       "/signin",
+      "/verify",
       "/projects/does-not-exist",
       "/p/nadia-putri-7f3k9q",
       "/verify/nadia-putri-7f3k9q",

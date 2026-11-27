@@ -236,6 +236,10 @@ The design's prototype note: press Play on D3. Path: **D3 -> C2 -> C3 -> C4 -> D
 | F1 "Added by" | Admin name | Admin name, or "Setup" for domains created by migrations or seed | Seeded domains have no admin |
 | G3 403 | Project-specific copy and "Switch to owner view" | Generic copy and "Open your profile" | The route guard does not know which project or role the page needed |
 | Wide tables (D2, D4, F1, F2, Users) | Fixed width | Scroll horizontally inside a focusable region at 390 px | Columns stay readable; axe `scrollable-region-focusable` |
+| A1 hero note | "Only @demo.ac.id and @student.demo.ac.id accounts can sign in." | "Sign in with an allowed campus Google account, or use a demo account on the sign-in page." | The allowlist differs per deployment and is managed in F1 |
+| A1 QR pictures | A QR image of the demo link | A QR icon | The landing page is static; a real QR lives on the portfolio and verify pages |
+| A1 heading size | 52 px | `text-display` (40 px) | Only token sizes |
+| Public bar "Projects" | Links to A2 | Links to the seeded demo project page | There is no public project list yet |
 
 ## 9. Quality bar for every screen
 

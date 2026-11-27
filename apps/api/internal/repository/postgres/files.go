@@ -36,6 +36,7 @@ func (r *Files) CanReadFile(ctx context.Context, fileID, userID string) (bool, e
 	var ok bool
 	err := Conn(ctx, r.pool).QueryRow(ctx, `
 SELECT EXISTS (SELECT 1 FROM files f WHERE f.id = $1 AND f.deleted_at IS NULL AND f.owner_id = $2)
+    OR EXISTS (SELECT 1 FROM users u WHERE u.avatar_file_id = $1 AND u.deleted_at IS NULL)
     OR EXISTS (SELECT 1 FROM applications a JOIN needs n ON n.id = a.need_id JOIN projects p ON p.id = n.project_id
                WHERE a.cv_file_id = $1 AND p.owner_id = $2)
     OR EXISTS (SELECT 1 FROM log_entry_versions v JOIN log_entries e ON e.id = v.entry_id JOIN agreements g ON g.id = e.agreement_id

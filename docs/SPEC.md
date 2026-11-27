@@ -684,11 +684,11 @@ Unauthorised access to an object that exists returns 404 when revealing its exis
 
 ## 13. Files
 
-- `POST /files` multipart: `file`, `purpose` (`cv` | `evidence`).
-- Allowed: `cv` PDF up to 5 MB; `evidence` PDF, CSV, PNG, JPG, MD, TXT up to 10 MB (`MAX_UPLOAD_MB`). The type is detected from content (first 512 bytes) and must match the extension.
+- `POST /files` multipart: `file`, `purpose` (`cv` | `evidence` | `avatar`).
+- Allowed: `cv` PDF up to 5 MB; `avatar` PNG, JPG or WebP up to 2 MB; `evidence` PDF, CSV, PNG, JPG, MD, TXT up to 10 MB (`MAX_UPLOAD_MB`). The type is detected from content (first 512 bytes) and must match the extension.
 - Stored at `UPLOAD_DIR/<yyyy>/<mm>/<uuid>` with no extension; metadata in `files` with SHA-256.
 - Download sets `Content-Disposition: attachment; filename="<original>"`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: sandbox`.
-- Files are never public. A file attached to an entry or application is readable only by the parties of that entry or application.
+- Files are never public. A file attached to an entry or application is readable only by the parties of that entry or application. A profile photo (`PUT /me/avatar` with an uploaded `avatar` file, migration `000002_user_avatars`) is readable by any signed-in user while it is set.
 - Rate limit: 20 uploads per hour per user.
 
 ## 14. Final Day features (specified now, built on 16 Dec 2026)

@@ -3,6 +3,7 @@
 package http
 
 import (
+	"bytes"
 	"encoding/csv"
 	"encoding/json"
 	"io"
@@ -260,4 +261,47 @@ func toJSON(t *testing.T, v any) string {
 		t.Fatal(err)
 	}
 	return string(raw)
+}
+
+func pngBytes() []byte {
+	return append([]byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), bytes.Repeat([]byte{0}, 64)...)
+}
+
+func TestMe_F1_7_ProfilePhotoUploadSetAndRemove(t *testing.T) {
+	h := newHarness(t)
+	nadia := h.signedIn("student")
+	owner := h.signedIn("owner")
+
+	if res := nadia.upload("avatar", "cv.pdf", []byte("%PDF-1.4 hello")); res.status != 415 {
+		t.Fatalf("pdf as avatar: %d %v", res.status, res.body)
+	}
+	if res := nadia.upload("avatar", "big.png", append(pngBytes(), bytes.Repeat([]byte{1}, 2<<20)...)); res.status != 413 {
+		t.Fatalf("oversized avatar: %d", res.status)
+	}
+	up := nadia.upload("avatar", "me.png", pngBytes())
+	if up.status != 201 {
+		t.Fatalf("upload: %d %v", up.status, up.body)
+	}
+	fileID := data(up)["id"].(string)
+
+	if res := owner.do("PUT", "/api/v1/me/avatar", map[string]any{"fileId": fileID}); res.status != 422 {
+		t.Fatalf("someone else's file: %d", res.status)
+	}
+	set := nadia.do("PUT", "/api/v1/me/avatar", map[string]any{"fileId": fileID})
+	if set.status != 200 || data(set)["avatarUrl"] != "/api/v1/files/"+fileID {
+		t.Fatalf("set: %d %v", set.status, set.body)
+	}
+	if status, header := owner.raw("/api/v1/files/" + fileID); status != 200 || header.Get("Content-Type") != "image/png" {
+		t.Fatalf("other users see the photo: %d %v", status, header)
+	}
+	if status, _ := h.browser().raw("/api/v1/files/" + fileID); status != 401 {
+		t.Fatalf("anonymous photo read: %d", status)
+	}
+	removed := nadia.do("DELETE", "/api/v1/me/avatar", nil)
+	if removed.status != 200 || data(removed)["avatarUrl"] != nil {
+		t.Fatalf("remove: %d %v", removed.status, removed.body)
+	}
+	if status, _ := owner.raw("/api/v1/files/" + fileID); status != 404 {
+		t.Fatalf("removed photo still readable by others: %d", status)
+	}
 }

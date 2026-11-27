@@ -93,6 +93,8 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Patch("/me/profile", signedIn, meH.UpdateProfile)
 	v1.Patch("/me/privacy", signedIn, meH.UpdatePrivacy)
 	v1.Post("/me/deletion-request", signedIn, meH.RequestDeletion)
+	v1.Put("/me/avatar", signedIn, meH.SetAvatar)
+	v1.Delete("/me/avatar", signedIn, meH.RemoveAvatar)
 
 	notificationsH := handler.Notifications{Service: deps.Notifications}
 	v1.Get("/notifications", signedIn, notificationsH.List)

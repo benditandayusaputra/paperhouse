@@ -17,6 +17,7 @@ type Users interface {
 	UpdateProfile(ctx context.Context, id string, p domain.Profile) error
 	UpdatePrivacy(ctx context.Context, id string, privacy domain.Privacy) error
 	RequestDeletion(ctx context.Context, requestID, userID string, at time.Time) (bool, error)
+	SetAvatar(ctx context.Context, userID, fileID string) (bool, error)
 }
 
 type Audit interface {
@@ -192,4 +193,15 @@ func (s *Service) onboarded(ctx context.Context, userID string) (domain.User, er
 		return domain.User{}, domain.ErrInvalidTransition
 	}
 	return user, err
+}
+
+func (s *Service) SetAvatar(ctx context.Context, userID, fileID string) (domain.User, error) {
+	ok, err := s.Users.SetAvatar(ctx, userID, fileID)
+	if err != nil {
+		return domain.User{}, err
+	}
+	if !ok {
+		return domain.User{}, domain.Validation(map[string]string{"fileId": "Upload a PNG, JPG or WebP photo first."})
+	}
+	return s.Users.Get(ctx, userID)
 }

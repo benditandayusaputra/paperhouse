@@ -33,6 +33,7 @@ var (
 
 var allowed = map[string]map[string]string{
 	"cv":       {".pdf": "application/pdf"},
+	"avatar":   {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
 	"evidence": {".pdf": "application/pdf", ".csv": "text/csv", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".md": "text/markdown", ".txt": "text/plain"},
 }
 
@@ -44,8 +45,11 @@ type Service struct {
 }
 
 func (s *Service) limit(purpose string) int64 {
-	if purpose == "cv" {
+	switch purpose {
+	case "cv":
 		return 5 << 20
+	case "avatar":
+		return 2 << 20
 	}
 	return int64(s.MaxUploadMB) << 20
 }
@@ -59,6 +63,8 @@ func contentMatches(ext string, data []byte) bool {
 		return sniffed == "image/png"
 	case ".jpg", ".jpeg":
 		return sniffed == "image/jpeg"
+	case ".webp":
+		return sniffed == "image/webp"
 	case ".csv", ".md", ".txt":
 		return strings.HasPrefix(sniffed, "text/plain") && utf8.Valid(data)
 	}
@@ -68,7 +74,7 @@ func contentMatches(ext string, data []byte) bool {
 func (s *Service) Upload(ctx context.Context, actor domain.Actor, purpose, name string, data []byte) (domain.File, error) {
 	types, ok := allowed[purpose]
 	if !ok {
-		return domain.File{}, domain.Validation(map[string]string{"purpose": "Choose cv or evidence."})
+		return domain.File{}, domain.Validation(map[string]string{"purpose": "Choose cv, evidence or avatar."})
 	}
 	if len(data) == 0 {
 		return domain.File{}, domain.Validation(map[string]string{"file": "Choose a file."})

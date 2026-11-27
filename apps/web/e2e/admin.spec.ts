@@ -114,11 +114,27 @@ test("F1.6 sign out from the account menu", async ({ page }) => {
   const mobile = test.info().project.name.includes("mobile");
   await signInAs(page, "admin");
   await page.goto("/admin/domains");
-  await page
-    .getByRole("button", mobile ? { name: "More" } : { name: /Yusuf Hakim/ })
-    .click();
+  await page.getByRole("button", mobile ? { name: "More" } : { name: /Yusuf Hakim/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/signin$/);
   await page.goto("/admin/domains");
   await expect(page).toHaveURL(/\/signin/);
+});
+
+test("F1.7 upload and remove a profile photo", async ({ page }) => {
+  await signInAs(page, test.info().project.name.includes("mobile") ? "both" : "student");
+  await page.goto("/profile");
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await page.getByLabel(/Upload photo|Change photo/).setInputFiles({
+    name: "me.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
+  await expect(page.locator("#profile img")).toHaveAttribute("src", /\/api\/v1\/files\//);
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  await expect(page.getByRole("button", { name: "Remove photo" })).toBeHidden();
 });

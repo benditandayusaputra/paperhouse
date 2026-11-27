@@ -46,4 +46,8 @@ export const handlers = [
     return HttpResponse.json({ data: me });
   }),
   http.post(api("/me/deletion-request"), () => new HttpResponse(null, { status: 202 })),
+  http.delete(api("/me/avatar"), () => {
+    delete (personas[current] as { avatarUrl?: string }).avatarUrl;
+    return HttpResponse.json({ data: personas[current] });
+  }),
 ];

@@ -87,6 +87,7 @@ type User struct {
 	OnboardedAt         *time.Time
 	CreatedAt           time.Time
 	UnreadNotifications int
+	AvatarFileID        string
 }
 
 func (u User) Initials() string {

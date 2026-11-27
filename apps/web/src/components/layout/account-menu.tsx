@@ -6,7 +6,7 @@ import { DropdownMenu } from "radix-ui";
 import { Avatar } from "@/components/ui/avatar";
 import { useSignOut } from "@/features/me/queries";
 
-export type Person = { initials: string; name: string; sub: string };
+export type Person = { initials: string; name: string; sub: string; avatarUrl?: string };
 
 export const menuItemClasses =
   "flex h-11 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-body-sm font-medium text-text outline-none data-highlighted:bg-blue-50";
@@ -29,7 +29,11 @@ export function AccountMenu({ person }: { person: Person }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className="flex w-full cursor-pointer items-center gap-3 rounded-control bg-on-nav/5 p-2 text-left hover:bg-on-nav/10">
-        <Avatar initials={person.initials} className="bg-paper-blue text-on-accent" />
+        <Avatar
+          initials={person.initials}
+          src={person.avatarUrl}
+          className="bg-paper-blue text-on-accent"
+        />
         <span className="flex min-w-0 grow flex-col">
           <span className="truncate text-body-sm font-medium">{person.name}</span>
           <span className="truncate text-caption font-normal text-mist">{person.sub}</span>

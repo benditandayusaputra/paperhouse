@@ -49,6 +49,7 @@ type meDTO struct {
 	EmailDomain         string          `json:"emailDomain"`
 	OnboardedAt         *time.Time      `json:"onboardedAt"`
 	UnreadNotifications int             `json:"unreadNotifications"`
+	AvatarURL           string          `json:"avatarUrl,omitempty"`
 }
 
 func toMe(u domain.User) meDTO {
@@ -72,6 +73,7 @@ func toMe(u domain.User) meDTO {
 		EmailDomain:         u.EmailDomain,
 		OnboardedAt:         u.OnboardedAt,
 		UnreadNotifications: u.UnreadNotifications,
+		AvatarURL:           avatarURL(u.AvatarFileID),
 	}
 }
 
@@ -188,4 +190,37 @@ func (h Me) RequestDeletion(c fiber.Ctx) error {
 		return err
 	}
 	return c.SendStatus(fiber.StatusAccepted)
+}
+
+func avatarURL(fileID string) string {
+	if fileID == "" {
+		return ""
+	}
+	return "/api/v1/files/" + fileID
+}
+
+func (h Me) SetAvatar(c fiber.Ctx) error {
+	var in struct {
+		FileID string `json:"fileId"`
+	}
+	if err := bind(c, &in); err != nil {
+		return err
+	}
+	id, err := parseUUID(in.FileID)
+	if err != nil {
+		return domain.Validation(map[string]string{"fileId": "Upload a PNG, JPG or WebP photo first."})
+	}
+	user, err := h.Service.SetAvatar(c.Context(), ActorOf(c).UserID, id)
+	if err != nil {
+		return err
+	}
+	return Data(c, fiber.StatusOK, toMe(user))
+}
+
+func (h Me) RemoveAvatar(c fiber.Ctx) error {
+	user, err := h.Service.SetAvatar(c.Context(), ActorOf(c).UserID, "")
+	if err != nil {
+		return err
+	}
+	return Data(c, fiber.StatusOK, toMe(user))
 }

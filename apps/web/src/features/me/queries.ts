@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
+import { uploadFile } from "@/features/applications/queries";
 
 export function useMe() {
   return useQuery({
@@ -90,5 +91,24 @@ export function useSignOut() {
       queryClient.clear();
       router.replace("/signin");
     },
+  });
+}
+
+export function useSetAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const meta = await uploadFile(file, "avatar", "We could not upload your photo. Try again.");
+      return unwrap(await api.PUT("/me/avatar", { body: { fileId: meta.id } })).data;
+    },
+    onSuccess: (data) => queryClient.setQueryData(["me"], data),
+  });
+}
+
+export function useRemoveAvatar() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => unwrap(await api.DELETE("/me/avatar")).data,
+    onSuccess: (data) => queryClient.setQueryData(["me"], data),
   });
 }

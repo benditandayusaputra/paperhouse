@@ -238,6 +238,43 @@ paths:
       responses:
         '204': { description: Saved }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /me/avatar:
+    put:
+      tags: [me]
+      summary: Use an uploaded avatar file as the profile photo (C9)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileId]
+              properties:
+                fileId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [me]
+      summary: Remove the profile photo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
   /me/deletion-request:
     post:
       tags: [me]
@@ -733,7 +770,7 @@ paths:
               required: [file, purpose]
               properties:
                 file: { type: string, format: binary }
-                purpose: { type: string, enum: [cv, evidence] }
+                purpose: { type: string, enum: [cv, evidence, avatar], description: 'avatar: PNG, JPG or WebP up to 2 MB' }
       responses:
         '201':
           description: Created
@@ -1876,6 +1913,7 @@ components:
         faculty: { type: string }
         campus: { type: string }
         bio: { type: string }
+        avatarUrl: { type: string, description: Path of the profile photo; signed-in users only }
         skills: { type: array, items: { type: string } }
         privacy: { $ref: '#/components/schemas/PrivacyInput' }
         googleConnectedAt: { type: string, format: date-time }

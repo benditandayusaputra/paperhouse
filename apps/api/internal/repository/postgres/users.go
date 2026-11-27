@@ -26,7 +26,8 @@ SELECT u.id, COALESCE(u.google_sub, ''), u.email, u.email_domain, u.name,
        u.signing_ack_at, u.onboarded_at, u.created_at,
        COALESCE(ARRAY(SELECT s.name::text FROM user_skills us JOIN skills s ON s.id = us.skill_id
                       WHERE us.user_id = u.id ORDER BY us.position), '{}'),
-       (SELECT count(*) FROM notifications n WHERE n.user_id = u.id AND n.read_at IS NULL)
+       (SELECT count(*) FROM notifications n WHERE n.user_id = u.id AND n.read_at IS NULL),
+       COALESCE(u.avatar_file_id::text, '')
 FROM users u
 WHERE u.deleted_at IS NULL AND `
 
@@ -37,7 +38,7 @@ func (r *Users) one(ctx context.Context, where string, arg any) (domain.User, er
 		&u.Caps.Student, &u.Caps.Owner, &u.Caps.Admin, &u.LastView,
 		&u.Title, &u.Program, &u.Semester, &u.Faculty, &u.Campus, &u.Bio,
 		&u.Privacy.PortfolioMode, &u.Privacy.Discoverable, &u.Privacy.EmailNotifications,
-		&u.SigningAckAt, &u.OnboardedAt, &u.CreatedAt, &u.Skills, &u.UnreadNotifications,
+		&u.SigningAckAt, &u.OnboardedAt, &u.CreatedAt, &u.Skills, &u.UnreadNotifications, &u.AvatarFileID,
 	)
 	return u, notFound(err)
 }
@@ -140,5 +141,14 @@ func (r *Users) RequestDeletion(ctx context.Context, requestID, userID string, a
 INSERT INTO deletion_requests (id, user_id, created_at)
 SELECT $1, $2, $3
 WHERE NOT EXISTS (SELECT 1 FROM deletion_requests WHERE user_id = $2 AND status = 'requested')`, requestID, userID, at)
+	return tag.RowsAffected() == 1, err
+}
+
+func (r *Users) SetAvatar(ctx context.Context, userID, fileID string) (bool, error) {
+	tag, err := Conn(ctx, r.pool).Exec(ctx, `
+UPDATE users SET avatar_file_id = NULLIF($2, '')::uuid, updated_at = now()
+WHERE id = $1 AND ($2 = '' OR EXISTS (
+    SELECT 1 FROM files f WHERE f.id = NULLIF($2, '')::uuid AND f.owner_id = $1 AND f.purpose = 'avatar' AND f.deleted_at IS NULL))`,
+		userID, fileID)
 	return tag.RowsAffected() == 1, err
 }

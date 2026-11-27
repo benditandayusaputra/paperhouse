@@ -77,7 +77,12 @@ export function AppGuard({ children }: { children: ReactNode }) {
       role={role}
       active={active.key}
       title={active.label}
-      person={{ initials: me.data.initials, name: me.data.name, sub: subtitle(me.data) }}
+      person={{
+        initials: me.data.initials,
+        name: me.data.name,
+        sub: subtitle(me.data),
+        avatarUrl: me.data.avatarUrl,
+      }}
       unreadCount={me.data.unreadNotifications}
       showRoleSwitch={Boolean(canSwitch)}
     >

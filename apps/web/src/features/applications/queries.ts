@@ -45,9 +45,17 @@ export function useApply(needId: string, slug: string) {
 }
 
 export async function uploadCv(file: File): Promise<FileMeta> {
+  return uploadFile(file, "cv", "We could not upload your CV. Try again.");
+}
+
+export async function uploadFile(
+  file: File,
+  purpose: "cv" | "evidence" | "avatar",
+  fallback: string,
+): Promise<FileMeta> {
   const form = new FormData();
   form.set("file", file);
-  form.set("purpose", "cv");
+  form.set("purpose", purpose);
   const token = readCookie("ph_csrf");
   const response = await fetch("/api/v1/files", {
     method: "POST",
@@ -61,7 +69,7 @@ export async function uploadCv(file: File): Promise<FileMeta> {
     throw new ApiError(
       response.status,
       error?.code ?? "internal",
-      error?.fields?.file ?? error?.message ?? "We could not upload your CV. Try again.",
+      error?.fields?.file ?? error?.message ?? fallback,
       error?.fields ?? {},
       error?.requestId,
     );

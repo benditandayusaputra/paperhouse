@@ -593,6 +593,74 @@ export interface paths {
         };
         trace?: never;
     };
+    "/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Use an uploaded avatar file as the profile photo (C9) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        fileId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Me"];
+                        };
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+            };
+        };
+        post?: never;
+        /** Remove the profile photo */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Me"];
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/deletion-request": {
         parameters: {
             query?: never;
@@ -1681,8 +1749,11 @@ export interface paths {
                     "multipart/form-data": {
                         /** Format: binary */
                         file: string;
-                        /** @enum {string} */
-                        purpose: "cv" | "evidence";
+                        /**
+                         * @description avatar: PNG, JPG or WebP up to 2 MB
+                         * @enum {string}
+                         */
+                        purpose: "cv" | "evidence" | "avatar";
                     };
                 };
             };
@@ -3946,6 +4017,8 @@ export interface components {
             faculty?: string;
             campus?: string;
             bio?: string;
+            /** @description Path of the profile photo; signed-in users only */
+            avatarUrl?: string;
             skills: string[];
             privacy: components["schemas"]["PrivacyInput"];
             /** Format: date-time */

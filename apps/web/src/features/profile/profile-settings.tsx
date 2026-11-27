@@ -1,8 +1,8 @@
 "use client";
 
-import { LogOut, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { Camera, LogOut, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ConfirmDialog } from "@/components/domain/confirm-dialog";
@@ -19,8 +19,10 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   useLogoutAll,
   useMe,
+  useRemoveAvatar,
   useReference,
   useRequestDeletion,
+  useSetAvatar,
   useUpdatePrivacy,
   useUpdateProfile,
 } from "@/features/me/queries";
@@ -198,14 +200,15 @@ function ProfileCard({ me }: { me: Me }) {
 
   return (
     <section id="profile" aria-labelledby="profile-title" className={sectionClasses}>
-      <div className="flex items-center gap-4">
-        <Avatar initials={me.initials} size="lg" />
-        <div className="flex flex-col">
+      <div className="flex flex-wrap items-center gap-4">
+        <Avatar initials={me.initials} src={me.avatarUrl} size="xl" />
+        <div className="flex grow flex-col">
           <h2 id="profile-title" className="text-h3">
             {me.name}
           </h2>
           <span className="text-body-sm text-text-muted">{roleLine(me)}</span>
         </div>
+        <PhotoControls hasPhoto={Boolean(me.avatarUrl)} />
       </div>
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -267,6 +270,60 @@ function ProfileCard({ me }: { me: Me }) {
         </div>
       </form>
     </section>
+  );
+}
+
+function PhotoControls({ hasPhoto }: { hasPhoto: boolean }) {
+  const setAvatar = useSetAvatar();
+  const removeAvatar = useRemoveAvatar();
+  const inputId = useId();
+  const error = setAvatar.error ?? removeAvatar.error;
+  const busy = setAvatar.isPending || removeAvatar.isPending;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="secondary" size="sm">
+          <label
+            htmlFor={inputId}
+            className="cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-paper-blue"
+          >
+            <Camera aria-hidden size={16} strokeWidth={1.75} />
+            {setAvatar.isPending ? "Uploading…" : hasPhoto ? "Change photo" : "Upload photo"}
+            <input
+              id={inputId}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) {
+                  removeAvatar.reset();
+                  setAvatar.mutate(file);
+                }
+              }}
+            />
+          </label>
+        </Button>
+        {hasPhoto && (
+          <Button
+            variant="tertiary"
+            size="sm"
+            disabled={busy}
+            onClick={() => {
+              setAvatar.reset();
+              removeAvatar.mutate();
+            }}
+          >
+            Remove photo
+          </Button>
+        )}
+      </div>
+      <p className="text-caption text-text-muted">PNG, JPG or WebP, up to 2 MB.</p>
+      <div aria-live="polite">{error && <FieldError>{failure(error)}</FieldError>}</div>
+    </div>
   );
 }
 

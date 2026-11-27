@@ -165,7 +165,7 @@ type File struct {
 	CreatedAt   time.Time
 }
 
-type AgreementDraft struct {
+type NewAgreement struct {
 	ID            string
 	ApplicationID string
 	ProjectID     string

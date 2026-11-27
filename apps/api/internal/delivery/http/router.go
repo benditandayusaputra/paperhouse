@@ -16,6 +16,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
@@ -37,6 +38,7 @@ type Deps struct {
 	Reference       handler.ReferenceSource
 	Applications    *applications.Service
 	Files           *files.Service
+	Agreements      *agreements.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -93,7 +95,13 @@ func NewRouter(deps Deps) *fiber.App {
 	asStudent := middleware.RequireCap(domain.CapStudent)
 	v1.Get("/needs", signedIn, asStudent, appsH.Explore)
 	v1.Post("/needs/:needId/applications", signedIn, asStudent, appsH.Apply)
+	agreementsH := handler.Agreements{Service: deps.Agreements, Clock: deps.Clock}
+	v1.Get("/agreements", signedIn, agreementsH.List)
+	v1.Get("/agreements/:agreementId", signedIn, agreementsH.Get)
+
 	student := v1.Group("/student", signedIn, asStudent)
+	student.Post("/agreements/:agreementId/approve", agreementsH.Approve)
+	student.Post("/agreements/:agreementId/request-change", agreementsH.RequestChange)
 	student.Get("/projects/:slug", appsH.StudentProject)
 	student.Get("/applications", appsH.Mine)
 	student.Post("/applications/:applicationId/withdraw", appsH.Withdraw)
@@ -104,6 +112,8 @@ func NewRouter(deps Deps) *fiber.App {
 
 	owner := v1.Group("/owner", signedIn, middleware.RequireCap(domain.CapOwner))
 	owner.Get("/dashboard", projectsH.Dashboard)
+	owner.Put("/agreements/:agreementId/draft", agreementsH.SaveDraft)
+	owner.Post("/agreements/:agreementId/send", agreementsH.Send)
 	owner.Get("/projects", projectsH.List)
 	owner.Post("/projects", projectsH.Create)
 	owner.Get("/projects/:projectId", projectsH.Get)

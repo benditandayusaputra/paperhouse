@@ -22,7 +22,7 @@ type Repository interface {
 	ListApplicants(ctx context.Context, needID, status string) ([]domain.Application, error)
 	UpdateApplicationStatus(ctx context.Context, id, from, to string, at time.Time) (bool, error)
 	SetNeedStatus(ctx context.Context, needID, status string) error
-	CreateAgreementDraft(ctx context.Context, d domain.AgreementDraft) error
+	CreateAgreementDraft(ctx context.Context, d domain.NewAgreement) error
 }
 
 type Projects interface {
@@ -280,7 +280,7 @@ func (s *Service) Decide(ctx context.Context, actor domain.Actor, id, action str
 			return err
 		}
 		start, end := domain.AgreementPeriod(project, need, s.today())
-		return s.Repo.CreateAgreementDraft(ctx, domain.AgreementDraft{
+		return s.Repo.CreateAgreementDraft(ctx, domain.NewAgreement{
 			ID: usecase.NewID(), VersionID: usecase.NewID(), ApplicationID: a.ID, ProjectID: project.ID,
 			OwnerID: project.OwnerID, StudentID: a.StudentID, HoursPerWeek: need.HoursPerWeek,
 			StartDate: start, EndDate: end, Recognition: need.Recognition, Roles: need.CreditRoles,

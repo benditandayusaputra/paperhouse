@@ -25,6 +25,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
@@ -132,6 +133,10 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 		Applications: &applications.Service{
 			Repo: postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
 			Files: postgres.NewFiles(pool), Tx: tx, Clock: clk,
+		},
+		Agreements: &agreements.Service{
+			Repo: postgres.NewAgreements(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool),
+			Signer: sign, Tx: tx, Clock: clk,
 		},
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: cfg.UploadDir}, Clock: clk, MaxUploadMB: cfg.MaxUploadMB,

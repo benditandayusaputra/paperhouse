@@ -234,7 +234,7 @@ func (r *Applications) SetNeedStatus(ctx context.Context, needID, status string)
 	return err
 }
 
-func (r *Applications) CreateAgreementDraft(ctx context.Context, d domain.AgreementDraft) error {
+func (r *Applications) CreateAgreementDraft(ctx context.Context, d domain.NewAgreement) error {
 	q := Conn(ctx, r.pool)
 	_, err := q.Exec(ctx, `
 INSERT INTO agreements (id, code, application_id, project_id, owner_id, student_id, status, pending_version_no)

@@ -21,11 +21,13 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/storage"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/testsupport/pgtest"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
@@ -40,6 +42,15 @@ func (f *fakeGoogle) AuthURL(_ context.Context, state, nonce, verifier string) (
 
 func (f *fakeGoogle) Exchange(context.Context, string, string, string) (oidc.Identity, error) {
 	return f.next, nil
+}
+
+func testSigner(t *testing.T) *signer.Signer {
+	t.Helper()
+	s, err := signer.New(bytes.Repeat([]byte{1}, 32), bytes.Repeat([]byte{2}, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
 }
 
 type harness struct {
@@ -79,6 +90,10 @@ func newHarness(t *testing.T) *harness {
 		Applications: &applications.Service{
 			Repo: postgres.NewApplications(pool), Projects: postgres.NewProjects(pool), Users: users,
 			Files: postgres.NewFiles(pool), Tx: tx, Clock: clk,
+		},
+		Agreements: &agreements.Service{
+			Repo: postgres.NewAgreements(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool),
+			Signer: testSigner(t), Tx: tx, Clock: clk,
 		},
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,

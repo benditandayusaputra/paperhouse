@@ -1,0 +1,66 @@
+name: paperhouse-staging
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: paperhouse-staging-db
+    restart: unless-stopped
+    env_file: .env.staging.db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: ghcr.io/benditandayusaputra/paperhouse-api:${IMAGE_TAG:?set IMAGE_TAG}
+    container_name: paperhouse-staging-api
+    restart: unless-stopped
+    env_file: .env.staging.api
+    environment:
+      APP_ENV: staging
+      MIGRATE_ON_START: "true"
+      SIGNING_KEY_DIR: /run/secrets/paperhouse
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - ./keys-staging:/run/secrets/paperhouse:ro
+      - uploads:/data/uploads
+    networks: [internal, caddy]
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/benditandayusaputra/paperhouse-web:${IMAGE_TAG:?set IMAGE_TAG}
+    container_name: paperhouse-staging-web
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://paperhouse-staging-api:8080
+    networks: [caddy]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  uploads:
+
+networks:
+  internal:
+    name: paperhouse_staging_internal
+    internal: true
+  caddy:
+    external: true

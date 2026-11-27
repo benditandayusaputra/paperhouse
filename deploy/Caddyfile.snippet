@@ -1,0 +1,21 @@
+paperhouse.<domain> {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    handle /api/* {
+        reverse_proxy paperhouse-api:8080
+    }
+    handle {
+        reverse_proxy paperhouse-web:3000
+    }
+}
+
+staging-paperhouse.<domain> {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    handle /api/* {
+        reverse_proxy paperhouse-staging-api:8080
+    }
+    handle {
+        reverse_proxy paperhouse-staging-web:3000
+    }
+}

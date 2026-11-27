@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
-	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/handler"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
 )
 
 func newTestRouter(checks ...handler.ReadinessCheck) *Deps {

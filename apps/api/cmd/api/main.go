@@ -18,8 +18,13 @@ import (
 	httpdelivery "github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/handler"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
 )
 
@@ -67,6 +72,9 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	if cfg.GeneratedSecrets {
+		logger.Warn("JWT_SECRET or COOKIE_SECRET missing: using random values, sessions end when the API restarts")
+	}
 	if cfg.MigrateOnStart {
 		if err := postgres.MigrateUp(cfg.DatabaseURL); err != nil {
 			return err
@@ -86,12 +94,33 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 	if err := keyService.Bootstrap(ctx, signingKeys(sign)); err != nil {
 		return fmt.Errorf("store signing public keys: %w", err)
 	}
+	issuer, err := token.NewIssuer(cfg.JWTSecret, cfg.AccessTokenTTL)
+	if err != nil {
+		return err
+	}
+	sealer, err := token.NewSealer(cfg.CookieSecret)
+	if err != nil {
+		return err
+	}
+	clk := clock.Real{}
+	tx := postgres.NewTxManager(pool)
+	users := postgres.NewUsers(pool)
 
 	app := httpdelivery.NewRouter(httpdelivery.Deps{
 		Config:          cfg,
 		Logger:          logger,
+		Clock:           clk,
 		ReadinessChecks: []handler.ReadinessCheck{pool.Ping},
 		Keys:            keyService,
+		Issuer:          issuer,
+		Sealer:          sealer,
+		Google:          oidc.NewGoogle(cfg.GoogleClientID, cfg.GoogleClientSecret, cfg.GoogleRedirectURL),
+		Auth: &auth.Service{
+			Users: users, Sessions: postgres.NewSessions(pool), Domains: postgres.NewDomains(pool),
+			Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk, Issuer: issuer,
+			Config: auth.Config{RefreshTTL: cfg.RefreshTokenTTL, DemoEnabled: cfg.DemoLoginEnabled},
+		},
+		Account: &account.Service{Users: users, Tx: tx, Clock: clk},
 	})
 	logger.Info("api listening", "addr", cfg.Addr, "env", cfg.AppEnv)
 	return app.Listen(cfg.Addr, fiber.ListenConfig{GracefulContext: ctx, DisableStartupMessage: true})

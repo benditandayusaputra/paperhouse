@@ -2,39 +2,86 @@ package http
 
 import (
 	"log/slog"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/limiter"
 	"github.com/gofiber/fiber/v3/middleware/recover"
 	"github.com/gofiber/fiber/v3/middleware/requestid"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/handler"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/middleware"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 )
 
 type Deps struct {
 	Config          config.Config
 	Logger          *slog.Logger
+	Clock           clock.Clock
 	ReadinessChecks []handler.ReadinessCheck
 	Keys            handler.KeyLister
+	Issuer          *token.Issuer
+	Sealer          *token.Sealer
+	Google          handler.IdentityProvider
+	Auth            *auth.Service
+	Account         *account.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
 	app := fiber.New(fiber.Config{
-		AppName:      "paperhouse-api",
-		ErrorHandler: handler.ErrorHandler,
+		AppName:          "paperhouse-api",
+		ErrorHandler:     handler.ErrorHandler,
+		ProxyHeader:      fiber.HeaderXForwardedFor,
+		TrustProxy:       true,
+		TrustProxyConfig: fiber.TrustProxyConfig{Private: true, Loopback: true},
 	})
 	app.Use(requestid.New())
 	app.Use(middleware.Logging(deps.Logger))
 	app.Use(recover.New())
 
+	cookies := handler.Cookies{Secure: deps.Config.CookieSecure, IPSalt: deps.Config.IPHashSalt}
 	system := handler.System{Config: deps.Config, Checks: deps.ReadinessChecks}
-	v1 := app.Group("/api/v1")
+	public := handler.Public{Keys: deps.Keys}
+	authH := handler.Auth{
+		Service: deps.Auth, Google: deps.Google, Sealer: deps.Sealer, Clock: deps.Clock,
+		Cookies: cookies, AppBaseURL: deps.Config.AppBaseURL,
+	}
+	meH := handler.Me{Service: deps.Account, Issuer: deps.Issuer, Clock: deps.Clock, Cookies: cookies}
+
+	v1 := app.Group("/api/v1", middleware.CSRF(deps.Config.CookieSecure))
 	v1.Get("/healthz", system.Healthz)
 	v1.Get("/readyz", system.Readyz)
 	v1.Get("/config", system.PublicConfig)
-
-	public := handler.Public{Keys: deps.Keys}
 	v1.Get("/public/keys", public.SigningKeys)
+
+	signIn := rateLimit(deps.Config.RateLimitAuthPerMin)
+	v1.Get("/auth/google/start", signIn, authH.GoogleStart)
+	v1.Get("/auth/google/callback", signIn, authH.GoogleCallback)
+	v1.Post("/auth/demo", signIn, authH.Demo)
+	v1.Get("/auth/blocked", authH.Blocked)
+	v1.Post("/auth/refresh", authH.Refresh)
+	v1.Post("/auth/logout", authH.Logout)
+
+	signedIn := middleware.Authenticate(deps.Issuer, deps.Clock)
+	v1.Post("/auth/logout-all", signedIn, authH.LogoutAll)
+	v1.Get("/me", signedIn, meH.Get)
+	v1.Post("/me/onboarding", signedIn, meH.Onboard)
+	v1.Patch("/me/view", signedIn, meH.SetView)
 	return app
+}
+
+func rateLimit(perMinute int) fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:        perMinute,
+		Expiration: time.Minute,
+		LimitReached: func(c fiber.Ctx) error {
+			c.Set(fiber.HeaderRetryAfter, "60")
+			return &domain.Error{Code: "rate_limited", Message: "Too many attempts. Wait a minute and try again."}
+		},
+	})
 }

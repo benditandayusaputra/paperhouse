@@ -27,6 +27,7 @@ services:
       DATABASE_URL: postgres://paperhouse:paperhouse@db:5432/paperhouse?sslmode=disable
       MIGRATE_ON_START: "true"
       DEMO_LOGIN_ENABLED: "true"
+      RATE_LIMIT_AUTH_PER_MIN: "600"
       SIGNING_KEY_DIR: /run/secrets/paperhouse
       UPLOAD_DIR: /data/uploads
     volumes:

@@ -1,11 +1,9 @@
-import { BriefcaseBusiness, Ellipsis, GraduationCap } from "lucide-react";
+import { BriefcaseBusiness, GraduationCap } from "lucide-react";
 import Link from "next/link";
-import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
+import { AccountMenu, type Person } from "./account-menu";
 import { BrandMark } from "./brand";
 import { sidebarItems, type Role } from "./nav";
-
-export type Person = { initials: string; name: string; sub: string };
 
 type SidebarProps = {
   role: Role;
@@ -93,14 +91,7 @@ export function Sidebar({
             </div>
           </div>
         )}
-        <div className="flex items-center gap-3 rounded-control bg-surface/5 p-2">
-          <Avatar initials={person.initials} className="bg-paper-blue text-surface" />
-          <div className="flex min-w-0 grow flex-col">
-            <span className="truncate text-body-sm font-medium">{person.name}</span>
-            <span className="truncate text-caption font-normal text-mist">{person.sub}</span>
-          </div>
-          <Ellipsis aria-hidden size={20} strokeWidth={1.75} className="shrink-0 text-mist" />
-        </div>
+        <AccountMenu person={person} />
       </div>
     </nav>
   );

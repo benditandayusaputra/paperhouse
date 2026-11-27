@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Role } from "./nav";
-import { Sidebar, type Person } from "./sidebar";
+import { type Person } from "./account-menu";
+import { Sidebar } from "./sidebar";
 import { TabBar } from "./tab-bar";
 import { TopBar } from "./top-bar";
 

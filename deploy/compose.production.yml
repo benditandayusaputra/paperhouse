@@ -1,0 +1,116 @@
+name: paperhouse
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: paperhouse-db
+    restart: unless-stopped
+    env_file: .env.production.db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    image: ghcr.io/benditandayusaputra/paperhouse-api:${IMAGE_TAG:?set IMAGE_TAG}
+    container_name: paperhouse-migrate
+    env_file: .env.production.api
+    environment:
+      APP_ENV: production
+      MIGRATE_ON_START: "false"
+    command: ["migrate", "up"]
+    networks: [internal]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: ghcr.io/benditandayusaputra/paperhouse-api:${IMAGE_TAG:?set IMAGE_TAG}
+    container_name: paperhouse-api
+    restart: unless-stopped
+    env_file: .env.production.api
+    environment:
+      APP_ENV: production
+      MIGRATE_ON_START: "false"
+      SIGNING_KEY_DIR: /run/secrets/paperhouse
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - ./keys-production:/run/secrets/paperhouse:ro
+      - uploads:/data/uploads
+    networks: [internal, caddy]
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    image: ghcr.io/benditandayusaputra/paperhouse-web:${IMAGE_TAG:?set IMAGE_TAG}
+    container_name: paperhouse-web
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://paperhouse-api:8080
+    networks: [caddy]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    depends_on:
+      api:
+        condition: service_healthy
+
+  backup:
+    image: postgres:17-alpine
+    container_name: paperhouse-backup
+    restart: unless-stopped
+    env_file: .env.production.db
+    environment:
+      PGHOST: paperhouse-db
+      BACKUP_DIR: /backups
+      KEEP_DAYS: "14"
+    entrypoint: ["/bin/sh", "/scripts/backup.sh"]
+    volumes:
+      - ./backup:/scripts:ro
+      - backups:/backups
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  offsite:
+    image: rclone/rclone:1.71
+    container_name: paperhouse-offsite
+    restart: unless-stopped
+    environment:
+      BACKUP_DIR: /backups
+      RCLONE_DEST: ${RCLONE_DEST:?set RCLONE_DEST, for example offsite:paperhouse-backups}
+      REMOTE_KEEP_DAYS: "30"
+    entrypoint: ["/bin/sh", "/scripts/offsite.sh"]
+    volumes:
+      - ./backup:/scripts:ro
+      - ./rclone:/config/rclone:ro
+      - backups:/backups:ro
+    networks: [egress]
+
+volumes:
+  db_data:
+  uploads:
+  backups:
+
+networks:
+  internal:
+    name: paperhouse_internal
+    internal: true
+  egress:
+    name: paperhouse_egress
+  caddy:
+    external: true

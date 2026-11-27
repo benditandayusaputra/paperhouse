@@ -109,3 +109,16 @@ test("F1.7 profile edits and privacy toggles persist", async ({ page }) => {
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
 });
+
+test("F1.6 sign out from the account menu", async ({ page }) => {
+  const mobile = test.info().project.name.includes("mobile");
+  await signInAs(page, "admin");
+  await page.goto("/admin/domains");
+  await page
+    .getByRole("button", mobile ? { name: "More" } : { name: /Yusuf Hakim/ })
+    .click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/signin$/);
+  await page.goto("/admin/domains");
+  await expect(page).toHaveURL(/\/signin/);
+});

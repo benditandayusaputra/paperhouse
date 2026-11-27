@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
@@ -74,5 +75,20 @@ export function useReference(path: "/reference/programs" | "/reference/skills") 
     queryFn: async () => unwrap(await api.GET(path)).data,
     staleTime: Infinity,
     retry: false,
+  });
+}
+
+export function useSignOut() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: async () => {
+      const { error, response } = await api.POST("/auth/logout");
+      if (error) unwrap({ error, response });
+    },
+    onSettled: () => {
+      queryClient.clear();
+      router.replace("/signin");
+    },
   });
 }

@@ -69,6 +69,11 @@ test("J2 student finds a need on Explore, sees the match and applies", async ({
   await expect(card.getByText(/\d+% skill match/)).toBeVisible();
   await expectNoSeriousA11yViolations(page, "C2");
 
+  await card.getByRole("link", { name: `Details: ${needTitle}` }).click();
+  await expect(page).toHaveURL(new RegExp(`/student/projects/${slug}`));
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page).toHaveURL(/\/student\/explore\?/);
+
   await card.getByRole("link", { name: `Apply: ${needTitle}` }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByText(projectTitle)).toBeVisible();

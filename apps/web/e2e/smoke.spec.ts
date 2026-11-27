@@ -14,6 +14,12 @@ test("smoke: home page and API health", async ({ page, request }) => {
   expect(health.status()).toBe(200);
 });
 
+test("the sign-in page links back to the landing page", async ({ page }) => {
+  await page.goto("/signin");
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test.describe("landing motion", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 

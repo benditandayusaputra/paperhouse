@@ -1,6 +1,6 @@
 "use client";
 
-import { FileQuestion, Send } from "lucide-react";
+import { ChevronLeft, FileQuestion, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
@@ -44,6 +44,7 @@ export function NeedApplyAction({ need }: { need: PublicNeed }) {
       <Button asChild>
         <Link
           href={`?apply=${need.id}`}
+          replace
           scroll={false}
           aria-label={t("Apply: {title}", { title: need.title })}
         >
@@ -102,7 +103,18 @@ export function StudentProject() {
     : "student";
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
+      <Button
+        variant="tertiary"
+        size="sm"
+        className="self-start"
+        onClick={() =>
+          window.history.length > 1 ? router.back() : router.push("/student/explore")
+        }
+      >
+        <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
+        {t("Back")}
+      </Button>
       <ProjectBody
         project={data}
         mode={mode}
@@ -116,6 +128,6 @@ export function StudentProject() {
           onClose={() => router.replace(pathname, { scroll: false })}
         />
       )}
-    </>
+    </div>
   );
 }

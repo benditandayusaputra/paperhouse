@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Mail, ScanQrCode, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Mail, ScanQrCode, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BrandMark } from "@/components/layout/brand";
@@ -20,6 +20,14 @@ export function AuthPage({ children }: { children: React.ReactNode }) {
   const t = useT();
   return (
     <div className="dotgrid flex min-h-dvh flex-col bg-canvas">
+      <header className="px-4 pt-4 sm:px-6">
+        <Button asChild variant="tertiary" size="sm">
+          <Link href="/">
+            <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
+            {t("Back to home")}
+          </Link>
+        </Button>
+      </header>
       <main id="main" className="grid flex-1 place-items-center px-4 py-12">
         {children}
       </main>

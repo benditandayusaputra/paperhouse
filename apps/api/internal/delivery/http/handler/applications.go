@@ -23,9 +23,10 @@ type myApplicationDTO struct {
 }
 
 type projectRefDTO struct {
-	ID    string `json:"id"`
-	Slug  string `json:"slug"`
-	Title string `json:"title"`
+	ID       string `json:"id"`
+	Slug     string `json:"slug"`
+	Title    string `json:"title"`
+	CoverURL string `json:"coverUrl,omitempty"`
 }
 
 type needCardDTO struct {
@@ -46,7 +47,7 @@ func toMyApplication(a *domain.Application) *myApplicationDTO {
 func toNeedCard(c domain.NeedCard) needCardDTO {
 	return needCardDTO{
 		Need:          toNeed(c.Need),
-		Project:       projectRefDTO{ID: c.Project.ID, Slug: c.Project.Slug, Title: c.Project.Title},
+		Project:       projectRefDTO{ID: c.Project.ID, Slug: c.Project.Slug, Title: c.Project.Title, CoverURL: coverURL(c.Project)},
 		Owner:         toPerson(c.Project.Owner),
 		MatchPercent:  c.MatchPercent,
 		MyApplication: toMyApplication(c.MyApplication),

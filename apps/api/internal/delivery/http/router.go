@@ -117,10 +117,11 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Get("/reference/skills", signedIn, ref.Skills)
 	v1.Get("/reference/programs", signedIn, ref.Programs)
 
-	projectsH := handler.Projects{Service: deps.Projects}
+	projectsH := handler.Projects{Service: deps.Projects, Files: deps.Files}
 	portfolioH := handler.Portfolio{Service: deps.Portfolio}
 	publicLimit := rateLimit(max(deps.Config.RateLimitPublicPerMin, 1))
 	v1.Get("/public/projects/:slug", publicLimit, projectsH.Public)
+	v1.Get("/public/projects/:slug/cover", publicLimit, projectsH.PublicCover)
 	v1.Get("/public/portfolios/:slug", publicLimit, portfolioH.Public)
 	v1.Get("/public/portfolios/:slug/qr.svg", publicLimit, portfolioH.PublicQRSVG)
 	v1.Get("/public/verify/:slug", publicLimit, portfolioH.Verify)
@@ -170,6 +171,8 @@ func NewRouter(deps Deps) *fiber.App {
 	owner.Post("/projects", projectsH.Create)
 	owner.Get("/projects/:projectId", projectsH.Get)
 	owner.Patch("/projects/:projectId", projectsH.Update)
+	owner.Put("/projects/:projectId/cover", projectsH.SetCover)
+	owner.Delete("/projects/:projectId/cover", projectsH.RemoveCover)
 	owner.Delete("/projects/:projectId", projectsH.Delete)
 	owner.Post("/projects/:projectId/publish", projectsH.Publish)
 	owner.Post("/projects/:projectId/status", projectsH.Status)

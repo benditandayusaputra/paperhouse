@@ -25,7 +25,7 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card">
+    <section className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-6 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-h3">{title}</h2>
         <Link
@@ -112,8 +112,8 @@ export function AdminOverview() {
             <ul className="flex flex-col divide-y divide-border">
               {domainList.map((d) => (
                 <li key={d.domain} className="flex items-center justify-between gap-3 py-2">
-                  <span className="font-mono text-mono">{d.domain}</span>
-                  <span className="flex items-center gap-1.5 text-body-sm text-text-muted">
+                  <span className="min-w-0 truncate font-mono text-mono">{d.domain}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 text-body-sm text-text-muted">
                     <Users aria-hidden size={16} strokeWidth={1.75} />
                     {d.userCount}
                   </span>
@@ -122,7 +122,7 @@ export function AdminOverview() {
             </ul>
           )}
           {blockedList.length > 0 && (
-            <p className="flex items-center gap-2 text-body-sm text-text-muted">
+            <p className="flex min-w-0 items-center gap-2 break-all text-body-sm text-text-muted">
               <ShieldOff aria-hidden size={16} strokeWidth={1.75} />
               {t("Most blocked: {domain} ({count})", {
                 domain: blockedList[0].domain,

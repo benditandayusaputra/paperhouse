@@ -278,4 +278,17 @@ export const projects: Record<string, string> = {
   "Unknown source.": "Sumber tidak dikenal.",
   "Unknown status.": "Status tidak dikenal.",
   "Take part as an informant": "Ikut sebagai informan",
+  "Cover photo (optional)": "Foto sampul (opsional)",
+  "Cover photo of {title}": "Foto sampul {title}",
+  "Uploading…": "Mengunggah…",
+  "Change cover": "Ganti sampul",
+  "Add a cover photo": "Tambahkan foto sampul",
+  "Remove cover": "Hapus sampul",
+  "PNG, JPG or WebP, shrunk before upload. Shown on the public page, Explore and link previews. Do not upload photos that show informants or respondent data.":
+    "PNG, JPG, atau WebP, dikecilkan sebelum diunggah. Tampil di halaman publik, Jelajahi, dan pratinjau tautan. Jangan unggah foto yang memperlihatkan informan atau data responden.",
+  "You can add an optional cover photo after you save the project info.":
+    "Anda bisa menambahkan foto sampul opsional setelah menyimpan info proyek.",
+  "We could not upload the cover photo. Try again.":
+    "Kami tidak bisa mengunggah foto sampul. Coba lagi.",
+  "Upload a PNG, JPG or WebP image first.": "Unggah gambar PNG, JPG, atau WebP terlebih dahulu.",
 };

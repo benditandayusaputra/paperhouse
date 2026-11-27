@@ -158,7 +158,7 @@ function Pager({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-text-muted">
       <span>{t("Showing {from} to {to} of {total}", { from, to, total })}</span>
-      <nav aria-label={t("Pages")} className="flex gap-1">
+      <nav aria-label={t("Pages")} className="flex flex-wrap gap-1">
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
           <Link
             key={n}

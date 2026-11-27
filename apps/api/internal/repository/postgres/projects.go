@@ -21,7 +21,7 @@ func NewProjects(pool *pgxpool.Pool) *Projects {
 
 const selectProject = `
 SELECT p.id, p.slug, p.owner_id, p.title, p.abstract, p.faculty, p.program, p.start_date, p.end_date,
-       p.status, p.published_at, p.created_at, p.updated_at,
+       p.status, p.published_at, p.created_at, p.updated_at, COALESCE(p.cover_file_id::text, ''),
        o.name, COALESCE(o.title, ''), COALESCE(o.campus, ''),
        (SELECT count(*) FROM applications a JOIN needs n ON n.id = a.need_id
          WHERE n.project_id = p.id AND a.status <> 'withdrawn')
@@ -32,7 +32,7 @@ func (r *Projects) project(ctx context.Context, where string, arg any) (domain.P
 	var p domain.Project
 	err := Conn(ctx, r.pool).QueryRow(ctx, selectProject+where, arg).Scan(
 		&p.ID, &p.Slug, &p.OwnerID, &p.Title, &p.Abstract, &p.Faculty, &p.Program, &p.StartDate, &p.EndDate,
-		&p.Status, &p.PublishedAt, &p.CreatedAt, &p.UpdatedAt,
+		&p.Status, &p.PublishedAt, &p.CreatedAt, &p.UpdatedAt, &p.CoverFileID,
 		&p.Owner.Name, &p.Owner.Title, &p.Owner.Campus, &p.ApplicantCount)
 	if err != nil {
 		return domain.Project{}, notFound(err)
@@ -94,7 +94,7 @@ WHERE id = $1`, id, status, at)
 
 func (r *Projects) ListOwnerProjects(ctx context.Context, ownerID, status string, limit, offset int) ([]domain.Project, int, error) {
 	rows, err := Conn(ctx, r.pool).Query(ctx, `
-SELECT p.id, p.slug, p.title, p.status, p.start_date, p.end_date, p.updated_at,
+SELECT p.id, p.slug, p.title, p.status, p.start_date, p.end_date, p.updated_at, COALESCE(p.cover_file_id::text, ''),
        (SELECT count(*) FROM needs n WHERE n.project_id = p.id),
        (SELECT count(*) FROM applications a JOIN needs n ON n.id = a.need_id
          WHERE n.project_id = p.id AND a.status <> 'withdrawn'),
@@ -109,7 +109,7 @@ LIMIT $3 OFFSET $4`, ownerID, status, limit, offset)
 	total := 0
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Project, error) {
 		var p domain.Project
-		err := row.Scan(&p.ID, &p.Slug, &p.Title, &p.Status, &p.StartDate, &p.EndDate, &p.UpdatedAt,
+		err := row.Scan(&p.ID, &p.Slug, &p.Title, &p.Status, &p.StartDate, &p.EndDate, &p.UpdatedAt, &p.CoverFileID,
 			&p.NeedCount, &p.ApplicantCount, &total)
 		return p, err
 	})
@@ -262,4 +262,13 @@ SELECT
 		&c.OpenNeeds, &c.OpenNeedsProjects, &c.Applicants, &c.ApplicantsAssistant,
 		&c.LogsToVerify, &c.OldestWaiting, &c.AgreementsAwaiting, &c.DraftProjects)
 	return c, err
+}
+
+func (r *Projects) SetCover(ctx context.Context, projectID, ownerID, fileID string) (bool, error) {
+	tag, err := Conn(ctx, r.pool).Exec(ctx, `
+UPDATE projects SET cover_file_id = NULLIF($3, '')::uuid, updated_at = now()
+WHERE id = $1 AND owner_id = $2 AND ($3 = '' OR EXISTS (
+    SELECT 1 FROM files f WHERE f.id = NULLIF($3, '')::uuid AND f.owner_id = $2 AND f.purpose = 'cover' AND f.deleted_at IS NULL))`,
+		projectID, ownerID, fileID)
+	return tag.RowsAffected() == 1, err
 }

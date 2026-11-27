@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import { useConfig } from "@/features/me/queries";
+import { ProjectCover } from "./project-cover";
 import { useT } from "@/i18n/i18n";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -386,6 +387,14 @@ export function ProjectBody({
   const ownerLine = [project.owner.title, t("Project owner")].filter(Boolean).join(" · ");
   return (
     <div className="flex flex-col gap-6">
+      {project.coverUrl && (
+        <ProjectCover
+          title={project.title}
+          url={project.coverUrl}
+          alt={t("Cover photo of {title}", { title: project.title })}
+          className="aspect-[2/1] w-full md:aspect-[4/1]"
+        />
+      )}
       <div className="flex flex-col gap-4">
         {mode !== "public" && (
           <nav

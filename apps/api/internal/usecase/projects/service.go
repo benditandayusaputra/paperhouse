@@ -10,6 +10,7 @@ import (
 )
 
 type Repository interface {
+	SetCover(ctx context.Context, projectID, ownerID, fileID string) (bool, error)
 	GetProject(ctx context.Context, id string) (domain.Project, error)
 	GetProjectBySlug(ctx context.Context, slug string) (domain.Project, error)
 	CreateProject(ctx context.Context, p domain.Project) error
@@ -295,4 +296,29 @@ func (s *Service) Dashboard(ctx context.Context, actor domain.Actor) (Dashboard,
 		d.OldestDays = int(d.Today.Sub(clock.Day(*counters.OldestWaiting)).Hours() / 24)
 	}
 	return d, nil
+}
+
+func (s *Service) SetCover(ctx context.Context, actor domain.Actor, projectID, fileID string) (domain.Project, error) {
+	if _, err := s.owned(ctx, actor, projectID); err != nil {
+		return domain.Project{}, err
+	}
+	ok, err := s.Repo.SetCover(ctx, projectID, actor.UserID, fileID)
+	if err != nil {
+		return domain.Project{}, err
+	}
+	if !ok {
+		return domain.Project{}, domain.Validation(map[string]string{"fileId": "Upload a PNG, JPG or WebP image first."})
+	}
+	return s.Repo.GetProject(ctx, projectID)
+}
+
+func (s *Service) PublicCover(ctx context.Context, slug string) (string, error) {
+	p, err := s.Public(ctx, slug)
+	if err != nil {
+		return "", err
+	}
+	if p.CoverFileID == "" {
+		return "", domain.ErrNotFound
+	}
+	return p.CoverFileID, nil
 }

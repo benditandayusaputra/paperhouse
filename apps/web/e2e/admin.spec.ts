@@ -10,7 +10,8 @@ test.describe("F11 admin", () => {
   test("F11.1 add a domain, then remove it with typed confirmation", async ({ page }) => {
     const domain = `lab-${test.info().project.name}-${Date.now().toString(36)}.demo.ac.id`;
     await page.goto("/admin");
-    await expect(page).toHaveURL(/\/admin\/domains$/);
+    await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+    await page.goto("/admin/domains");
     await expect(page.getByRole("heading", { name: "Campus domains", level: 1 })).toBeVisible();
     await expect(page.getByRole("cell", { name: "student.demo.ac.id", exact: true })).toBeVisible();
     await expect(

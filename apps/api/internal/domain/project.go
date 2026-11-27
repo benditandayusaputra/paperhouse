@@ -57,6 +57,7 @@ type Project struct {
 	EndDate        *time.Time
 	Status         string
 	PublishedAt    *time.Time
+	CoverFileID    string
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	NeedCount      int

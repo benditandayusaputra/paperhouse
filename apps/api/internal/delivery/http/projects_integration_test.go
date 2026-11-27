@@ -3,6 +3,7 @@
 package http
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -265,5 +266,49 @@ func TestReference_CreditRolesAndSkills(t *testing.T) {
 	}
 	if res := owner.do("GET", "/api/v1/reference/skills?q=%25", nil); len(res.body["data"].([]any)) != 0 {
 		t.Fatalf("LIKE wildcard not escaped: %v", res.body)
+	}
+}
+
+func TestProjects_CoverPhotoIsPrivateWhileDraftAndPublicOnceOpen(t *testing.T) {
+	h := newHarness(t)
+	owner := h.signedIn("owner")
+	student := h.signedIn("student")
+	other := h.signedIn("both")
+	id := createProject(t, owner)
+	owner.do("POST", "/api/v1/owner/projects/"+id+"/needs", assistantNeed())
+	cover := data(owner.upload("cover", "lab.png", pngBytes()))["id"].(string)
+
+	if res := other.do("PUT", "/api/v1/owner/projects/"+id+"/cover", map[string]any{"fileId": cover}); res.status != 404 {
+		t.Fatalf("other owner sets cover: %d", res.status)
+	}
+	set := owner.do("PUT", "/api/v1/owner/projects/"+id+"/cover", map[string]any{"fileId": cover})
+	if set.status != 200 || data(set)["coverUrl"] != "/api/v1/files/"+cover {
+		t.Fatalf("set cover on draft: %d %v", set.status, set.body)
+	}
+	if status, _ := student.raw("/api/v1/files/" + cover); status != 404 {
+		t.Fatalf("student reads a draft cover: %d", status)
+	}
+
+	slug := data(owner.do("POST", "/api/v1/owner/projects/"+id+"/publish", nil))["slug"].(string)
+	public := data(h.browser().do("GET", "/api/v1/public/projects/"+slug, nil))
+	if public["coverUrl"] != "/api/v1/public/projects/"+slug+"/cover?v="+cover[:8] {
+		t.Fatalf("public cover url: %v", public["coverUrl"])
+	}
+	status, header := h.browser().raw("/api/v1/public/projects/" + slug + "/cover")
+	if status != 200 || header.Get("Content-Type") != "image/png" || !strings.Contains(header.Get("Cache-Control"), "public") {
+		t.Fatalf("public cover: %d %v", status, header)
+	}
+	if res := other.do("PUT", "/api/v1/owner/projects/"+id+"/cover", map[string]any{"fileId": cover}); res.status != 404 {
+		t.Fatalf("other owner after publish: %d", res.status)
+	}
+	otherFile := data(other.upload("cover", "x.png", pngBytes()))["id"].(string)
+	if res := owner.do("PUT", "/api/v1/owner/projects/"+id+"/cover", map[string]any{"fileId": otherFile}); res.status != 422 {
+		t.Fatalf("someone else's file as cover: %d %v", res.status, res.body)
+	}
+	if res := owner.do("DELETE", "/api/v1/owner/projects/"+id+"/cover", nil); res.status != 200 || data(res)["coverUrl"] != nil {
+		t.Fatalf("remove cover: %d %v", res.status, res.body)
+	}
+	if status, _ := h.browser().raw("/api/v1/public/projects/" + slug + "/cover"); status != 404 {
+		t.Fatalf("removed cover still public: %d", status)
 	}
 }

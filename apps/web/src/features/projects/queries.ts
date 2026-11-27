@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
+import { compressImage } from "@/lib/image";
+import { uploadFile } from "@/features/applications/queries";
 
 export type OwnerProject = Schemas["Project"];
 export type ProjectSummary = Schemas["ProjectSummary"];
@@ -94,5 +96,38 @@ export function useSaveNeed(projectId: string) {
       queryClient.invalidateQueries({ queryKey: projectKeys.owned });
       queryClient.invalidateQueries({ queryKey: projectKeys.dashboard });
     },
+  });
+}
+
+export function useSetCover(projectId: string) {
+  const done = useInvalidateProjects();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const meta = await uploadFile(
+        await compressImage(file),
+        "cover",
+        "We could not upload the cover photo. Try again.",
+      );
+      return unwrap(
+        await api.PUT("/owner/projects/{projectId}/cover", {
+          params: { path: { projectId } },
+          body: { fileId: meta.id },
+        }),
+      ).data;
+    },
+    onSuccess: done,
+  });
+}
+
+export function useRemoveCover(projectId: string) {
+  const done = useInvalidateProjects();
+  return useMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.DELETE("/owner/projects/{projectId}/cover", {
+          params: { path: { projectId } },
+        }),
+      ).data,
+    onSuccess: done,
   });
 }

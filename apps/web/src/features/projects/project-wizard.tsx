@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverPicker } from "./cover-picker";
 import {
   ArrowLeft,
   ArrowRight,
@@ -172,6 +173,13 @@ function ProjectInfoStep({ project }: { project?: OwnerProject }) {
             {t("Students see this on the public page and on Explore needs.")}
           </span>
         </div>
+        {project ? (
+          <CoverPicker project={project} />
+        ) : (
+          <p className="text-body-sm text-text-muted">
+            {t("You can add an optional cover photo after you save the project info.")}
+          </p>
+        )}
         <Field label={t("Project title")} error={errors.title?.message}>
           <Input {...register("title")} />
         </Field>

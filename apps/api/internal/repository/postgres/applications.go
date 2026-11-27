@@ -62,7 +62,8 @@ func (r *Applications) NeedCards(ctx context.Context, needIDs []string, studentI
 		projectIDs[i] = n.ProjectID
 	}
 	rows, err := Conn(ctx, r.pool).Query(ctx, `
-SELECT p.id, p.slug, p.title, p.program, p.faculty, p.status, o.id, o.name, COALESCE(o.title, ''), COALESCE(o.campus, '')
+SELECT p.id, p.slug, p.title, p.program, p.faculty, p.status, o.id, o.name, COALESCE(o.title, ''), COALESCE(o.campus, ''),
+       COALESCE(p.cover_file_id::text, '')
 FROM projects p JOIN users o ON o.id = p.owner_id WHERE p.id = ANY($1)`, projectIDs)
 	if err != nil {
 		return nil, err
@@ -70,7 +71,7 @@ FROM projects p JOIN users o ON o.id = p.owner_id WHERE p.id = ANY($1)`, project
 	projects := map[string]domain.Project{}
 	_, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (struct{}, error) {
 		var p domain.Project
-		err := row.Scan(&p.ID, &p.Slug, &p.Title, &p.Program, &p.Faculty, &p.Status, &p.Owner.ID, &p.Owner.Name, &p.Owner.Title, &p.Owner.Campus)
+		err := row.Scan(&p.ID, &p.Slug, &p.Title, &p.Program, &p.Faculty, &p.Status, &p.Owner.ID, &p.Owner.Name, &p.Owner.Title, &p.Owner.Campus, &p.CoverFileID)
 		p.OwnerID = p.Owner.ID
 		projects[p.ID] = p
 		return struct{}{}, err

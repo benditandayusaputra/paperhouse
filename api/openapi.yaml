@@ -437,6 +437,45 @@ paths:
       responses:
         '204': { description: Deleted }
         '409': { $ref: '#/components/responses/Conflict' }
+  /owner/projects/{projectId}/cover:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    put:
+      tags: [projects]
+      summary: Use an uploaded cover file as the project cover photo (optional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fileId]
+              properties:
+                fileId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [projects]
+      summary: Remove the cover photo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
   /owner/projects/{projectId}/publish:
     parameters:
       - { $ref: '#/components/parameters/ProjectId' }
@@ -531,6 +570,21 @@ paths:
         '204': { description: Deleted }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /public/projects/{slug}/cover:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [projects]
+      security: []
+      summary: Cover photo of a published project
+      responses:
+        '200':
+          description: Image
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '404': { $ref: '#/components/responses/NotFound' }
   /public/projects/{slug}:
     parameters:
       - { $ref: '#/components/parameters/Slug' }
@@ -770,7 +824,7 @@ paths:
               required: [file, purpose]
               properties:
                 file: { type: string, format: binary }
-                purpose: { type: string, enum: [cv, evidence, avatar], description: 'avatar: PNG, JPG or WebP up to 2 MB' }
+                purpose: { type: string, enum: [cv, evidence, avatar, cover], description: 'avatar and cover: PNG, JPG or WebP up to 2 MB' }
       responses:
         '201':
           description: Created
@@ -2011,6 +2065,7 @@ components:
         id: { type: string, format: uuid }
         slug: { type: string }
         title: { type: string }
+        coverUrl: { type: string, description: Cover photo path; public once the project is published }
         status: { $ref: '#/components/schemas/ProjectStatus' }
         startDate: { type: string, format: date }
         endDate: { type: string, format: date }
@@ -2081,6 +2136,7 @@ components:
             id: { type: string, format: uuid }
             slug: { type: string }
             title: { type: string }
+            coverUrl: { type: string, description: Cover photo path; public once the project is published }
         owner: { $ref: '#/components/schemas/PersonRef' }
         matchPercent: { type: integer, minimum: 0, maximum: 100 }
         saved: { type: boolean }
@@ -2097,6 +2153,7 @@ components:
         id: { type: string, format: uuid }
         slug: { type: string }
         title: { type: string }
+        coverUrl: { type: string, description: Cover photo path; public once the project is published }
         abstract: { type: string }
         status: { $ref: '#/components/schemas/ProjectStatus' }
         faculty: { type: string }

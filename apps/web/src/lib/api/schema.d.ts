@@ -1050,6 +1050,80 @@ export interface paths {
         };
         trace?: never;
     };
+    "/owner/projects/{projectId}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Use an uploaded cover file as the project cover photo (optional) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: components["parameters"]["ProjectId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        fileId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Project"];
+                        };
+                    };
+                };
+                422: components["responses"]["ValidationFailed"];
+            };
+        };
+        post?: never;
+        /** Remove the cover photo */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: components["parameters"]["ProjectId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Project"];
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/owner/projects/{projectId}/publish": {
         parameters: {
             query?: never;
@@ -1256,6 +1330,49 @@ export interface paths {
                 422: components["responses"]["ValidationFailed"];
             };
         };
+        trace?: never;
+    };
+    "/public/projects/{slug}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["Slug"];
+            };
+            cookie?: never;
+        };
+        /** Cover photo of a published project */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: components["parameters"]["Slug"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Image */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "image/jpeg": string;
+                        "image/webp": string;
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/public/projects/{slug}": {
@@ -1750,10 +1867,10 @@ export interface paths {
                         /** Format: binary */
                         file: string;
                         /**
-                         * @description avatar: PNG, JPG or WebP up to 2 MB
+                         * @description avatar and cover: PNG, JPG or WebP up to 2 MB
                          * @enum {string}
                          */
-                        purpose: "cv" | "evidence" | "avatar";
+                        purpose: "cv" | "evidence" | "avatar" | "cover";
                     };
                 };
             };
@@ -4164,6 +4281,8 @@ export interface components {
             id: string;
             slug: string;
             title: string;
+            /** @description Cover photo path; public once the project is published */
+            coverUrl?: string;
             status: components["schemas"]["ProjectStatus"];
             /** Format: date */
             startDate?: string;
@@ -4240,6 +4359,8 @@ export interface components {
                 id: string;
                 slug: string;
                 title: string;
+                /** @description Cover photo path; public once the project is published */
+                coverUrl?: string;
             };
             owner: components["schemas"]["PersonRef"];
             matchPercent?: number;
@@ -4257,6 +4378,8 @@ export interface components {
             id: string;
             slug: string;
             title: string;
+            /** @description Cover photo path; public once the project is published */
+            coverUrl?: string;
             abstract: string;
             status: components["schemas"]["ProjectStatus"];
             faculty?: string;

@@ -50,7 +50,7 @@ export async function uploadCv(file: File): Promise<FileMeta> {
 
 export async function uploadFile(
   file: File,
-  purpose: "cv" | "evidence" | "avatar",
+  purpose: "cv" | "evidence" | "avatar" | "cover",
   fallback: string,
 ): Promise<FileMeta> {
   const form = new FormData();

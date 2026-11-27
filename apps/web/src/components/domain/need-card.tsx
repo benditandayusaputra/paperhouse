@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import { useT, type T } from "@/i18n/i18n";
 import { translate } from "@/i18n/translate";
 import { formatDate, formatRupiah } from "@/lib/format";
+import { ProjectCover } from "./project-cover";
 
 export type NeedType = Schemas["NeedType"];
 export type CreditRoleKey = Schemas["CreditRoleKey"];
@@ -123,7 +124,7 @@ export function NeedTypeChip({ type, className }: { type: NeedType; className?: 
 
 type NeedCardProps = {
   need: NeedView;
-  project: { title: string };
+  project: { title: string; coverUrl?: string };
   owner: { name: string };
   matchPercent?: number;
   href?: string;
@@ -153,23 +154,30 @@ export function NeedCard({
       role="article"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <NeedTypeChip type={need.type} />
-            {availability && <span className="text-caption text-text-muted">{availability}</span>}
+        <div className="flex min-w-0 max-w-full grow items-start gap-3">
+          <ProjectCover
+            title={project.title}
+            url={project.coverUrl}
+            className="size-14 shrink-0 [&_span]:text-body"
+          />
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <NeedTypeChip type={need.type} />
+              {availability && <span className="text-caption text-text-muted">{availability}</span>}
+            </div>
+            <Heading className="text-h3 break-words">
+              {href ? (
+                <Link href={href} className="text-ink-navy hover:underline">
+                  {need.title}
+                </Link>
+              ) : (
+                need.title
+              )}
+            </Heading>
+            <span className="text-body-sm break-words text-text-muted">
+              {project.title} · {owner.name}
+            </span>
           </div>
-          <Heading className="text-h3 break-words">
-            {href ? (
-              <Link href={href} className="text-ink-navy hover:underline">
-                {need.title}
-              </Link>
-            ) : (
-              need.title
-            )}
-          </Heading>
-          <span className="text-body-sm text-text-muted">
-            {project.title} · {owner.name}
-          </span>
         </div>
         {matchPercent !== undefined && (
           <Chip variant="match">{t("{percent}% skill match", { percent: matchPercent })}</Chip>

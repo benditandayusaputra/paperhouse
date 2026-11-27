@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import { ProjectStatusBadge, type ProjectStatus } from "@/components/domain/project-body";
+import { ProjectCover } from "@/components/domain/project-cover";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -158,6 +159,7 @@ function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
       {projects.map((p) => (
         <li key={p.id}>
           <Card className="flex h-full flex-col items-start gap-3">
+            <ProjectCover title={p.title} url={p.coverUrl} className="aspect-[3/1] w-full" />
             <ProjectStatusBadge status={p.status} />
             <h2 className="text-h3">
               {p.status === "draft" ? (

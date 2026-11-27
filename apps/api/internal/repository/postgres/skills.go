@@ -8,10 +8,9 @@ import (
 )
 
 const upsertSkill = `
-WITH ins AS (
-    INSERT INTO skills (name) VALUES ($1) ON CONFLICT (name) DO NOTHING RETURNING id
-)
-SELECT id FROM ins UNION ALL SELECT id FROM skills WHERE name = $1 LIMIT 1`
+INSERT INTO skills (name) VALUES ($1)
+ON CONFLICT (name) DO UPDATE SET name = skills.name
+RETURNING id`
 
 func skillID(ctx context.Context, q Querier, name string) (int64, error) {
 	var id int64

@@ -2,16 +2,19 @@ package handler
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
 type Projects struct {
 	Service *projects.Service
+	Files   *files.Service
 }
 
 type personDTO struct {
@@ -177,6 +180,7 @@ type projectSummaryDTO struct {
 	NeedCount      int       `json:"needCount"`
 	ApplicantCount int       `json:"applicantCount"`
 	UpdatedAt      time.Time `json:"updatedAt"`
+	CoverURL       string    `json:"coverUrl,omitempty"`
 }
 
 func toSummary(p domain.Project) projectSummaryDTO {
@@ -184,6 +188,7 @@ func toSummary(p domain.Project) projectSummaryDTO {
 		ID: p.ID, Slug: p.Slug, Title: p.Title, Status: p.Status,
 		StartDate: formatDate(p.StartDate), EndDate: formatDate(p.EndDate),
 		NeedCount: p.NeedCount, ApplicantCount: p.ApplicantCount, UpdatedAt: p.UpdatedAt.UTC(),
+		CoverURL: coverURL(p),
 	}
 }
 
@@ -381,6 +386,7 @@ type publicProjectDTO struct {
 	Owner     personDTO        `json:"owner"`
 	Needs     []needDTO        `json:"needs"`
 	Summary   publicSummaryDTO `json:"summary"`
+	CoverURL  string           `json:"coverUrl,omitempty"`
 }
 
 func toPublicProject(p domain.Project) publicProjectDTO {
@@ -405,7 +411,7 @@ func toPublicProject(p domain.Project) publicProjectDTO {
 		ID: p.ID, Slug: p.Slug, Title: p.Title, Abstract: p.Abstract, Status: p.Status,
 		Faculty: p.Faculty, Campus: p.Owner.Campus, Program: p.Program,
 		StartDate: formatDate(p.StartDate), EndDate: formatDate(p.EndDate),
-		Owner: toPerson(p.Owner), Needs: toNeeds(p.Needs), Summary: sum,
+		Owner: toPerson(p.Owner), Needs: toNeeds(p.Needs), Summary: sum, CoverURL: coverURL(p),
 	}
 }
 
@@ -470,4 +476,69 @@ func (h Projects) Dashboard(c fiber.Ctx) error {
 		"greetingName": d.GreetingName, "today": d.Today.Format(domain.DateLayout),
 		"counters": counters, "todo": todo, "projects": summaries,
 	})
+}
+
+func coverURL(p domain.Project) string {
+	switch {
+	case p.CoverFileID == "":
+		return ""
+	case p.Status == domain.ProjectDraft:
+		return "/api/v1/files/" + p.CoverFileID
+	}
+	return "/api/v1/public/projects/" + p.Slug + "/cover?v=" + p.CoverFileID[:8]
+}
+
+func (h Projects) SetCover(c fiber.Ctx) error {
+	id, err := idParam(c, "projectId")
+	if err != nil {
+		return err
+	}
+	var in struct {
+		FileID string `json:"fileId"`
+	}
+	if err := bind(c, &in); err != nil {
+		return err
+	}
+	fileID, err := parseUUID(in.FileID)
+	if err != nil {
+		return domain.Validation(map[string]string{"fileId": "Upload a PNG, JPG or WebP image first."})
+	}
+	p, err := h.Service.SetCover(c.Context(), ActorOf(c), id, fileID)
+	if err != nil {
+		return err
+	}
+	return Data(c, fiber.StatusOK, toProject(p))
+}
+
+func (h Projects) RemoveCover(c fiber.Ctx) error {
+	id, err := idParam(c, "projectId")
+	if err != nil {
+		return err
+	}
+	p, err := h.Service.SetCover(c.Context(), ActorOf(c), id, "")
+	if err != nil {
+		return err
+	}
+	return Data(c, fiber.StatusOK, toProject(p))
+}
+
+func (h Projects) PublicCover(c fiber.Ctx) error {
+	slug, err := slugParam(c)
+	if err != nil {
+		return err
+	}
+	fileID, err := h.Service.PublicCover(c.Context(), slug)
+	if err != nil {
+		return err
+	}
+	f, body, err := h.Files.OpenPublic(c.Context(), fileID, "cover")
+	if err != nil {
+		return err
+	}
+	c.Set(fiber.HeaderContentType, f.Mime)
+	c.Set(fiber.HeaderXContentTypeOptions, "nosniff")
+	c.Set(fiber.HeaderContentSecurityPolicy, "sandbox")
+	c.Set(fiber.HeaderCacheControl, "public, max-age=86400")
+	c.Set(fiber.HeaderContentLength, strconv.FormatInt(f.SizeBytes, 10))
+	return c.SendStream(body)
 }

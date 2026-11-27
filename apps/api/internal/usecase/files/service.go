@@ -34,6 +34,7 @@ var (
 var allowed = map[string]map[string]string{
 	"cv":       {".pdf": "application/pdf"},
 	"avatar":   {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
+	"cover":    {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"},
 	"evidence": {".pdf": "application/pdf", ".csv": "text/csv", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".md": "text/markdown", ".txt": "text/plain"},
 }
 
@@ -48,7 +49,7 @@ func (s *Service) limit(purpose string) int64 {
 	switch purpose {
 	case "cv":
 		return 5 << 20
-	case "avatar":
+	case "avatar", "cover":
 		return 2 << 20
 	}
 	return int64(s.MaxUploadMB) << 20
@@ -74,7 +75,7 @@ func contentMatches(ext string, data []byte) bool {
 func (s *Service) Upload(ctx context.Context, actor domain.Actor, purpose, name string, data []byte) (domain.File, error) {
 	types, ok := allowed[purpose]
 	if !ok {
-		return domain.File{}, domain.Validation(map[string]string{"purpose": "Choose cv, evidence or avatar."})
+		return domain.File{}, domain.Validation(map[string]string{"purpose": "Choose cv, evidence, avatar or cover."})
 	}
 	if len(data) == 0 {
 		return domain.File{}, domain.Validation(map[string]string{"file": "Choose a file."})
@@ -133,4 +134,16 @@ func ReadLimited(r io.Reader, limit int64) ([]byte, error) {
 		return nil, ErrTooLarge
 	}
 	return buf.Bytes(), nil
+}
+
+func (s *Service) OpenPublic(ctx context.Context, id, purpose string) (domain.File, io.ReadCloser, error) {
+	f, err := s.Repo.GetFile(ctx, id)
+	if err != nil {
+		return domain.File{}, nil, err
+	}
+	if f.Purpose != purpose {
+		return domain.File{}, nil, domain.ErrNotFound
+	}
+	r, err := s.Storage.Open(f.StoragePath)
+	return f, r, err
 }

@@ -22,8 +22,26 @@ export async function generateMetadata({
 }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   await connection();
   const { slug } = await params;
-  const { data } = await serverApi().GET("/public/projects/{slug}", { params: { path: { slug } } });
-  return { title: data ? `${data.data.title} · PaperHouse` : "Project not found · PaperHouse" };
+  const [{ data }, config] = await Promise.all([
+    serverApi().GET("/public/projects/{slug}", { params: { path: { slug } } }),
+    serverApi().GET("/config"),
+  ]);
+  if (!data) return { title: "Project not found · PaperHouse" };
+  const project = data.data;
+  const base = config.data?.data.appBaseUrl;
+  const description = project.abstract.slice(0, 200) || undefined;
+  return {
+    title: `${project.title} · PaperHouse`,
+    description,
+    openGraph: {
+      title: project.title,
+      description,
+      type: "website",
+      ...(base ? { url: `${base}/projects/${project.slug}` } : {}),
+      ...(project.coverUrl && base ? { images: [{ url: `${base}${project.coverUrl}` }] } : {}),
+    },
+    twitter: { card: project.coverUrl ? "summary_large_image" : "summary" },
+  };
 }
 
 async function PublicProject({ params }: { params: Promise<{ slug: string }> }) {

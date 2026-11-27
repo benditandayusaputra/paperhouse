@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 )
 
@@ -32,7 +33,19 @@ func main() {
 		fail(err)
 	}
 	defer pool.Close()
-	if err := Seed(ctx, pool, day, *reset); err != nil {
+	keyDir := os.Getenv("SIGNING_KEY_DIR")
+	if keyDir == "" {
+		keyDir = ".keys"
+	}
+	sign, err := signer.Load(keyDir)
+	if err != nil {
+		fail(err)
+	}
+	baseURL := os.Getenv("APP_BASE_URL")
+	if baseURL == "" {
+		baseURL = "http://localhost:3000"
+	}
+	if err := Seed(ctx, pool, day, *reset, sign, baseURL); err != nil {
 		fail(err)
 	}
 	fmt.Printf("Seeded synthetic demo data around %s.\n", day.Format(domain.DateLayout))

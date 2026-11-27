@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 )
 
 type person struct {
@@ -55,7 +56,7 @@ func (s *seeder) exec(sql string, args ...any) {
 
 func (s *seeder) day(offset int) time.Time { return s.start.AddDate(0, 0, offset) }
 
-func Seed(ctx context.Context, pool *pgxpool.Pool, anchor time.Time, reset bool) error {
+func Seed(ctx context.Context, pool *pgxpool.Pool, anchor time.Time, reset bool, sign *signer.Signer, baseURL string) error {
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return err
@@ -85,7 +86,10 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, anchor time.Time, reset bool)
 	if s.err != nil {
 		return s.err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	return story(ctx, pool, sign, s.start, baseURL)
 }
 
 func (s *seeder) users() {

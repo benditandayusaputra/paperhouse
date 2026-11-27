@@ -63,6 +63,7 @@ type Service struct {
 	Tx         usecase.TxManager
 	Clock      clock.Clock
 	BaseURL    string
+	NewSlug    func(name string) string
 }
 
 func (s *Service) VerifyURL(slug string) string { return s.BaseURL + "/verify/" + slug }
@@ -240,7 +241,11 @@ func (s *Service) Sign(ctx context.Context, actor domain.Actor) (Manager, error)
 			return err
 		}
 		if link == nil || link.Status != domain.LinkActive {
-			link = &domain.PortfolioLink{ID: usecase.NewID(), PortfolioID: pid, Slug: domain.PortfolioSlug(student.Name), CreatedAt: now}
+			newSlug := s.NewSlug
+			if newSlug == nil {
+				newSlug = domain.PortfolioSlug
+			}
+			link = &domain.PortfolioLink{ID: usecase.NewID(), PortfolioID: pid, Slug: newSlug(student.Name), CreatedAt: now}
 			if err := s.Repo.CreateLink(ctx, *link); err != nil {
 				return err
 			}

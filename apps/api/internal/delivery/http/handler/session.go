@@ -22,8 +22,9 @@ const (
 )
 
 type Cookies struct {
-	Secure bool
-	IPSalt string
+	Secure     bool
+	IPSalt     string
+	SessionTTL time.Duration
 }
 
 func (k Cookies) set(c fiber.Ctx, name, value, path string, expires time.Time) {
@@ -38,12 +39,12 @@ func (k Cookies) clear(c fiber.Ctx, name, path string) {
 }
 
 func (k Cookies) SetSession(c fiber.Ctx, t auth.Tokens) {
-	k.set(c, CookieAccess, t.Access, "/", t.AccessExpires)
+	k.set(c, CookieAccess, t.Access, "/", t.RefreshExpires)
 	k.set(c, CookieRefresh, t.Refresh, authPath, t.RefreshExpires)
 }
 
-func (k Cookies) SetAccess(c fiber.Ctx, access string, expires time.Time) {
-	k.set(c, CookieAccess, access, "/", expires)
+func (k Cookies) SetAccess(c fiber.Ctx, access string, now time.Time) {
+	k.set(c, CookieAccess, access, "/", now.Add(k.SessionTTL))
 }
 
 func (k Cookies) ClearSession(c fiber.Ctx) {

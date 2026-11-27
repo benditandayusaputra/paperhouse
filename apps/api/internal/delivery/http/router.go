@@ -52,7 +52,7 @@ func NewRouter(deps Deps) *fiber.App {
 	app.Use(middleware.Logging(deps.Logger))
 	app.Use(recover.New())
 
-	cookies := handler.Cookies{Secure: deps.Config.CookieSecure, IPSalt: deps.Config.IPHashSalt}
+	cookies := handler.Cookies{Secure: deps.Config.CookieSecure, IPSalt: deps.Config.IPHashSalt, SessionTTL: deps.Config.RefreshTokenTTL}
 	system := handler.System{Config: deps.Config, Checks: deps.ReadinessChecks}
 	public := handler.Public{Keys: deps.Keys}
 	authH := handler.Auth{

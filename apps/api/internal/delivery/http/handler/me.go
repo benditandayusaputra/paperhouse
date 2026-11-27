@@ -126,7 +126,7 @@ func (h Me) Onboard(c fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	h.Cookies.SetAccess(c, access, now.Add(h.Issuer.TTL()))
+	h.Cookies.SetAccess(c, access, now)
 	return Data(c, fiber.StatusOK, toMe(user))
 }
 

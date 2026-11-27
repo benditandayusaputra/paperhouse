@@ -1,96 +1,10 @@
-"use client";
-
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { AppShell } from "@/components/layout/app-shell";
-import { sidebarItems, type Role } from "@/components/layout/nav";
-import { Button } from "@/components/ui/button";
-import { ErrorState } from "@/components/ui/error-state";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useMe, useSetView } from "@/features/me/queries";
-import type { Me } from "@/lib/api/types";
-import { errorCode } from "@/lib/api/errors";
-
-function roleFor(pathname: string, me?: Me): Role {
-  const segment = pathname.split("/")[1];
-  if (segment === "student" || segment === "owner" || segment === "admin") return segment;
-  if (me && !me.capabilities.student && !me.capabilities.owner && me.capabilities.admin) return "admin";
-  return me?.lastView ?? "student";
-}
-
-function activeKey(pathname: string, role: Role) {
-  const items = sidebarItems[role];
-  const match = [...items]
-    .sort((a, b) => b.href.length - a.href.length)
-    .find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-  return match ?? items[0];
-}
-
-function subtitle(me: Me) {
-  if (me.title) return me.title;
-  if (me.program) return me.semester ? `${me.program} · Semester ${me.semester}` : me.program;
-  return me.email;
-}
+import { Suspense } from "react";
+import { AppGuard, ShellSkeleton } from "./app-guard";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const me = useMe();
-  const setView = useSetView();
-  const role = roleFor(pathname, me.data);
-  const allowed = me.data ? me.data.capabilities[role] : false;
-
-  useEffect(() => {
-    if (!me.data) return;
-    if (!me.data.onboardedAt) router.replace("/onboarding");
-    else if (!allowed) router.replace("/403");
-  }, [me.data, allowed, router]);
-
-  const view = role === "admin" ? undefined : role;
-  const lastView = me.data?.lastView;
-  const canSwitch = me.data?.capabilities.student && me.data?.capabilities.owner;
-  const { mutate } = setView;
-  useEffect(() => {
-    if (canSwitch && view && lastView && view !== lastView) mutate(view);
-  }, [canSwitch, view, lastView, mutate]);
-
-  if (me.isError) {
-    return (
-      <main className="mx-auto flex min-h-dvh max-w-content items-center justify-center p-6">
-        <ErrorState
-          title="We could not load your account"
-          description="Check your connection and try again."
-          code={errorCode("APP", me.error)}
-          action={<Button onClick={() => me.refetch()}>Try again</Button>}
-        />
-      </main>
-    );
-  }
-
-  if (!me.data || !me.data.onboardedAt || !allowed) {
-    return (
-      <div className="flex min-h-dvh" aria-busy="true" aria-label="Loading">
-        <div className="hidden w-sidebar bg-ink-navy lg:block" />
-        <div className="flex grow flex-col gap-4 p-8">
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-4 w-96" />
-          <Skeleton className="h-40 w-full" />
-        </div>
-      </div>
-    );
-  }
-
-  const active = activeKey(pathname, role);
   return (
-    <AppShell
-      role={role}
-      active={active.key}
-      title={active.label}
-      person={{ initials: me.data.initials, name: me.data.name, sub: subtitle(me.data) }}
-      unreadCount={me.data.unreadNotifications}
-      showRoleSwitch={Boolean(canSwitch)}
-    >
-      {children}
-    </AppShell>
+    <Suspense fallback={<ShellSkeleton />}>
+      <AppGuard>{children}</AppGuard>
+    </Suspense>
   );
 }

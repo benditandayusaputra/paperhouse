@@ -226,3 +226,7 @@ WHERE g.owner_id = $1 AND ($2 = '' OR g.project_id::text = $2) GROUP BY e.status
 	})
 	return out, err
 }
+
+func (r *Logbook) ListStudentEntries(ctx context.Context, studentID string) ([]domain.Entry, error) {
+	return r.entries(ctx, "e.student_id = $1 ORDER BY e.agreement_id, e.week_no", studentID)
+}

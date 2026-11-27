@@ -529,13 +529,13 @@ snap = latest snapshot of link
 current = buildPortfolioPayload(student, publicEntries, signedAt = snap.signedAt, slug = link.slug)
 currentBytes = jcs(current)
 
-sigOnCurrent   = verifyBoth(snap.signatures, message("portfolio", currentBytes))
 sigOnSnapshot  = sha256(snap.canonical) == snap.contentHash
                  and verifyBoth(snap.signatures, message("portfolio", snap.canonical))
+sigOnCurrent   = verifyBoth(snap.signatures, message("portfolio", currentBytes))
 
-if sigOnCurrent:             status "valid"
-else if sigOnSnapshot:       status "changed", diff = jsonDiff(parse(snap.canonical), current)
-else:                        status "invalid_signature"   (stored snapshot was tampered with)
+if not sigOnSnapshot:        status "invalid_signature"   (stored snapshot was tampered with)
+else if sigOnCurrent:        status "valid"
+else:                        status "changed", diff = jsonDiff(parse(snap.canonical), current)
 ```
 
 Response: `status`, `checks` (`signature`, `unchanged`, `linkActive`, each `pass|fail` with a sentence), `summary` (name, program, campus, totals, projects with roles), `diff` (list of `{ path, label, before, after, changedAt }` where `label` is human text like "Week 6 · Hours"), `technical` (`recordHash` = snapshot hash, `currentHash`, `signedAt`, `checkedAt`, keys with algorithm and fingerprint). The response must not include email, evidence or anything not in the payload. Set `Cache-Control: no-store`. Do not log the visitor's IP beyond the rate limiter's in-memory counter.

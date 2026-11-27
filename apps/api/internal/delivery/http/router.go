@@ -21,6 +21,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -41,6 +42,7 @@ type Deps struct {
 	Files           *files.Service
 	Agreements      *agreements.Service
 	Logbook         *logbook.Service
+	Portfolio       *portfolio.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -91,7 +93,12 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Get("/reference/programs", signedIn, ref.Programs)
 
 	projectsH := handler.Projects{Service: deps.Projects}
-	v1.Get("/public/projects/:slug", projectsH.Public)
+	portfolioH := handler.Portfolio{Service: deps.Portfolio}
+	publicLimit := rateLimit(max(deps.Config.RateLimitPublicPerMin, 1))
+	v1.Get("/public/projects/:slug", publicLimit, projectsH.Public)
+	v1.Get("/public/portfolios/:slug", publicLimit, portfolioH.Public)
+	v1.Get("/public/portfolios/:slug/qr.svg", publicLimit, portfolioH.PublicQRSVG)
+	v1.Get("/public/verify/:slug", publicLimit, portfolioH.Verify)
 
 	appsH := handler.Applications{Service: deps.Applications}
 	asStudent := middleware.RequireCap(domain.CapStudent)
@@ -112,6 +119,12 @@ func NewRouter(deps Deps) *fiber.App {
 	student.Patch("/entries/:entryId", logbookH.Update)
 	student.Delete("/entries/:entryId", logbookH.Delete)
 	student.Post("/entries/:entryId/submit", logbookH.Submit)
+	student.Get("/portfolio", portfolioH.Get)
+	student.Put("/portfolio/public-entries", portfolioH.SetPublicEntries)
+	student.Post("/portfolio/sign", portfolioH.Sign)
+	student.Post("/portfolio/revoke", portfolioH.Revoke)
+	student.Get("/portfolio/qr.png", portfolioH.QRPNG)
+	student.Get("/portfolio/qr.svg", portfolioH.QRSVG)
 	student.Get("/projects/:slug", appsH.StudentProject)
 	student.Get("/applications", appsH.Mine)
 	student.Post("/applications/:applicationId/withdraw", appsH.Withdraw)

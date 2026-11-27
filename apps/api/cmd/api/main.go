@@ -31,6 +31,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -142,6 +143,11 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 		Logbook: &logbook.Service{
 			Repo: postgres.NewLogbook(pool), Agreements: postgres.NewAgreements(pool), Files: postgres.NewFiles(pool),
 			Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Signer: sign, Tx: tx, Clock: clk,
+		},
+		Portfolio: &portfolio.Service{
+			Repo: postgres.NewPortfolios(pool), Entries: postgres.NewLogbook(pool), Agreements: postgres.NewAgreements(pool),
+			Users: users, Keys: postgres.NewSigningKeys(pool), Audit: postgres.NewAudit(pool), Signer: sign, Tx: tx, Clock: clk,
+			BaseURL: cfg.AppBaseURL,
 		},
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: cfg.UploadDir}, Clock: clk, MaxUploadMB: cfg.MaxUploadMB,

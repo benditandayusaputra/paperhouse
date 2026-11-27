@@ -2720,6 +2720,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/portfolios/{slug}/qr.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["Slug"];
+            };
+            cookie?: never;
+        };
+        /** QR code SVG of the verify URL for an active public link (A3) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: components["parameters"]["Slug"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description SVG */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/svg+xml": string;
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/verify/{slug}": {
         parameters: {
             query?: never;
@@ -4451,7 +4492,10 @@ export interface components {
                 startDate: string;
                 /** Format: date */
                 endDate: string;
-                owner: components["schemas"]["PersonRef"];
+                owner: {
+                    name: string;
+                    title?: string;
+                };
                 agreement: {
                     code?: string;
                     version?: number;

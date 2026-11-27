@@ -1195,6 +1195,20 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/PublicPortfolio' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /public/portfolios/{slug}/qr.svg:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [public]
+      security: []
+      summary: QR code SVG of the verify URL for an active public link (A3)
+      responses:
+        '200':
+          description: SVG
+          content:
+            image/svg+xml:
+              schema: { type: string }
+        '404': { $ref: '#/components/responses/NotFound' }
   /public/verify/{slug}:
     parameters:
       - { $ref: '#/components/parameters/Slug' }
@@ -2428,7 +2442,12 @@ components:
               title: { type: string }
               startDate: { type: string, format: date }
               endDate: { type: string, format: date }
-              owner: { $ref: '#/components/schemas/PersonRef' }
+              owner:
+                type: object
+                required: [name]
+                properties:
+                  name: { type: string }
+                  title: { type: string }
               agreement:
                 type: object
                 properties:

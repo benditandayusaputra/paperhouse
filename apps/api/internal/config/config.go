@@ -16,28 +16,29 @@ type Features struct {
 }
 
 type Config struct {
-	AppEnv              string
-	AppBaseURL          string
-	Addr                string
-	DatabaseURL         string
-	SigningKeyDir       string
-	MigrateOnStart      bool
-	DemoLoginEnabled    bool
-	Features            Features
-	LogLevel            slog.Level
-	GoogleClientID      string
-	GoogleClientSecret  string
-	GoogleRedirectURL   string
-	JWTSecret           []byte
-	CookieSecret        []byte
-	CookieSecure        bool
-	AccessTokenTTL      time.Duration
-	RefreshTokenTTL     time.Duration
-	RateLimitAuthPerMin int
-	IPHashSalt          string
-	UploadDir           string
-	MaxUploadMB         int
-	GeneratedSecrets    bool
+	AppEnv                string
+	AppBaseURL            string
+	Addr                  string
+	DatabaseURL           string
+	SigningKeyDir         string
+	MigrateOnStart        bool
+	DemoLoginEnabled      bool
+	Features              Features
+	LogLevel              slog.Level
+	GoogleClientID        string
+	GoogleClientSecret    string
+	GoogleRedirectURL     string
+	JWTSecret             []byte
+	CookieSecret          []byte
+	CookieSecure          bool
+	AccessTokenTTL        time.Duration
+	RefreshTokenTTL       time.Duration
+	RateLimitAuthPerMin   int
+	RateLimitPublicPerMin int
+	IPHashSalt            string
+	UploadDir             string
+	MaxUploadMB           int
+	GeneratedSecrets      bool
 }
 
 func Load() (Config, error) {
@@ -88,18 +89,19 @@ func Load() (Config, error) {
 			Consent:     boolEnv("FEATURE_CONSENT", false),
 			Funding:     boolEnv("FEATURE_FUNDING", false),
 		},
-		GoogleClientID:      os.Getenv("GOOGLE_CLIENT_ID"),
-		GoogleClientSecret:  os.Getenv("GOOGLE_CLIENT_SECRET"),
-		GoogleRedirectURL:   stringEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/v1/auth/google/callback"),
-		JWTSecret:           []byte(os.Getenv("JWT_SECRET")),
-		CookieSecret:        []byte(os.Getenv("COOKIE_SECRET")),
-		CookieSecure:        boolEnv("COOKIE_SECURE", false),
-		AccessTokenTTL:      durationEnv("ACCESS_TOKEN_TTL", 15*time.Minute),
-		RefreshTokenTTL:     durationEnv("REFRESH_TOKEN_TTL", 336*time.Hour),
-		RateLimitAuthPerMin: intEnv("RATE_LIMIT_AUTH_PER_MIN", 10),
-		IPHashSalt:          os.Getenv("IP_HASH_SALT"),
-		UploadDir:           stringEnv("UPLOAD_DIR", "./.uploads"),
-		MaxUploadMB:         intEnv("MAX_UPLOAD_MB", 10),
+		GoogleClientID:        os.Getenv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret:    os.Getenv("GOOGLE_CLIENT_SECRET"),
+		GoogleRedirectURL:     stringEnv("GOOGLE_REDIRECT_URL", "http://localhost:8080/api/v1/auth/google/callback"),
+		JWTSecret:             []byte(os.Getenv("JWT_SECRET")),
+		CookieSecret:          []byte(os.Getenv("COOKIE_SECRET")),
+		CookieSecure:          boolEnv("COOKIE_SECURE", false),
+		AccessTokenTTL:        durationEnv("ACCESS_TOKEN_TTL", 15*time.Minute),
+		RefreshTokenTTL:       durationEnv("REFRESH_TOKEN_TTL", 336*time.Hour),
+		RateLimitAuthPerMin:   intEnv("RATE_LIMIT_AUTH_PER_MIN", 10),
+		RateLimitPublicPerMin: intEnv("RATE_LIMIT_PUBLIC_PER_MIN", 60),
+		IPHashSalt:            os.Getenv("IP_HASH_SALT"),
+		UploadDir:             stringEnv("UPLOAD_DIR", "./.uploads"),
+		MaxUploadMB:           intEnv("MAX_UPLOAD_MB", 10),
 	}
 	if err := cfg.LogLevel.UnmarshalText([]byte(stringEnv("LOG_LEVEL", "info"))); err != nil {
 		errs = append(errs, fmt.Errorf("LOG_LEVEL: %w", err))

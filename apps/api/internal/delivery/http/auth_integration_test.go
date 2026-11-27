@@ -32,6 +32,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -67,7 +68,7 @@ func newHarness(t *testing.T) *harness {
 	pool, _ := pgtest.NewDatabase(t)
 	clk := &clock.Fixed{At: time.Date(2026, 11, 27, 3, 0, 0, 0, time.UTC)}
 	cfg := config.Config{
-		AppBaseURL: "http://web.test", DemoLoginEnabled: true, RateLimitAuthPerMin: 1000, MaxUploadMB: 10,
+		AppBaseURL: "http://web.test", DemoLoginEnabled: true, RateLimitAuthPerMin: 1000, RateLimitPublicPerMin: 1000, MaxUploadMB: 10,
 		RefreshTokenTTL: 336 * time.Hour,
 	}
 	issuer, _ := token.NewIssuer(bytes.Repeat([]byte("j"), 32), 15*time.Minute)
@@ -100,11 +101,19 @@ func newHarness(t *testing.T) *harness {
 			Repo: postgres.NewLogbook(pool), Agreements: postgres.NewAgreements(pool), Files: postgres.NewFiles(pool),
 			Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Signer: testSigner(t), Tx: tx, Clock: clk,
 		},
+		Portfolio: &portfolio.Service{
+			Repo: postgres.NewPortfolios(pool), Entries: postgres.NewLogbook(pool), Agreements: postgres.NewAgreements(pool),
+			Users: users, Keys: postgres.NewSigningKeys(pool), Audit: postgres.NewAudit(pool), Signer: testSigner(t), Tx: tx, Clock: clk,
+			BaseURL: cfg.AppBaseURL,
+		},
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,
 		},
 	})
 	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk}
+	for _, k := range testSigner(t).PublicKeys() {
+		h.exec(`INSERT INTO signing_keys (key_id, algorithm, public_key, fingerprint) VALUES ($1, $2, $3, $4)`, k.KeyID, k.Algorithm, k.Bytes, k.Fingerprint)
+	}
 	h.exec(`INSERT INTO campus_domains (domain, audience) VALUES ('student.demo.ac.id', 'students'), ('demo.ac.id', 'staff')`)
 	return h
 }

@@ -270,7 +270,11 @@ func NextProjectStatus(current, target string) (string, bool) {
 
 const slugAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
 
-func Slug(title string) string {
+func Slug(title string) string { return slugWith(title, 4) }
+
+func PortfolioSlug(name string) string { return slugWith(name, 6) }
+
+func slugWith(title string, n int) string {
 	var b strings.Builder
 	dash := false
 	for _, r := range strings.ToLower(title) {
@@ -290,7 +294,7 @@ func Slug(title string) string {
 	if base == "" {
 		base = "project"
 	}
-	suffix := make([]byte, 4)
+	suffix := make([]byte, n)
 	for i := range suffix {
 		suffix[i] = slugAlphabet[rand.IntN(len(slugAlphabet))]
 	}

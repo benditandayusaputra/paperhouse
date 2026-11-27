@@ -64,3 +64,11 @@ type pageMeta struct {
 func List(c fiber.Ctx, data any, page usecase.Page, total int) error {
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{"data": data, "meta": pageMeta{Page: page.Number, PageSize: page.Size, Total: total}})
 }
+
+func parseUUID(s string) (string, error) {
+	id, err := uuid.Parse(s)
+	if err != nil {
+		return "", err
+	}
+	return id.String(), nil
+}

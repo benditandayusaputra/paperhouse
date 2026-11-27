@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in to PaperHouse</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph dotgrid" style="min-height: 844px; display: flex; flex-direction: column">
+<main style="flex: 1; display: grid; place-items: center; padding: 48px 16px">
+<div class="card stack g24" style="width: 100%; max-width: 440px; padding: 40px 32px; align-items: center; text-align: center; box-shadow: var(--sh-modal)">
+<img src="/_blob/2afe8dc340536a8c2de1921cac5c4f08" alt="PaperHouse" style="width: 72px; height: 72px">
+<div class="stack g8"><h1 class="t-h2">Sign in with your campus Google account</h1><p class="t-sm muted">Use your @student.demo.ac.id or @demo.ac.id address.</p></div>
+<a class="btn btn-primary btn-lg btn-block" href="B3_Onboarding.dc.html"><span class="i i-mail" aria-hidden="true"></span>Continue with campus Google</a>
+<div class="alert al-info" style="text-align: left; width: 100%"><span class="i i-shield-check" aria-hidden="true"></span><span>Only approved campus domains can sign in. We never store passwords.</span></div>
+<div class="hr" style="width: 100%"></div>
+<div class="row g12 top-a" style="text-align: left; width: 100%"><span class="i i-scan-qr-code blue" aria-hidden="true"></span><span class="t-sm muted">Checking a portfolio? You do not need an account. <a href="A4_Verify_valid.dc.html">Open the verify page</a>.</span></div>
+</div>
+</main>
+<footer class="row between wrap g8" style="padding: 16px 24px; font-size: 12px; line-height: 16px; color: #5F6368"><span>PaperHouse · STACK 2026 prototype · Demo uses synthetic data</span><a href="B2_Domain.dc.html">Prototype: try a non-campus account</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

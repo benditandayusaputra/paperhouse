@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Applicants</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="vp">
+<div class="app">
+<dc-import name="Sidebar" role="owner" active="applicants" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="owner" title="Applicants" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="stack g4"><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta</span><h1 class="t-h1">Applicants</h1></div>
+<div class="tabs"><button class="is-on">Research assistant, data collection <span class="n">5</span></button><button>Informants <span class="n">7</span></button></div>
+<div class="row between wrap g12" style="background: #EEF4FE; border: 1px solid #DCE8FD; border-radius: 8px; padding: 8px 12px"><span class="t-sm w5 ink">2 selected</span><div class="row g8"><button class="btn btn-secondary btn-sm"><span class="i i-bookmark" aria-hidden="true"></span>Shortlist</button><button class="btn btn-danger btn-sm"><span class="i i-circle-x" aria-hidden="true"></span>Decline</button></div></div>
+<div class="tbl-box"><table class="tbl"><thead><tr><th><input type="checkbox" aria-label="Select all" style="accent-color: #014CD8"></th><th>Name</th><th>Program</th><th class="num-c">Skill match</th><th>Motivation</th><th>Applied</th><th>Status</th></tr></thead><tbody>
+<tr class="is-sel"><td><input type="checkbox" aria-label="Select Nadia Putri" style="accent-color: #014CD8"></td><td><div class="row g8"><span class="avatar">NP</span><span class="w5">Nadia Putri</span></div></td><td>Information Systems</td><td class="num-c w6 okc">92%</td><td class="muted" style="max-width: 260px"><span class="clamp2">I commute from Depok every day, so I know the routes. Last semester I ran two campus surveys…</span></td><td>24 Aug 2026</td><td><span class="badge b-shortlisted"><span class="i i-bookmark" aria-hidden="true"></span>Shortlisted</span></td></tr>
+<tr><td><input type="checkbox" checked aria-label="Select Bima Santoso" style="accent-color: #014CD8"></td><td><div class="row g8"><span class="avatar">BS</span><span class="w5">Bima Santoso</span></div></td><td>Computer Science</td><td class="num-c w6">78%</td><td class="muted"><span class="clamp2">I built a Python scraper for TransJakarta schedules and can help with GPS data.</span></td><td>23 Aug 2026</td><td><span class="badge b-shortlisted"><span class="i i-bookmark" aria-hidden="true"></span>Shortlisted</span></td></tr>
+<tr><td><input type="checkbox" checked aria-label="Select Clara Wijaya" style="accent-color: #014CD8"></td><td><div class="row g8"><span class="avatar">CW</span><span class="w5">Clara Wijaya</span></div></td><td>Information Systems</td><td class="num-c w6">71%</td><td class="muted"><span class="clamp2">Survey design is my favourite part of research methods class.</span></td><td>25 Aug 2026</td><td><span class="badge b-submitted"><span class="i i-send" aria-hidden="true"></span>Submitted</span></td></tr>
+<tr><td><input type="checkbox" aria-label="Select Dimas Aryanto" style="accent-color: #014CD8"></td><td><div class="row g8"><span class="avatar">DA</span><span class="w5">Dimas Aryanto</span></div></td><td>Computer Science</td><td class="num-c w6">55%</td><td class="muted"><span class="clamp2">Available on weekends for interviews around Bekasi.</span></td><td>26 Aug 2026</td><td><span class="badge b-submitted"><span class="i i-send" aria-hidden="true"></span>Submitted</span></td></tr>
+<tr><td><input type="checkbox" aria-label="Select Elsa Maharani" style="accent-color: #014CD8"></td><td><div class="row g8"><span class="avatar">EM</span><span class="w5">Elsa Maharani</span></div></td><td>Information Systems</td><td class="num-c w6">49%</td><td class="muted"><span class="clamp2">I want research experience before my thesis.</span></td><td>27 Aug 2026</td><td><span class="badge b-submitted"><span class="i i-send" aria-hidden="true"></span>Submitted</span></td></tr>
+</tbody></table></div>
+</main>
+</div>
+</div>
+<div class="backdrop"></div>
+<aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="ap">
+<div class="sheet-head"><div class="row g12"><span class="avatar avatar-lg">NP</span><div class="stack"><h2 id="ap" class="t-h3">Nadia Putri</h2><span class="t-sm muted">Information Systems · Semester 5</span></div></div><button class="iconbtn" aria-label="Close"><span class="i i-x" aria-hidden="true"></span></button></div>
+<div class="sheet-body">
+<div class="row g8 wrap"><span class="badge b-shortlisted"><span class="i i-bookmark" aria-hidden="true"></span>Shortlisted</span><span class="match"><span class="i i-16 i-circle-check" aria-hidden="true"></span>92% skill match</span><span class="t-cap muted">Applied 24 Aug 2026</span></div>
+<div class="stack g8"><span class="t-cap muted">Skills against this need</span><div class="row g8 wrap"><span class="tag" style="padding-right: 10px"><span class="i i-16 i-check" aria-hidden="true"></span>Survey design</span><span class="tag" style="padding-right: 10px"><span class="i i-16 i-check" aria-hidden="true"></span>Python basics</span><span class="pill">Google Sheets, not listed</span></div></div>
+<div class="stack g8"><span class="t-cap muted">Motivation</span><p class="t-sm">I commute from Depok every day, so I know the routes. Last semester I ran two campus surveys in Google Forms and cleaned the results in Python. I would like to lead the interviews and help keep the data tidy.</p></div>
+<dl class="dl" style="grid-template-columns: 120px minmax(0, 1fr)"><dt>Availability</dt><dd>6 h/week from 1 Sep 2026</dd><dt>Days</dt><dd>Weekdays and Saturday</dd><dt>Email</dt><dd class="muted">Shown after you accept</dd></dl>
+<div class="file"><span class="i i-paperclip muted" aria-hidden="true"></span><span class="grow">CV_Nadia_Putri.pdf</span><button class="btn btn-tertiary btn-sm"><span class="i i-eye" aria-hidden="true"></span>Preview</button></div>
+<div class="tl"><div class="tl-item"><span class="tl-dot is-on"></span><div class="stack"><span class="t-sm w5">Submitted</span><span class="t-cap muted">24 Aug 2026, 10:12</span></div></div><div class="tl-item"><span class="tl-dot is-on"></span><div class="stack"><span class="t-sm w5">Shortlisted by you</span><span class="t-cap muted">27 Aug 2026</span></div></div></div>
+</div>
+<div class="sheet-foot"><button class="btn btn-danger">Decline</button><div class="grow"></div><a class="btn btn-primary" href="D5_Builder.dc.html"><span class="i i-user-check" aria-hidden="true"></span>Accept and draft agreement</a></div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

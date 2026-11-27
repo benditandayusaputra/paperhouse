@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify: valid record</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<dc-import name="PubBar" signin="{{ false }}" hint-size="100%,64px"></dc-import>
+<main style="max-width: 680px; margin: 0 auto; padding: 40px 16px 64px" class="stack g24">
+<section class="card dotgrid stack g16" style="align-items: center; text-align: center; padding: 40px 24px">
+<div class="seal seal-ok seal-lg"><div class="seal-paper"><span class="i i-badge-check" aria-hidden="true"></span></div></div>
+<span class="badge b-valid"><span class="i i-circle-check" aria-hidden="true"></span>Valid record</span>
+<h1 class="t-h1">This record is genuine</h1>
+<p class="muted" style="max-width: 440px">Signed by PaperHouse on 28 Oct 2026 and unchanged since. Checked just now.</p>
+</section>
+<section class="card-flat stack g12" aria-labelledby="chk">
+<h2 id="chk" class="t-h3">Checks passed</h2>
+<div class="row g12 top-a"><span class="i i-circle-check okc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Signature matches</span><span class="t-sm muted">Signed with the PaperHouse server key.</span></div></div>
+<div class="row g12 top-a"><span class="i i-circle-check okc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Unchanged since 28 Oct 2026</span><span class="t-sm muted">Every entry matches the signed snapshot.</span></div></div>
+<div class="row g12 top-a"><span class="i i-circle-check okc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Link active</span><span class="t-sm muted">The student has not revoked this link.</span></div></div>
+</section>
+<section class="rec stack g12" aria-labelledby="snap">
+<span class="t-cap muted">Snapshot signed 28 Oct 2026</span>
+<div class="row g12"><span class="avatar avatar-lg">NP</span><div class="stack"><h2 id="snap" class="t-h3">Nadia Putri</h2><span class="t-sm muted">Information Systems · Universitas Demo Nusantara</span></div></div>
+<div class="grid3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><div class="kpi"><span class="t-h3 stat">1</span><span class="t-cap muted">Project</span></div><div class="kpi"><span class="t-h3 stat">36 h</span><span class="t-cap muted">Verified</span></div><div class="kpi"><span class="t-h3 stat">6</span><span class="t-cap muted">Entries</span></div></div>
+<span class="t-sm w5">Mapping student commuting patterns in Greater Jakarta</span>
+<div class="row g8 wrap"><span class="chip"><span class="dot dot-lead"></span>Investigation</span><span class="chip"><span class="dot dot-equal"></span>Data curation</span><span class="chip"><span class="dot dot-sup"></span>Visualization</span></div>
+<span class="t-sm muted">Verified by Dr. Rina Kartika · 1 Sep to 27 Oct 2026</span>
+<a class="btn btn-secondary" href="A3_Portfolio.dc.html" style="align-self: flex-start">View full portfolio</a>
+</section>
+<section class="card-flat stack g12" aria-labelledby="tech">
+<h2 id="tech" class="t-h3">Technical details</h2>
+<dl class="dl" style="grid-template-columns: 140px minmax(0, 1fr)">
+<dt>Record hash</dt><dd class="mono" style="word-break: break-all">a3f9...c21e</dd>
+<dt>Signer key</dt><dd class="mono" style="word-break: break-all">SHA256 9C:41:7B:E2:0D:5A:3F:18:B6:E4:77:C0:2A:19:E5:D3</dd>
+<dt>Signed</dt><dd>28 Oct 2026, 16:42 WIB</dd>
+<dt>Checked</dt><dd>26 Nov 2026, 14:05 WIB</dd>
+</dl>
+</section>
+<p class="t-sm muted" style="text-align: center">PaperHouse checks the signature on our server. No account is needed and nothing about you is stored.</p>
+</main>
+<div class="proto"><span class="i i-16 i-info" aria-hidden="true"></span>Prototype step: a verified entry is edited after signing.<a href="A5_Verify.dc.html" class="w5">Scan again <span class="i i-16 i-arrow-right" aria-hidden="true" style="vertical-align: -3px"></span></a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

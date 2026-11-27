@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification list</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph" style="container-type: normal; background: #FFFFFF; min-height: 0">
+<div class="stack">
+<div class="row between" style="padding: 16px 20px 8px"><span class="t-over">New</span><button class="btn btn-tertiary btn-sm">Mark all as read</button></div>
+<sc-for list="{{ fresh }}" as="n" hint-placeholder-count="3">
+<a href="{{ n.href }}" class="row g12 top-a" style="padding: 12px 20px; background: #EEF4FE; border-bottom: 1px solid #DCE8FD; text-decoration: none; color: #202124">
+<span class="{{ n.box }}" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none"><span class="{{ n.icon }}" aria-hidden="true"></span></span>
+<span class="stack grow" style="min-width: 0"><span class="t-sm w5">{{ n.title }}</span><span class="t-sm muted">{{ n.body }}</span><span class="t-cap muted">{{ n.when }}</span></span>
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #014CD8; margin-top: 6px; flex: none" aria-label="Unread"></span>
+</a>
+</sc-for>
+<div style="padding: 16px 20px 8px"><span class="t-over">Earlier</span></div>
+<sc-for list="{{ old }}" as="n" hint-placeholder-count="2">
+<a href="{{ n.href }}" class="row g12 top-a" style="padding: 12px 20px; border-bottom: 1px solid #DADCE0; text-decoration: none; color: #202124">
+<span class="{{ n.box }}" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none"><span class="{{ n.icon }}" aria-hidden="true"></span></span>
+<span class="stack grow" style="min-width: 0"><span class="t-sm w5">{{ n.title }}</span><span class="t-sm muted">{{ n.body }}</span><span class="t-cap muted">{{ n.when }}</span></span>
+</a>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":400,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const B = { bad: 'b-returned', ok: 'b-verified', warn: 'b-pending', info: 'b-info' };
+    const mk = (t, b, w, ic, tone, f) => ({ title: t, body: b, when: w, icon: 'i i-' + ic, box: B[tone], href: f + '.dc.html' });
+    return {
+      fresh: [
+        mk('Week 8 log is due Friday', '6 h agreed. Submitted entries go to Dr. Rina Kartika.', '22 Oct 2026', 'clock', 'warn', 'C7_Logbook'),
+        mk('Week 7 was returned', 'Dr. Rina Kartika: "Please attach the cleaned CSV."', '21 Oct 2026', 'rotate-ccw', 'bad', 'C7_Logbook'),
+        mk('Week 6 verified and signed', 'It now counts toward your 36 verified hours.', '14 Oct 2026', 'badge-check', 'ok', 'C8_Portfolio')
+      ],
+      old: [
+        mk('Agreement version 2 is ready', 'Weekly hours changed from 8 h to 6 h. Review and approve.', '31 Aug 2026', 'handshake', 'info', 'C6_Agreement'),
+        mk('Shortlisted for writing assistant', 'Chatbot for academic advising FAQ', '25 Aug 2026', 'bookmark', 'info', 'C5_Applications')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

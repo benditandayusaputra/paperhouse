@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project detail</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="explore" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Project" hint-size="100%,64px"></dc-import>
+<main class="content">
+<dc-import name="ProjectBody" mode="{{ mode }}" hint-size="100%,1800px"></dc-import>
+</main>
+<dc-import name="TabBar" active="explore" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","applied"],"default":"default"},"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  renderVals() { return { mode: (this.props.view ?? 'default') === 'applied' ? 'applied' : 'student' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sidebar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph" style="container-type: normal; background: transparent; min-height: 0; height: 100%">
+<nav class="side" aria-label="Main" style="font-family: 'Google Sans', 'Inter', system-ui, sans-serif">
+<a class="brand" href="A1_Landing.dc.html" style="color: #FFFFFF; text-decoration: none"><span class="brand-tile"><img src="/_blob/2afe8dc340536a8c2de1921cac5c4f08" alt=""></span>PaperHouse</a>
+<div class="nav">
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="7">
+<a href="{{ item.href }}" class="{{ item.cls }}"><span class="{{ item.icon }}" aria-hidden="true"></span>{{ item.label }}</a>
+</sc-for>
+</div>
+<div class="side-foot">
+<sc-if value="{{ showSwitch }}" hint-placeholder-val="{{ true }}">
+<div class="stack g8">
+<span class="nav-sec" style="padding: 0">Viewing as</span>
+<div class="role-sw"><a href="C1_Home.dc.html" class="{{ stuCls }}"><span class="i i-16 i-graduation-cap" aria-hidden="true"></span>Student</a><a href="D1_Home.dc.html" class="{{ ownCls }}"><span class="i i-16 i-briefcase-business" aria-hidden="true"></span>Owner</a></div>
+</div>
+</sc-if>
+<div class="me"><span class="avatar">{{ initials }}</span><div class="stack grow" style="min-width: 0"><span style="font-size: 14px; line-height: 20px; font-weight: 500">{{ person }}</span><span style="font-size: 12px; line-height: 16px; color: #859AC9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ sub }}</span></div><span class="i i-ellipsis" aria-hidden="true" style="color: #859AC9"></span></div>
+</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["student","owner","admin"],"default":"student"},"active":{"editor":"text","default":"home"},"$preview":{"width":248,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const role = this.props.role ?? 'student';
+    const active = this.props.active ?? 'home';
+    const N = {
+      student: [['home','Home','house','C1_Home'],['explore','Explore needs','search','C2_Explore'],['apps','My applications','send','C5_Applications'],['agreements','Agreements','handshake','C6_Agreement'],['logbook','Logbook','notebook-pen','C7_Logbook'],['portfolio','Portfolio','badge-check','C8_Portfolio'],['profile','Profile','user','C9_Profile']],
+      owner: [['home','Home','house','D1_Home'],['projects','My projects','folder-open','D2_Projects'],['applicants','Applicants','user-check','D4_Applicants'],['agreements','Agreements','handshake','D5_Builder'],['verify','Verify logs','circle-check','D6_Verify'],['sessions','Informant sessions','message-square-text','E2_Sessions'],['funding','Funding','piggy-bank','E3_Funding'],['profile','Profile','user','C9_Profile']],
+      admin: [['overview','Overview','layout-dashboard','F1_Domains'],['domains','Campus domains','globe','F1_Domains'],['users','Users','users','F1_Domains'],['audit','Audit log','history','F2_Audit']]
+    };
+    const P = { student: ['NP','Nadia Putri','nadia.putri@student.demo.ac.id'], owner: ['RK','Dr. Rina Kartika','rina.kartika@demo.ac.id'], admin: ['YH','Yusuf Hakim','Admin, Faculty of Computing'] };
+    const items = (N[role] || N.student).map(([k,l,ic,f]) => ({ label: l, icon: 'i i-' + ic, href: f + '.dc.html', cls: k === active ? 'is-on' : '' }));
+    const p = P[role] || P.student;
+    return { items, initials: p[0], person: p[1], sub: p[2], showSwitch: role !== 'admin', stuCls: role === 'student' ? 'is-on' : '', ownCls: role === 'owner' ? 'is-on' : '' };
+  }
+}
+</script>
+</body>
+</html>

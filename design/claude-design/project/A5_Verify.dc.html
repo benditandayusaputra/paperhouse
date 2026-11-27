@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify: not valid</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<dc-import name="PubBar" signin="{{ false }}" hint-size="100%,64px"></dc-import>
+<main style="max-width: 680px; margin: 0 auto; padding: 40px 16px 64px" class="stack g24">
+<section class="card stack g16" style="align-items: center; text-align: center; padding: 40px 24px">
+<div class="seal seal-bad seal-lg"><div class="seal-paper"><span class="{{ sealIcon }}" aria-hidden="true"></span></div></div>
+<span class="badge b-notvalid"><span class="i i-circle-x" aria-hidden="true"></span>Not valid</span>
+<h1 class="t-h1">{{ headline }}</h1>
+<p class="muted" style="max-width: 460px">{{ sub }}</p>
+</section>
+
+<sc-if value="{{ changed }}" hint-placeholder-val="{{ true }}">
+<div class="stack g24">
+<section class="card-flat stack g12" aria-labelledby="chk">
+<h2 id="chk" class="t-h3">Checks</h2>
+<div class="row g12 top-a"><span class="i i-circle-x badc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Signature does not match</span><span class="t-sm muted">The current record differs from the snapshot signed on 28 Oct 2026.</span></div></div>
+<div class="row g12 top-a"><span class="i i-circle-x badc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Changed after signing</span><span class="t-sm muted">1 field changed on 3 Nov 2026.</span></div></div>
+<div class="row g12 top-a"><span class="i i-circle-check okc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Link active</span><span class="t-sm muted">The student has not revoked this link.</span></div></div>
+</section>
+<section class="rec stack g12" aria-labelledby="diff">
+<h2 id="diff" class="t-h3">What changed</h2>
+<span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta · Week 6 · 6 to 12 Oct</span>
+<div class="tbl-box"><table class="tbl tbl-m"><thead><tr><th>Field</th><th>Signed 28 Oct 2026</th><th>Now</th></tr></thead><tbody>
+<tr><td>Description</td><td>Drew route maps for 3 commuting corridors</td><td>Same</td></tr>
+<tr class="is-sel"><td class="w6">Hours <span class="badge b-notvalid" style="margin-left: 6px"><span class="i i-triangle-alert" aria-hidden="true"></span>Changed</span></td><td><span class="hl">6 h</span></td><td><span class="hl-new w6">9 h</span></td></tr>
+<tr><td>Role</td><td>Visualization</td><td>Same</td></tr>
+</tbody></table></div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ revoked }}" hint-placeholder-val="{{ false }}">
+<section class="card-flat stack g12" aria-labelledby="chk2">
+<h2 id="chk2" class="t-h3">Checks</h2>
+<div class="row g12 top-a"><span class="i i-ban badc" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Link revoked</span><span class="t-sm muted">Revoked by the student on 2 Nov 2026. The record is no longer shown.</span></div></div>
+<div class="row g12 top-a"><span class="i i-circle-help muted" aria-hidden="true"></span><div class="stack"><span class="t-sm w6">Signature not checked</span><span class="t-sm muted">There is nothing public to check while the link is revoked.</span></div></div>
+</section>
+</sc-if>
+
+<section class="panel-info stack g8">
+<span class="row g8 t-sm w6 ink"><span class="i i-info blue" aria-hidden="true"></span>What you can do</span>
+<span class="t-sm" style="color: #021B57">{{ advice }}</span>
+</section>
+<section class="card-flat stack g12">
+<h2 class="t-h3">Technical details</h2>
+<dl class="dl" style="grid-template-columns: 140px minmax(0, 1fr)">
+<dt>Link</dt><dd class="mono" style="word-break: break-all">paperhouse.demo/p/nadia-putri-7f3k</dd>
+<dt>Signed hash</dt><dd class="mono">a3f9...c21e</dd>
+<dt>Current hash</dt><dd class="mono">{{ curHash }}</dd>
+<dt>Checked</dt><dd>26 Nov 2026, 14:07 WIB</dd>
+</dl>
+</section>
+</main>
+<div class="proto"><span class="i i-16 i-info" aria-hidden="true"></span>End of prototype.<a href="D3_Post.dc.html" class="w5">Start again from D3</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["changed","revoked"],"default":"changed"},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.view ?? 'changed';
+    const r = v === 'revoked';
+    return {
+      changed: !r, revoked: r,
+      sealIcon: r ? 'i i-ban' : 'i i-circle-x',
+      headline: r ? 'This link was revoked by the student' : 'This record changed after it was signed',
+      sub: r ? 'The student turned off this public link. It does not say anything about the work itself.' : 'One entry was edited after 28 Oct 2026, so the signature no longer matches. The highlighted field shows what changed.',
+      advice: r ? 'Ask the student for a current portfolio link. If they share a new one, it will carry a new signature and QR code.' : 'Ask the student to re-sign their portfolio. The owner must verify the edited entry first, then a new link and QR code are issued.',
+      curHash: r ? 'Not available' : '71be...0d94'
+    };
+  }
+}
+</script>
+</body>
+</html>

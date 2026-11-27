@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Public project: Mapping student commuting patterns</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<dc-import name="PubBar" hint-size="100%,64px"></dc-import>
+<div class="dotgrid" style="border-bottom: 1px solid #DADCE0">
+<div class="container row between wrap g12" style="padding-top: 16px; padding-bottom: 16px">
+<span class="t-sm muted row g8"><span class="i i-globe" aria-hidden="true"></span>Public project page. Anyone with the link can see what this project needs.</span>
+<span class="mono muted">paperhouse.demo/projects/commuting-jakarta</span>
+</div>
+</div>
+<main class="container" style="padding-top: 40px; padding-bottom: 80px">
+<dc-import name="ProjectBody" mode="public" hint-size="100%,1800px"></dc-import>
+</main>
+<footer style="border-top: 1px solid #DADCE0"><div class="container row between wrap g12" style="padding-top: 24px; padding-bottom: 24px"><span class="t-sm muted">PaperHouse · STACK 2026 prototype</span><span class="badge b-draft"><span class="i i-info" aria-hidden="true"></span>Demo uses synthetic data</span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

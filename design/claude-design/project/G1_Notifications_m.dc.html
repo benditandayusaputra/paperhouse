@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notifications, mobile</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph on-white" style="width: 390px; min-height: 844px; display: flex; flex-direction: column">
+<header class="row g8" style="height: 56px; padding: 0 8px; border-bottom: 1px solid #DADCE0">
+<a class="iconbtn" href="C1_Home.dc.html" aria-label="Back" style="width: 44px; height: 44px"><span class="i i-arrow-left" aria-hidden="true"></span></a>
+<h1 class="t-h3 grow">Notifications</h1>
+<a class="iconbtn" href="C9_Profile.dc.html" aria-label="Notification settings" style="width: 44px; height: 44px"><span class="i i-settings" aria-hidden="true"></span></a>
+</header>
+<div style="flex: 1"><dc-import name="NotifList" hint-size="100%,640px"></dc-import></div>
+<p class="t-cap muted" style="padding: 16px 20px; text-align: center">Notifications older than 90 days are cleared.</p>
+<dc-import name="TabBar" active="home" hint-size="100%,64px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

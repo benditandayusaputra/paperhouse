@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Public top bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph" style="background: transparent; min-height: 0">
+<header class="pub">
+<div class="container">
+<a class="brand" href="A1_Landing.dc.html" style="text-decoration: none"><img src="/_blob/2afe8dc340536a8c2de1921cac5c4f08" alt="">PaperHouse</a>
+<nav class="pub-links" aria-label="Public"><a href="A1_Landing.dc.html#how">How it works</a><a href="A2_Project.dc.html">Projects</a><a href="A4_Verify_valid.dc.html">Verify a record</a></nav>
+<div class="grow"></div>
+<sc-if value="{{ showSignin }}" hint-placeholder-val="{{ true }}">
+<a class="btn btn-secondary btn-sm" href="B1_Signin.dc.html">Sign in</a>
+</sc-if>
+</div>
+</header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"signin":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() { return { showSignin: this.props.signin ?? true }; }
+}
+</script>
+</body>
+</html>

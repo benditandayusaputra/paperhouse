@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page not found</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph dotgrid" style="min-height: 844px; display: flex; flex-direction: column">
+<dc-import name="PubBar" hint-size="100%,64px"></dc-import>
+<main style="flex: 1; display: grid; place-items: center; padding: 48px 16px">
+<div class="stack g24" style="max-width: 520px; align-items: center; text-align: center">
+<div class="seal seal-lg"><div class="seal-paper"><span class="{{ icon }}" aria-hidden="true"></span></div></div>
+<span class="mono muted">{{ code }}</span>
+<h1 class="t-h1">{{ title }}</h1>
+<p class="muted">{{ body }}</p>
+<div class="row g12 wrap" style="justify-content: center"><a class="btn btn-primary" href="C1_Home.dc.html"><span class="i i-house" aria-hidden="true"></span>Go to home</a><a class="btn btn-secondary" href="{{ altHref }}">{{ alt }}</a></div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["404","permission"],"default":"404"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = (this.props.view ?? '404') === 'permission';
+    return p ? {
+      icon: 'i i-lock', code: 'Error 403', title: 'You do not have access to this page',
+      body: 'This page is for project owners of Mapping student commuting patterns. If you think you should have access, ask Dr. Rina Kartika to add you, or switch roles from the sidebar.',
+      alt: 'Switch to owner view', altHref: 'D1_Home.dc.html'
+    } : {
+      icon: 'i i-file-question', code: 'Error 404', title: 'We could not find that page',
+      body: 'The link may be old or mistyped. If you were checking a portfolio, open the verify page and scan the QR code again.',
+      alt: 'Open the verify page', altHref: 'A4_Verify_valid.dc.html'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2743 @@
+openapi: 3.1.0
+info:
+  title: PaperHouse API
+  version: 1.0.0
+  description: |
+    Contract between the Next.js web app and the Go API. Behaviour and rules are in docs/SPEC.md.
+    Conventions: camelCase JSON, UUID v7 ids, dates YYYY-MM-DD, timestamps RFC 3339 UTC,
+    money as integer rupiah, work durations as integer minutes.
+    Every POST, PUT, PATCH and DELETE requires the X-CSRF-Token header (docs/SPEC.md Section 7.3).
+    Paths tagged "final-day" are implemented on 16 Dec 2026 only, behind feature flags.
+servers:
+  - url: /api/v1
+tags:
+  - name: system
+  - name: auth
+  - name: me
+  - name: reference
+  - name: projects
+  - name: needs
+  - name: applications
+  - name: files
+  - name: agreements
+  - name: logbook
+  - name: portfolio
+  - name: public
+  - name: notifications
+  - name: admin
+  - name: final-day
+security:
+  - cookieAuth: []
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      security: []
+      summary: Liveness
+      responses:
+        '200': { description: OK }
+  /readyz:
+    get:
+      tags: [system]
+      security: []
+      summary: Readiness (database and signing keys)
+      responses:
+        '200': { description: Ready }
+        '503': { description: Not ready }
+  /config:
+    get:
+      tags: [system]
+      security: []
+      summary: Public runtime configuration
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Config' }
+
+  /auth/google/start:
+    get:
+      tags: [auth]
+      security: []
+      summary: Start Google OIDC sign-in (302 to Google)
+      parameters:
+        - { name: returnTo, in: query, schema: { type: string }, description: Same-site relative path }
+      responses:
+        '302': { description: Redirect to Google }
+  /auth/google/callback:
+    get:
+      tags: [auth]
+      security: []
+      summary: OIDC callback (302 to the web app)
+      parameters:
+        - { name: code, in: query, required: true, schema: { type: string } }
+        - { name: state, in: query, required: true, schema: { type: string } }
+      responses:
+        '302': { description: Redirect to onboarding, home, returnTo or /signin/not-allowed }
+  /auth/blocked:
+    get:
+      tags: [auth]
+      security: []
+      summary: Details of the last blocked sign-in (from a short-lived cookie)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [email, domain, allowedDomains]
+                    properties:
+                      email: { type: string, format: email }
+                      domain: { type: string }
+                      allowedDomains: { type: array, items: { type: string } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /auth/demo:
+    post:
+      tags: [auth]
+      security: []
+      summary: Demo sign-in (only when demoLogin is enabled)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [persona]
+              properties:
+                persona: { type: string, enum: [student, owner, admin, both] }
+      responses:
+        '200':
+          description: Signed in; cookies set
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      security: []
+      summary: Rotate the refresh token and issue a new access token
+      responses:
+        '204': { description: Cookies rotated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Sign out this session
+      responses:
+        '204': { description: Signed out }
+  /auth/logout-all:
+    post:
+      tags: [auth]
+      summary: Sign out on all devices
+      responses:
+        '204': { description: Every session revoked }
+
+  /me:
+    get:
+      tags: [me]
+      summary: Current user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/onboarding:
+    post:
+      tags: [me]
+      summary: Finish onboarding (B3 steps 1 to 3)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OnboardingInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /me/profile:
+    patch:
+      tags: [me]
+      summary: Edit profile and skills (C9)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /me/privacy:
+    patch:
+      tags: [me]
+      summary: Privacy settings (C9)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrivacyInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+  /me/view:
+    patch:
+      tags: [me]
+      summary: Remember the sidebar view (student or owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [view]
+              properties:
+                view: { type: string, enum: [student, owner] }
+      responses:
+        '204': { description: Saved }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /me/deletion-request:
+    post:
+      tags: [me]
+      summary: Request account deletion (reviewed by an admin)
+      responses:
+        '202': { description: Request recorded }
+
+  /reference/credit-roles:
+    get:
+      tags: [reference]
+      security: []
+      summary: The 14 CRediT roles in display order
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CreditRoleDef' } }
+  /reference/skills:
+    get:
+      tags: [reference]
+      summary: Skill suggestions
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 40 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { type: string } }
+  /reference/programs:
+    get:
+      tags: [reference]
+      summary: Study programs
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { type: string } }
+
+  /student/dashboard:
+    get:
+      tags: [projects]
+      summary: Student home (C1)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/StudentDashboard' }
+  /owner/dashboard:
+    get:
+      tags: [projects]
+      summary: Owner home (D1)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/OwnerDashboard' }
+
+  /owner/projects:
+    get:
+      tags: [projects]
+      summary: My projects (D2)
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ProjectStatus' } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ProjectSummary' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+    post:
+      tags: [projects]
+      summary: Create a draft project (D3 step 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /owner/projects/{projectId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      tags: [projects]
+      summary: Project with needs (owner view)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [projects]
+      summary: Edit project info
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [projects]
+      summary: Delete a never-published draft
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /owner/projects/{projectId}/publish:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    post:
+      tags: [projects]
+      summary: Publish (requires at least one need)
+      responses:
+        '200':
+          description: Published
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /owner/projects/{projectId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    post:
+      tags: [projects]
+      summary: Stop recruiting (ongoing) or close
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [ongoing, closed] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /owner/projects/{projectId}/needs:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    post:
+      tags: [needs]
+      summary: Add a need (D3 step 2, or E1 publish with source paste)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NeedInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Need' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /owner/needs/{needId}:
+    parameters:
+      - { $ref: '#/components/parameters/NeedId' }
+    patch:
+      tags: [needs]
+      summary: Edit a need
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NeedInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Need' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [needs]
+      summary: Delete a need without applications
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /public/projects/{slug}:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [public]
+      security: []
+      summary: Public project page (A2)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PublicProject' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /student/projects/{slug}:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [needs]
+      summary: Project detail for a signed-in student (C3), with match and my application per need
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PublicProject' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /needs:
+    get:
+      tags: [needs]
+      summary: Explore needs (C2)
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: type, in: query, schema: { type: array, items: { $ref: '#/components/schemas/NeedType' } }, style: form, explode: false }
+        - { name: skill, in: query, schema: { type: string, maxLength: 40 } }
+        - { name: maxHours, in: query, schema: { type: integer, minimum: 1, maximum: 40 } }
+        - { name: maxWeeks, in: query, schema: { type: integer, minimum: 1, maximum: 52 } }
+        - { name: faculty, in: query, schema: { type: string } }
+        - { name: workMode, in: query, schema: { $ref: '#/components/schemas/WorkMode' } }
+        - { name: sort, in: query, schema: { type: string, enum: [match, newest], default: match } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/NeedCard' } }
+                  meta:
+                    allOf:
+                      - { $ref: '#/components/schemas/PageMeta' }
+                      - type: object
+                        properties:
+                          projectCount: { type: integer }
+
+  /needs/{needId}/applications:
+    parameters:
+      - { $ref: '#/components/parameters/NeedId' }
+    post:
+      tags: [applications]
+      summary: Apply (C4)
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/StudentApplication' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /student/applications:
+    get:
+      tags: [applications]
+      summary: My applications (C5)
+      parameters:
+        - { name: tab, in: query, schema: { type: string, enum: [all, active, closed], default: all } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/StudentApplication' } }
+                  meta:
+                    type: object
+                    properties:
+                      counts:
+                        type: object
+                        properties:
+                          all: { type: integer }
+                          active: { type: integer }
+                          closed: { type: integer }
+  /student/applications/{applicationId}/withdraw:
+    parameters:
+      - { $ref: '#/components/parameters/ApplicationId' }
+    post:
+      tags: [applications]
+      summary: Withdraw before a decision
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/StudentApplication' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /owner/needs/{needId}/applications:
+    parameters:
+      - { $ref: '#/components/parameters/NeedId' }
+    get:
+      tags: [applications]
+      summary: Applicants for a need (D4)
+      parameters:
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/ApplicationStatus' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ApplicantSummary' } }
+  /owner/applications/{applicationId}:
+    parameters:
+      - { $ref: '#/components/parameters/ApplicationId' }
+    get:
+      tags: [applications]
+      summary: Applicant detail (D4 side panel)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ApplicantDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /owner/applications/{applicationId}/decision:
+    parameters:
+      - { $ref: '#/components/parameters/ApplicationId' }
+    post:
+      tags: [applications]
+      summary: Shortlist, decline or accept. Accept creates an agreement draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [shortlist, decline, accept] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [application]
+                    properties:
+                      application: { $ref: '#/components/schemas/ApplicantDetail' }
+                      agreementId: { type: string, format: uuid, description: Present after accept }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /owner/applications/bulk-decision:
+    post:
+      tags: [applications]
+      summary: Bulk shortlist or decline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, action]
+              properties:
+                ids: { type: array, minItems: 1, maxItems: 50, items: { type: string, format: uuid } }
+                action: { type: string, enum: [shortlist, decline] }
+      responses:
+        '200':
+          description: Per-item results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BulkResult' } }
+
+  /files:
+    post:
+      tags: [files]
+      summary: Upload a CV or evidence file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, purpose]
+              properties:
+                file: { type: string, format: binary }
+                purpose: { type: string, enum: [cv, evidence] }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/FileMeta' }
+        '413': { $ref: '#/components/responses/ValidationFailed' }
+        '415': { $ref: '#/components/responses/ValidationFailed' }
+  /files/{fileId}:
+    parameters:
+      - { name: fileId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [files]
+      summary: Download (parties only)
+      responses:
+        '200':
+          description: File bytes
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /agreements:
+    get:
+      tags: [agreements]
+      summary: My agreements as student or owner
+      parameters:
+        - { name: as, in: query, required: true, schema: { type: string, enum: [student, owner] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AgreementSummary' } }
+  /agreements/{agreementId}:
+    parameters:
+      - { $ref: '#/components/parameters/AgreementId' }
+    get:
+      tags: [agreements]
+      summary: Agreement with all versions and the diff of the latest version (C6, D5)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Agreement' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /owner/agreements/{agreementId}/draft:
+    parameters:
+      - { $ref: '#/components/parameters/AgreementId' }
+    put:
+      tags: [agreements]
+      summary: Create or update the draft version (D5)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgreementDraftInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Agreement' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /owner/agreements/{agreementId}/send:
+    parameters:
+      - { $ref: '#/components/parameters/AgreementId' }
+    post:
+      tags: [agreements]
+      summary: Send the draft for approval (counts as owner approval)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionRef' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Agreement' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /student/agreements/{agreementId}/approve:
+    parameters:
+      - { $ref: '#/components/parameters/AgreementId' }
+    post:
+      tags: [agreements]
+      summary: Approve the sent version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionRef' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Agreement' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /student/agreements/{agreementId}/request-change:
+    parameters:
+      - { $ref: '#/components/parameters/AgreementId' }
+    post:
+      tags: [agreements]
+      summary: Request a change with a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, note]
+              properties:
+                version: { type: integer, minimum: 1 }
+                note: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Agreement' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /student/agreements/{agreementId}/entries:
+    parameters:
+      - { $ref: '#/components/parameters/AgreementId' }
+    get:
+      tags: [logbook]
+      summary: Logbook for one agreement (C7)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Entry' } }
+                  meta: { $ref: '#/components/schemas/LogbookTotals' }
+    post:
+      tags: [logbook]
+      summary: New entry (draft, or submitted when submit is true)
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntryInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Entry' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /student/entries/{entryId}:
+    parameters:
+      - { $ref: '#/components/parameters/EntryId' }
+    patch:
+      tags: [logbook]
+      summary: Edit a draft or returned entry in place; editing a verified entry creates a new pending version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntryInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Entry' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      tags: [logbook]
+      summary: Delete a draft
+      responses:
+        '204': { description: Deleted }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /student/entries/{entryId}/submit:
+    parameters:
+      - { $ref: '#/components/parameters/EntryId' }
+    post:
+      tags: [logbook]
+      summary: Submit a draft or returned entry
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Entry' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /entries/{entryId}:
+    parameters:
+      - { $ref: '#/components/parameters/EntryId' }
+    get:
+      tags: [logbook]
+      summary: Entry with full version history (student or owner of the agreement)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Entry' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /owner/verify-queue:
+    get:
+      tags: [logbook]
+      summary: Pending entries of my projects, oldest first (D6)
+      parameters:
+        - { name: projectId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/QueueItem' } }
+                  meta:
+                    type: object
+                    properties:
+                      pending: { type: integer }
+                      verified: { type: integer }
+                      returned: { type: integer }
+  /owner/entries/{entryId}/verify:
+    parameters:
+      - { $ref: '#/components/parameters/EntryId' }
+    post:
+      tags: [logbook]
+      summary: Verify and sign (never your own entry)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Entry' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /owner/entries/{entryId}/return:
+    parameters:
+      - { $ref: '#/components/parameters/EntryId' }
+    post:
+      tags: [logbook]
+      summary: Return with a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Entry' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /owner/entries/bulk-verify:
+    post:
+      tags: [logbook]
+      summary: Verify several entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, minItems: 1, maxItems: 50, items: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Per-item results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BulkResult' } }
+
+  /student/portfolio:
+    get:
+      tags: [portfolio]
+      summary: Portfolio manager (C8)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PortfolioManager' }
+  /student/portfolio/public-entries:
+    put:
+      tags: [portfolio]
+      summary: Choose public entries (verified only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entryIds]
+              properties:
+                entryIds: { type: array, maxItems: 200, items: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PortfolioManager' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /student/portfolio/sign:
+    post:
+      tags: [portfolio]
+      summary: Sign or re-sign (creates the link on first sign)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PortfolioManager' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /student/portfolio/revoke:
+    post:
+      tags: [portfolio]
+      summary: Revoke the active link
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PortfolioManager' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /student/portfolio/qr.png:
+    get:
+      tags: [portfolio]
+      summary: QR code PNG of the verify URL
+      parameters:
+        - { name: size, in: query, schema: { type: integer, minimum: 128, maximum: 2048, default: 512 } }
+      responses:
+        '200':
+          description: PNG
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /student/portfolio/qr.svg:
+    get:
+      tags: [portfolio]
+      summary: QR code SVG of the verify URL
+      responses:
+        '200':
+          description: SVG
+          content:
+            image/svg+xml:
+              schema: { type: string }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /public/portfolios/{slug}:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [public]
+      security: []
+      summary: Public portfolio (A3); revoked links return status revoked and no projects
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PublicPortfolio' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/verify/{slug}:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [public]
+      security: []
+      summary: Verify a portfolio link (A4, A5)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/VerifyResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /public/keys:
+    get:
+      tags: [public]
+      security: []
+      summary: Signing public keys
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/PublicKey' } }
+
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: Notifications, newest first
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+                  meta:
+                    allOf:
+                      - { $ref: '#/components/schemas/PageMeta' }
+                      - type: object
+                        properties:
+                          unread: { type: integer }
+  /notifications/read:
+    post:
+      tags: [notifications]
+      summary: Mark some or all as read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids: { type: array, items: { type: string, format: uuid } }
+                all: { type: boolean }
+      responses:
+        '204': { description: Done }
+
+  /admin/domains:
+    get:
+      tags: [admin]
+      summary: Campus domains (F1 screen)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CampusDomain' } }
+    post:
+      tags: [admin]
+      summary: Add a domain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [domain, audience]
+              properties:
+                domain: { type: string, pattern: '^[a-z0-9.-]+\.[a-z]{2,}$' }
+                audience: { type: string, enum: [students, staff] }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/CampusDomain' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/domains/{domain}:
+    parameters:
+      - { name: domain, in: path, required: true, schema: { type: string } }
+    delete:
+      tags: [admin]
+      summary: Remove a domain (typed confirmation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: string, description: Must equal the domain }
+      responses:
+        '204': { description: Removed }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /admin/blocked-signins:
+    get:
+      tags: [admin]
+      summary: Blocked sign-in attempts grouped by domain
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 90, default: 7 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [domain, attempts]
+                      properties:
+                        domain: { type: string }
+                        attempts: { type: integer }
+  /admin/users:
+    get:
+      tags: [admin]
+      summary: Users
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+  /admin/audit:
+    get:
+      tags: [admin]
+      summary: Audit log (F2 screen)
+      parameters:
+        - { name: action, in: query, schema: { type: array, items: { $ref: '#/components/schemas/AuditAction' } }, style: form, explode: false }
+        - { name: actorId, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: q, in: query, schema: { type: string, description: Record code or hash prefix } }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/AuditEvent' } }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+  /admin/audit.csv:
+    get:
+      tags: [admin]
+      summary: Audit log CSV with the same filters
+      responses:
+        '200':
+          description: CSV
+          content:
+            text/csv:
+              schema: { type: string }
+
+  /owner/projects/{projectId}/paste-drafts:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    post:
+      tags: [final-day]
+      summary: F7 Draft a need from a pasted message with Gemini
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PasteDraft' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '502': { $ref: '#/components/responses/Upstream' }
+  /owner/projects/{projectId}/sessions:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      tags: [final-day]
+      summary: F8 Informant sessions of a project
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/InformantSession' } }
+    post:
+      tags: [final-day]
+      summary: F8 Create a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InformantSessionInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/InformantSession' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /owner/sessions/{sessionId}:
+    parameters:
+      - { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [final-day]
+      summary: F8 Edit, open or close a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/InformantSessionInput' }
+                - type: object
+                  properties:
+                    status: { type: string, enum: [draft, open, closed] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/InformantSession' }
+  /owner/projects/{projectId}/consents:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      tags: [final-day]
+      summary: F8 Consent records (codes only)
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [consented, withdrawn] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/ConsentRecord' } }
+  /owner/projects/{projectId}/consents.csv:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      tags: [final-day]
+      summary: F8 Consent records CSV
+      responses:
+        '200':
+          description: CSV
+          content:
+            text/csv:
+              schema: { type: string }
+  /public/sessions/{slug}:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      tags: [final-day]
+      security: []
+      summary: F8 Consent page content (no time, place or contact)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/PublicSession' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/sessions/{slug}/consents:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    post:
+      tags: [final-day]
+      security: []
+      summary: F8 Give consent; returns the receipt token once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agree, consentVersion]
+              properties:
+                agree: { type: boolean, const: true }
+                consentVersion: { type: string }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ConsentReceipt' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /public/consents/{token}:
+    parameters:
+      - { name: token, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [final-day]
+      security: []
+      summary: F8 Receipt (agreed or withdrawn)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ConsentReceipt' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /public/consents/{token}/withdraw:
+    parameters:
+      - { name: token, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [final-day]
+      security: []
+      summary: F8 Withdraw consent
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ConsentReceipt' }
+  /owner/projects/{projectId}/funding-goals:
+    parameters:
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      tags: [final-day]
+      summary: F9 Funding goals of a project
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/FundingGoal' } }
+    post:
+      tags: [final-day]
+      summary: F9 Create a funding goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FundingGoalInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/FundingGoal' }
+  /owner/funding-goals/{goalId}:
+    parameters:
+      - { $ref: '#/components/parameters/GoalId' }
+    patch:
+      tags: [final-day]
+      summary: F9 Edit or close a goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/FundingGoalInput' }
+                - type: object
+                  properties:
+                    status: { type: string, enum: [open, closed] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/FundingGoal' }
+  /owner/funding-goals/{goalId}/pledges:
+    parameters:
+      - { $ref: '#/components/parameters/GoalId' }
+    get:
+      tags: [final-day]
+      summary: F9 Supporters list (owner)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Pledge' } }
+  /public/funding-goals/{goalId}/pledges:
+    parameters:
+      - { $ref: '#/components/parameters/GoalId' }
+    post:
+      tags: [final-day]
+      security: []
+      summary: F9 Simulated pledge (no account, no payment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PledgeInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/FundingGoal' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ph_at
+
+  parameters:
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    PageSize: { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    ProjectId: { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+    NeedId: { name: needId, in: path, required: true, schema: { type: string, format: uuid } }
+    ApplicationId: { name: applicationId, in: path, required: true, schema: { type: string, format: uuid } }
+    AgreementId: { name: agreementId, in: path, required: true, schema: { type: string, format: uuid } }
+    EntryId: { name: entryId, in: path, required: true, schema: { type: string, format: uuid } }
+    GoalId: { name: goalId, in: path, required: true, schema: { type: string, format: uuid } }
+    Slug: { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]{3,80}$' } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, schema: { type: string, format: uuid } }
+
+  responses:
+    Unauthorized:
+      description: Not signed in or token expired
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Not allowed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: State conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationFailed:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Too many requests
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Upstream:
+      description: Upstream service failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string, description: See docs/SPEC.md Appendix B }
+            message: { type: string }
+            fields: { type: object, additionalProperties: { type: string } }
+            requestId: { type: string }
+    PageMeta:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    BulkResult:
+      type: object
+      required: [id, ok]
+      properties:
+        id: { type: string, format: uuid }
+        ok: { type: boolean }
+        errorCode: { type: string }
+    Config:
+      type: object
+      required: [appBaseUrl, demoLogin, features]
+      properties:
+        appBaseUrl: { type: string }
+        demoLogin: { type: boolean }
+        features:
+          type: object
+          required: [pasteToPost, consent, funding]
+          properties:
+            pasteToPost: { type: boolean }
+            consent: { type: boolean }
+            funding: { type: boolean }
+
+    CreditRoleKey:
+      type: string
+      enum: [conceptualization, data_curation, formal_analysis, funding_acquisition, investigation, methodology, project_administration, resources, software, supervision, validation, visualization, writing_original_draft, writing_review_editing]
+    Degree:
+      type: string
+      enum: [lead, equal, supporting]
+    CreditRoleDef:
+      type: object
+      required: [key, label, definition]
+      properties:
+        key: { $ref: '#/components/schemas/CreditRoleKey' }
+        label: { type: string }
+        definition: { type: string }
+    RoleWithDegree:
+      type: object
+      required: [role, degree]
+      properties:
+        role: { $ref: '#/components/schemas/CreditRoleKey' }
+        degree: { $ref: '#/components/schemas/Degree' }
+    PersonRef:
+      type: object
+      required: [id, name, initials]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        initials: { type: string }
+        title: { type: string, description: For example "Lecturer in Information Systems" }
+        program: { type: string }
+        semester: { type: integer }
+
+    Me:
+      type: object
+      required: [id, email, name, initials, capabilities, lastView, skills, privacy, onboardedAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        name: { type: string }
+        initials: { type: string }
+        capabilities:
+          type: object
+          required: [student, owner, admin]
+          properties:
+            student: { type: boolean }
+            owner: { type: boolean }
+            admin: { type: boolean }
+        lastView: { type: string, enum: [student, owner] }
+        title: { type: string }
+        program: { type: string }
+        semester: { type: integer }
+        faculty: { type: string }
+        campus: { type: string }
+        bio: { type: string }
+        skills: { type: array, items: { type: string } }
+        privacy: { $ref: '#/components/schemas/PrivacyInput' }
+        googleConnectedAt: { type: string, format: date-time }
+        emailDomain: { type: string }
+        onboardedAt: { type: [string, 'null'], format: date-time }
+        unreadNotifications: { type: integer }
+    OnboardingInput:
+      type: object
+      required: [role, profile, privacy, signingAcknowledged]
+      properties:
+        role: { type: string, enum: [student, owner, both] }
+        profile: { $ref: '#/components/schemas/ProfileInput' }
+        privacy: { $ref: '#/components/schemas/PrivacyInput' }
+        signingAcknowledged: { type: boolean, const: true }
+    ProfileInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        title: { type: string, maxLength: 80 }
+        program: { type: string, maxLength: 80 }
+        semester: { type: integer, minimum: 1, maximum: 14 }
+        faculty: { type: string, maxLength: 80 }
+        bio: { type: string, maxLength: 280 }
+        skills: { type: array, maxItems: 12, items: { type: string, minLength: 2, maxLength: 40 } }
+    PrivacyInput:
+      type: object
+      properties:
+        portfolioMode: { type: string, enum: [share, never] }
+        discoverable: { type: boolean }
+        emailNotifications: { type: boolean }
+
+    ProjectStatus:
+      type: string
+      enum: [draft, open, ongoing, closed]
+    NeedType:
+      type: string
+      enum: [assistant, informant, funds, resources]
+    NeedStatus:
+      type: string
+      enum: [draft, open, filled, closed]
+    WorkMode:
+      type: string
+      enum: [onsite, remote, both]
+    Recognition:
+      type: object
+      required: [acknowledgement, certificate]
+      properties:
+        acknowledgement: { type: boolean, description: Named in acknowledgements }
+        coauthorCondition: { type: string, maxLength: 200, description: For example "if the data chapter is published" }
+        certificate: { type: boolean, description: Certificate from the faculty }
+        text: { type: string, readOnly: true, description: Human sentence built by the API }
+    ProjectInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 5, maxLength: 140 }
+        abstract: { type: string, maxLength: 1500 }
+        faculty: { type: string, maxLength: 80 }
+        program: { type: string, maxLength: 80 }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+    ProjectSummary:
+      type: object
+      required: [id, slug, title, status, needCount, applicantCount, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/ProjectStatus' }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        needCount: { type: integer }
+        applicantCount: { type: integer }
+        fundingPercent: { type: integer, description: Present only when FD funding exists }
+        updatedAt: { type: string, format: date-time }
+    Project:
+      allOf:
+        - { $ref: '#/components/schemas/ProjectSummary' }
+        - type: object
+          required: [abstract, needs, owner]
+          properties:
+            abstract: { type: string }
+            faculty: { type: string }
+            program: { type: string }
+            owner: { $ref: '#/components/schemas/PersonRef' }
+            needs: { type: array, items: { $ref: '#/components/schemas/Need' } }
+            publishedAt: { type: [string, 'null'], format: date-time }
+    NeedInput:
+      type: object
+      required: [type, title]
+      description: Required fields depend on type (docs/SPEC.md Section 8.2 and schema.sql checks).
+      properties:
+        type: { $ref: '#/components/schemas/NeedType' }
+        title: { type: string, minLength: 3, maxLength: 100 }
+        description: { type: string, maxLength: 1000 }
+        source: { type: string, enum: [form, paste], default: form }
+        creditRoles: { type: array, minItems: 1, maxItems: 5, items: { $ref: '#/components/schemas/CreditRoleKey' } }
+        skills: { type: array, minItems: 1, maxItems: 10, items: { type: string, minLength: 2, maxLength: 40 } }
+        hoursPerWeek: { type: integer, minimum: 1, maximum: 40 }
+        durationWeeks: { type: integer, minimum: 1, maximum: 52 }
+        slots: { type: integer, minimum: 1, maximum: 20 }
+        workMode: { $ref: '#/components/schemas/WorkMode' }
+        applyBy: { type: string, format: date }
+        recognition: { $ref: '#/components/schemas/Recognition' }
+        informantTarget: { type: integer, minimum: 1, maximum: 500 }
+        sessionMinutes: { type: integer, minimum: 5, maximum: 240 }
+        informantMode: { type: string, enum: [online, onsite, both] }
+        fundsTarget: { type: integer, minimum: 10000, maximum: 1000000000 }
+        resourceItem: { type: string, maxLength: 100 }
+        resourceQtyNeeded: { type: integer, minimum: 1, maximum: 999 }
+    Need:
+      allOf:
+        - { $ref: '#/components/schemas/NeedInput' }
+        - type: object
+          required: [id, projectId, status, filledSlots, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            projectId: { type: string, format: uuid }
+            status: { $ref: '#/components/schemas/NeedStatus' }
+            filledSlots: { type: integer }
+            informantConsented: { type: integer }
+            fundsPledged: { type: integer, description: FD; simulated }
+            resourceQtyOffered: { type: integer }
+            consentSessionSlug: { type: string, description: FD }
+            fundingGoalId: { type: string, format: uuid, description: FD }
+            createdAt: { type: string, format: date-time }
+    NeedCard:
+      type: object
+      required: [need, project, owner]
+      properties:
+        need: { $ref: '#/components/schemas/Need' }
+        project:
+          type: object
+          required: [id, slug, title]
+          properties:
+            id: { type: string, format: uuid }
+            slug: { type: string }
+            title: { type: string }
+        owner: { $ref: '#/components/schemas/PersonRef' }
+        matchPercent: { type: integer, minimum: 0, maximum: 100 }
+        saved: { type: boolean }
+        myApplication:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            status: { $ref: '#/components/schemas/ApplicationStatus' }
+            submittedAt: { type: string, format: date-time }
+    PublicProject:
+      type: object
+      required: [id, slug, title, abstract, status, owner, needs, summary]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        abstract: { type: string }
+        status: { $ref: '#/components/schemas/ProjectStatus' }
+        faculty: { type: string }
+        campus: { type: string }
+        program: { type: string }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        owner: { $ref: '#/components/schemas/PersonRef' }
+        needs:
+          type: array
+          items:
+            allOf:
+              - { $ref: '#/components/schemas/Need' }
+              - type: object
+                properties:
+                  matchPercent: { type: integer, description: Signed-in student only }
+                  myApplication:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      status: { $ref: '#/components/schemas/ApplicationStatus' }
+                      submittedAt: { type: string, format: date-time }
+        summary:
+          type: object
+          required: [assistantSlots, informantsOpen, informantsTarget, resourcesOffered, resourcesNeeded]
+          properties:
+            assistantSlots: { type: integer }
+            informantsOpen: { type: integer }
+            informantsTarget: { type: integer }
+            fundsRemaining: { type: integer, description: FD; simulated }
+            resourcesOffered: { type: integer }
+            resourcesNeeded: { type: integer }
+    StudentDashboard:
+      type: object
+      required: [greetingName, today, recommended, applications]
+      properties:
+        greetingName: { type: string }
+        today: { type: string, format: date }
+        thisWeek:
+          type: object
+          properties:
+            agreementId: { type: string, format: uuid }
+            weekNo: { type: integer }
+            weekCount: { type: integer }
+            weekStart: { type: string, format: date }
+            weekEnd: { type: string, format: date }
+            dueDate: { type: string, format: date }
+            agreedMinutes: { type: integer }
+            loggedMinutes: { type: integer }
+            currentEntry: { $ref: '#/components/schemas/Entry' }
+            returnedEntry: { $ref: '#/components/schemas/Entry' }
+        activeAgreement: { $ref: '#/components/schemas/AgreementSummary' }
+        recommended: { type: array, maxItems: 4, items: { $ref: '#/components/schemas/NeedCard' } }
+        portfolio:
+          type: object
+          properties:
+            signed: { type: boolean }
+            verifiedEntries: { type: integer }
+            verifiedMinutes: { type: integer }
+            agreedMinutes: { type: integer }
+        applications: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/StudentApplication' } }
+    OwnerDashboard:
+      type: object
+      required: [greetingName, today, counters, todo, projects]
+      properties:
+        greetingName: { type: string }
+        today: { type: string, format: date }
+        counters:
+          type: object
+          required: [openNeeds, applicants, logsToVerify, agreementsAwaiting]
+          properties:
+            openNeeds: { type: integer }
+            openNeedsProjects: { type: integer }
+            applicants: { type: integer }
+            applicantsAssistant: { type: integer }
+            applicantsInformant: { type: integer }
+            logsToVerify: { type: integer }
+            oldestWaitingDays: { type: integer }
+            agreementsAwaiting: { type: integer }
+        todo:
+          type: array
+          items:
+            type: object
+            required: [kind, title, link]
+            properties:
+              kind: { type: string, enum: [verify_logs, review_applicants, review_informants, agreement, thank_supporters, continue_draft] }
+              title: { type: string }
+              detail: { type: string }
+              due: { type: string }
+              link: { type: string }
+              simulation: { type: boolean }
+        projects: { type: array, items: { $ref: '#/components/schemas/ProjectSummary' } }
+
+    ApplicationStatus:
+      type: string
+      enum: [submitted, shortlisted, accepted, declined, withdrawn]
+    ApplicationInput:
+      type: object
+      required: [motivation, hoursPerWeek, availableFrom, preferredDays, shareProfile]
+      properties:
+        motivation: { type: string, minLength: 30, maxLength: 500 }
+        hoursPerWeek: { type: integer, minimum: 1, maximum: 40 }
+        availableFrom: { type: string, format: date }
+        preferredDays: { type: array, minItems: 1, uniqueItems: true, items: { type: string, enum: [weekdays, saturday, sunday] } }
+        cvFileId: { type: string, format: uuid }
+        shareProfile: { type: boolean, const: true }
+    TimelineStep:
+      type: object
+      required: [status, label]
+      properties:
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        label: { type: string }
+        at: { type: string, format: date-time }
+        hint: { type: string }
+    StudentApplication:
+      type: object
+      required: [id, status, need, project, owner, matchPercent, submittedAt, timeline, canWithdraw]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        need:
+          type: object
+          required: [id, title, type]
+          properties:
+            id: { type: string, format: uuid }
+            title: { type: string }
+            type: { $ref: '#/components/schemas/NeedType' }
+        project:
+          type: object
+          required: [id, slug, title]
+          properties:
+            id: { type: string, format: uuid }
+            slug: { type: string }
+            title: { type: string }
+        owner: { $ref: '#/components/schemas/PersonRef' }
+        matchPercent: { type: integer }
+        submittedAt: { type: string, format: date-time }
+        timeline: { type: array, items: { $ref: '#/components/schemas/TimelineStep' } }
+        canWithdraw: { type: boolean }
+        agreementId: { type: string, format: uuid }
+    ApplicantSummary:
+      type: object
+      required: [id, student, matchPercent, status, motivationExcerpt, submittedAt]
+      properties:
+        id: { type: string, format: uuid }
+        student: { $ref: '#/components/schemas/PersonRef' }
+        matchPercent: { type: integer }
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        motivationExcerpt: { type: string, maxLength: 140 }
+        submittedAt: { type: string, format: date-time }
+    ApplicantDetail:
+      allOf:
+        - { $ref: '#/components/schemas/ApplicantSummary' }
+        - type: object
+          required: [motivation, hoursPerWeek, availableFrom, preferredDays, skillsAgainstNeed]
+          properties:
+            motivation: { type: string }
+            hoursPerWeek: { type: integer }
+            availableFrom: { type: string, format: date }
+            preferredDays: { type: array, items: { type: string } }
+            skillsAgainstNeed:
+              type: array
+              items:
+                type: object
+                required: [skill, matched]
+                properties:
+                  skill: { type: string }
+                  matched: { type: boolean }
+            cv: { $ref: '#/components/schemas/FileMeta' }
+            email: { type: string, format: email, description: Only when status is accepted }
+            shortlistedAt: { type: string, format: date-time }
+            decidedAt: { type: string, format: date-time }
+            agreementId: { type: string, format: uuid }
+
+    FileMeta:
+      type: object
+      required: [id, name, sizeBytes, mime]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        sizeBytes: { type: integer }
+        mime: { type: string }
+
+    AgreementStatus:
+      type: string
+      enum: [draft, awaiting_student, change_requested, active, ended]
+    AgreementVersionStatus:
+      type: string
+      enum: [draft, sent, approved, change_requested, superseded]
+    VersionRef:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1 }
+    AgreementDraftInput:
+      type: object
+      required: [roles, hoursPerWeek, startDate, endDate, recognition]
+      properties:
+        roles: { type: array, minItems: 1, maxItems: 5, items: { $ref: '#/components/schemas/RoleWithDegree' } }
+        hoursPerWeek: { type: integer, minimum: 1, maximum: 40 }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        recognition: { $ref: '#/components/schemas/Recognition' }
+    AgreementVersion:
+      type: object
+      required: [versionNo, status, roles, hoursPerWeek, startDate, endDate, weekCount, recognition, createdAt]
+      properties:
+        versionNo: { type: integer }
+        status: { $ref: '#/components/schemas/AgreementVersionStatus' }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleWithDegree' } }
+        hoursPerWeek: { type: integer }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        weekCount: { type: integer }
+        recognition: { $ref: '#/components/schemas/Recognition' }
+        createdAt: { type: string, format: date-time }
+        sentAt: { type: string, format: date-time }
+        ownerApprovedAt: { type: string, format: date-time }
+        studentApprovedAt: { type: string, format: date-time }
+        changeNote: { type: string }
+        changeRequestedAt: { type: string, format: date-time }
+        contentHash: { type: string }
+        signedAt: { type: string, format: date-time }
+    AgreementChange:
+      type: object
+      required: [field, label, before, after]
+      properties:
+        field: { type: string, enum: [hoursPerWeek, startDate, endDate, roles, recognition] }
+        label: { type: string, description: For example "Weekly hours" }
+        before: { type: string }
+        after: { type: string }
+    AgreementSummary:
+      type: object
+      required: [id, code, status, project, owner, student]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, examples: [PH-AGR-0012] }
+        status: { $ref: '#/components/schemas/AgreementStatus' }
+        activeVersionNo: { type: [integer, 'null'] }
+        pendingVersionNo: { type: [integer, 'null'] }
+        project:
+          type: object
+          required: [id, slug, title]
+          properties:
+            id: { type: string, format: uuid }
+            slug: { type: string }
+            title: { type: string }
+        needTitle: { type: string }
+        owner: { $ref: '#/components/schemas/PersonRef' }
+        student: { $ref: '#/components/schemas/PersonRef' }
+        activeVersion: { $ref: '#/components/schemas/AgreementVersion' }
+        weekNo: { type: integer }
+        weekCount: { type: integer }
+    Agreement:
+      allOf:
+        - { $ref: '#/components/schemas/AgreementSummary' }
+        - type: object
+          required: [versions]
+          properties:
+            versions: { type: array, items: { $ref: '#/components/schemas/AgreementVersion' }, description: Newest first }
+            latestChanges: { type: array, items: { $ref: '#/components/schemas/AgreementChange' } }
+            firstLogDue: { type: string, format: date }
+
+    EntryStatus:
+      type: string
+      enum: [draft, pending, verified, returned]
+    EntryInput:
+      type: object
+      required: [workDate, minutes, role, description]
+      properties:
+        workDate: { type: string, format: date }
+        minutes: { type: integer, minimum: 30, maximum: 2400, multipleOf: 30 }
+        role: { $ref: '#/components/schemas/CreditRoleKey' }
+        description: { type: string, minLength: 10, maxLength: 600 }
+        evidenceUrl: { type: string, format: uri, pattern: '^https://', maxLength: 500 }
+        fileId: { type: string, format: uuid }
+        submit: { type: boolean, default: false }
+    EntryVersion:
+      type: object
+      required: [versionNo, status, workDate, minutes, role, description, createdAt]
+      properties:
+        versionNo: { type: integer }
+        status: { $ref: '#/components/schemas/EntryStatus' }
+        workDate: { type: string, format: date }
+        minutes: { type: integer }
+        role: { $ref: '#/components/schemas/CreditRoleKey' }
+        description: { type: string }
+        evidenceUrl: { type: string }
+        file: { $ref: '#/components/schemas/FileMeta' }
+        submittedAt: { type: string, format: date-time }
+        verifiedBy: { $ref: '#/components/schemas/PersonRef' }
+        verifiedAt: { type: string, format: date-time }
+        returnedAt: { type: string, format: date-time }
+        returnNote: { type: string }
+        contentHash: { type: string }
+        createdAt: { type: string, format: date-time }
+    Entry:
+      type: object
+      required: [id, code, agreementId, weekNo, weekStart, weekEnd, dueDate, status, current]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, examples: [PH-REC-0007] }
+        agreementId: { type: string, format: uuid }
+        weekNo: { type: integer }
+        weekStart: { type: string, format: date }
+        weekEnd: { type: string, format: date }
+        dueDate: { type: string, format: date }
+        status: { $ref: '#/components/schemas/EntryStatus' }
+        current: { $ref: '#/components/schemas/EntryVersion' }
+        versions: { type: array, items: { $ref: '#/components/schemas/EntryVersion' }, description: Present on detail endpoints, newest first }
+        isPublic: { type: boolean }
+    LogbookTotals:
+      type: object
+      required: [verifiedMinutes, verified, pending, returned, draft, agreedMinutesPerWeek]
+      properties:
+        verifiedMinutes: { type: integer }
+        verified: { type: integer }
+        pending: { type: integer }
+        returned: { type: integer }
+        draft: { type: integer }
+        agreedMinutesPerWeek: { type: integer }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleWithDegree' }, description: Roles of the active version }
+        startDate: { type: string, format: date }
+        weekCount: { type: integer }
+    QueueItem:
+      type: object
+      required: [entry, student, project, agreementRole, waitingDays]
+      properties:
+        entry: { $ref: '#/components/schemas/Entry' }
+        student: { $ref: '#/components/schemas/PersonRef' }
+        project:
+          type: object
+          required: [id, title]
+          properties:
+            id: { type: string, format: uuid }
+            title: { type: string }
+        agreementRole: { $ref: '#/components/schemas/RoleWithDegree' }
+        agreedHoursPerWeek: { type: integer }
+        waitingDays: { type: integer }
+
+    SignatureInfo:
+      type: object
+      required: [contentHash, signedAt, keyIdEd25519, keyIdMldsa]
+      properties:
+        contentHash: { type: string }
+        signedAt: { type: string, format: date-time }
+        keyIdEd25519: { type: string }
+        keyIdMldsa: { type: string }
+    PortfolioManager:
+      type: object
+      required: [mode, link, signatureStatus, entries, preview]
+      properties:
+        mode: { type: string, enum: [share, never] }
+        link:
+          type: [object, 'null']
+          properties:
+            slug: { type: string }
+            url: { type: string }
+            verifyUrl: { type: string }
+            status: { type: string, enum: [active, revoked] }
+            createdAt: { type: string, format: date-time }
+        signatureStatus: { type: string, enum: [never_signed, up_to_date, needs_resign, revoked] }
+        lastSignature: { $ref: '#/components/schemas/SignatureInfo' }
+        coverage:
+          type: object
+          properties:
+            entries: { type: integer }
+            minutes: { type: integer }
+        entries:
+          type: array
+          items:
+            type: object
+            required: [entryId, code, weekNo, title, minutes, status, isPublic, selectable]
+            properties:
+              entryId: { type: string, format: uuid }
+              code: { type: string }
+              projectTitle: { type: string }
+              weekNo: { type: integer }
+              title: { type: string, description: First line of the description }
+              minutes: { type: integer }
+              status: { $ref: '#/components/schemas/EntryStatus' }
+              isPublic: { type: boolean }
+              selectable: { type: boolean, description: True only when verified }
+        preview: { $ref: '#/components/schemas/PublicPortfolio' }
+    PublicPortfolio:
+      type: object
+      required: [slug, status, student, totals, projects]
+      properties:
+        slug: { type: string }
+        status: { type: string, enum: [valid, changed, revoked, invalid_signature] }
+        student:
+          type: object
+          required: [name, initials]
+          properties:
+            name: { type: string }
+            initials: { type: string }
+            program: { type: string }
+            semester: { type: integer }
+            faculty: { type: string }
+            campus: { type: string }
+        totals:
+          type: object
+          required: [projects, minutes, roles, entries]
+          properties:
+            projects: { type: integer }
+            minutes: { type: integer }
+            roles: { type: integer }
+            entries: { type: integer }
+        signature: { $ref: '#/components/schemas/SignatureInfo' }
+        verifyUrl: { type: string }
+        projects:
+          type: array
+          items:
+            type: object
+            required: [title, startDate, endDate, owner, agreement, entries]
+            properties:
+              title: { type: string }
+              startDate: { type: string, format: date }
+              endDate: { type: string, format: date }
+              owner: { $ref: '#/components/schemas/PersonRef' }
+              agreement:
+                type: object
+                properties:
+                  code: { type: string }
+                  version: { type: integer }
+                  hoursPerWeek: { type: integer }
+                  roles: { type: array, items: { $ref: '#/components/schemas/RoleWithDegree' } }
+                  recognition: { type: string }
+              entries:
+                type: array
+                items:
+                  type: object
+                  required: [code, weekNo, weekStart, weekEnd, minutes, role, description]
+                  properties:
+                    code: { type: string }
+                    weekNo: { type: integer }
+                    weekStart: { type: string, format: date }
+                    weekEnd: { type: string, format: date }
+                    minutes: { type: integer }
+                    role: { $ref: '#/components/schemas/CreditRoleKey' }
+                    description: { type: string }
+    VerifyCheck:
+      type: object
+      required: [key, result, title, detail]
+      properties:
+        key: { type: string, enum: [signature, unchanged, linkActive] }
+        result: { type: string, enum: [pass, fail, skipped] }
+        title: { type: string, examples: [Signature matches] }
+        detail: { type: string }
+    VerifyDiff:
+      type: object
+      required: [path, label, before, after]
+      properties:
+        path: { type: string, examples: ['projects[0].entries[5].minutes'] }
+        context: { type: string, examples: ['Mapping student commuting patterns in Greater Jakarta · Week 6 · 6 to 12 Oct'] }
+        label: { type: string, examples: [Hours] }
+        before: { type: string }
+        after: { type: string }
+        changedAt: { type: string, format: date-time }
+    VerifyResult:
+      type: object
+      required: [status, checks, checkedAt, technical]
+      properties:
+        status: { type: string, enum: [valid, changed, revoked, invalid_signature] }
+        headline: { type: string }
+        subline: { type: string }
+        checks: { type: array, items: { $ref: '#/components/schemas/VerifyCheck' } }
+        summary:
+          type: object
+          description: Absent when revoked
+          properties:
+            student:
+              type: object
+              properties:
+                name: { type: string }
+                initials: { type: string }
+                program: { type: string }
+                campus: { type: string }
+            totals:
+              type: object
+              properties:
+                projects: { type: integer }
+                minutes: { type: integer }
+                entries: { type: integer }
+            projects:
+              type: array
+              items:
+                type: object
+                properties:
+                  title: { type: string }
+                  roles: { type: array, items: { $ref: '#/components/schemas/CreditRoleKey' } }
+                  verifiedBy: { type: string }
+                  startDate: { type: string, format: date }
+                  endDate: { type: string, format: date }
+        diff: { type: array, items: { $ref: '#/components/schemas/VerifyDiff' } }
+        revokedAt: { type: string, format: date-time }
+        advice: { type: string }
+        checkedAt: { type: string, format: date-time }
+        technical:
+          type: object
+          properties:
+            link: { type: string }
+            recordHash: { type: string }
+            currentHash: { type: [string, 'null'] }
+            signedAt: { type: string, format: date-time }
+            keys: { type: array, items: { $ref: '#/components/schemas/PublicKey' } }
+    PublicKey:
+      type: object
+      required: [keyId, algorithm, fingerprint, publicKey, createdAt]
+      properties:
+        keyId: { type: string }
+        algorithm: { type: string, enum: [ed25519, ml-dsa-65] }
+        fingerprint: { type: string }
+        publicKey: { type: string, contentEncoding: base64 }
+        createdAt: { type: string, format: date-time }
+        retiredAt: { type: [string, 'null'], format: date-time }
+
+    Notification:
+      type: object
+      required: [id, kind, tone, title, body, link, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        tone: { type: string, enum: [info, ok, warn, bad] }
+        title: { type: string }
+        body: { type: string }
+        link: { type: string }
+        readAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    CampusDomain:
+      type: object
+      required: [domain, audience, userCount, createdAt]
+      properties:
+        domain: { type: string }
+        audience: { type: string, enum: [students, staff] }
+        userCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    AdminUser:
+      type: object
+      required: [id, name, email, capabilities, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        capabilities:
+          type: object
+          properties:
+            student: { type: boolean }
+            owner: { type: boolean }
+            admin: { type: boolean }
+        deletionRequested: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    AuditAction:
+      type: string
+      enum: [sign_in, sign_in_blocked, verified, returned, signed, revoked, edited, approved, change_requested, domain_added, domain_removed, account_deletion_requested, consent_given, consent_withdrawn, pledge_simulated]
+    AuditEvent:
+      type: object
+      required: [id, at, actorLabel, action, subjectType, subjectId, subjectLabel]
+      properties:
+        id: { type: integer }
+        at: { type: string, format: date-time }
+        actorLabel: { type: string }
+        action: { $ref: '#/components/schemas/AuditAction' }
+        subjectType: { type: string }
+        subjectId: { type: string }
+        subjectLabel: { type: string }
+        hash: { type: string }
+
+    DraftField:
+      type: object
+      required: [aiDrafted]
+      properties:
+        value: {}
+        sourcePhrase: { type: string }
+        aiDrafted: { type: boolean }
+        missingReason: { type: string }
+    PasteDraft:
+      type: object
+      required: [id, fields, model]
+      properties:
+        id: { type: string, format: uuid }
+        model: { type: string }
+        redactedMessage: { type: string }
+        fields:
+          type: object
+          properties:
+            type: { $ref: '#/components/schemas/DraftField' }
+            title: { $ref: '#/components/schemas/DraftField' }
+            creditRoles: { $ref: '#/components/schemas/DraftField' }
+            skills: { $ref: '#/components/schemas/DraftField' }
+            hoursPerWeek: { $ref: '#/components/schemas/DraftField' }
+            durationWeeks: { $ref: '#/components/schemas/DraftField' }
+            slots: { $ref: '#/components/schemas/DraftField' }
+            applyBy: { $ref: '#/components/schemas/DraftField' }
+            startDate: { $ref: '#/components/schemas/DraftField' }
+            informantTarget: { $ref: '#/components/schemas/DraftField' }
+            sessionMinutes: { $ref: '#/components/schemas/DraftField' }
+            informantMode: { $ref: '#/components/schemas/DraftField' }
+            resourceItem: { $ref: '#/components/schemas/DraftField' }
+            resourceQtyNeeded: { $ref: '#/components/schemas/DraftField' }
+    InformantSessionInput:
+      type: object
+      required: [needId, topic, startsAt, endsAt, slots, isOnline, consent]
+      properties:
+        needId: { type: string, format: uuid }
+        topic: { type: string, minLength: 3, maxLength: 120 }
+        place: { type: string, maxLength: 200 }
+        isOnline: { type: boolean }
+        onlineLink: { type: string, pattern: '^https://' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        slots: { type: integer, minimum: 1, maximum: 50 }
+        consent:
+          type: object
+          required: [version, why, whatWeRecord, retention, rights, retainUntil]
+          properties:
+            version: { type: string, examples: [v1.2] }
+            why: { type: string }
+            whatWeRecord: { type: string }
+            retention: { type: string }
+            rights: { type: string }
+            retainUntil: { type: string, format: date }
+    InformantSession:
+      allOf:
+        - { $ref: '#/components/schemas/InformantSessionInput' }
+        - type: object
+          required: [id, slug, status, consentedCount]
+          properties:
+            id: { type: string, format: uuid }
+            slug: { type: string }
+            status: { type: string, enum: [draft, open, closed] }
+            consentedCount: { type: integer }
+            consentUrl: { type: string }
+    PublicSession:
+      type: object
+      required: [slug, project, owner, topic, durationMinutes, consent, slotsLeft]
+      properties:
+        slug: { type: string }
+        project:
+          type: object
+          properties:
+            title: { type: string }
+        owner: { $ref: '#/components/schemas/PersonRef' }
+        topic: { type: string }
+        durationMinutes: { type: integer }
+        consent:
+          type: object
+          properties:
+            version: { type: string }
+            why: { type: string }
+            whatWeRecord: { type: string }
+            retention: { type: string }
+            rights: { type: string }
+        slotsLeft: { type: integer }
+    ConsentReceipt:
+      type: object
+      required: [code, status, agreedAt, consentVersion]
+      properties:
+        receiptToken: { type: string, description: Returned only once, at creation }
+        receiptUrl: { type: string }
+        code: { type: string, examples: [INF-08] }
+        status: { type: string, enum: [consented, withdrawn] }
+        agreedAt: { type: string, format: date-time }
+        consentVersion: { type: string }
+        withdrawnAt: { type: string, format: date-time }
+        deleteBy: { type: string, format: date }
+        session:
+          type: object
+          description: Present only while consented
+          properties:
+            topic: { type: string }
+            startsAt: { type: string, format: date-time }
+            endsAt: { type: string, format: date-time }
+            place: { type: string }
+            onlineLink: { type: string }
+            ownerName: { type: string }
+            ownerEmail: { type: string, format: email }
+    ConsentRecord:
+      type: object
+      required: [code, sessionTopic, agreedAt, status]
+      properties:
+        code: { type: string }
+        sessionTopic: { type: string }
+        agreedAt: { type: string, format: date-time }
+        status: { type: string, enum: [consented, withdrawn] }
+        withdrawnAt: { type: string, format: date-time }
+        deleteBy: { type: string, format: date }
+    FundingGoalInput:
+      type: object
+      required: [needId, title, purpose, targetAmount, openUntil]
+      properties:
+        needId: { type: string, format: uuid }
+        title: { type: string, minLength: 3, maxLength: 120 }
+        purpose: { type: string, maxLength: 300 }
+        targetAmount: { type: integer, minimum: 10000, maximum: 1000000000 }
+        openUntil: { type: string, format: date }
+    FundingGoal:
+      allOf:
+        - { $ref: '#/components/schemas/FundingGoalInput' }
+        - type: object
+          required: [id, status, pledged, percent, remaining, supporters, simulation]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [open, closed] }
+            pledged: { type: integer }
+            percent: { type: integer }
+            remaining: { type: integer }
+            supporters: { type: integer }
+            simulation: { type: boolean, const: true }
+    PledgeInput:
+      type: object
+      required: [amount, anonymous, supporterType, acknowledgeSimulation]
+      properties:
+        amount: { type: integer, minimum: 10000, maximum: 100000000 }
+        displayName: { type: string, maxLength: 80 }
+        anonymous: { type: boolean }
+        supporterType: { type: string, enum: [alumni, lab, small_sponsor, other] }
+        message: { type: string, maxLength: 200 }
+        acknowledgeSimulation: { type: boolean, const: true }
+    Pledge:
+      type: object
+      required: [id, amount, displayName, supporterType, createdAt, simulation]
+      properties:
+        id: { type: string, format: uuid }
+        amount: { type: integer }
+        displayName: { type: string, description: '"Anonymous" when anonymous' }
+        initials: { type: string }
+        supporterType: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        simulation: { type: boolean, const: true }

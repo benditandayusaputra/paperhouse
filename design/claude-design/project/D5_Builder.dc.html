@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agreement builder</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="owner" active="agreements" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="owner" title="Agreement builder" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><span class="t-sm muted">Nadia Putri · Research assistant, data collection</span><h1 class="t-h1">Research Agreement</h1></div><span class="badge b-draft"><span class="i i-file-pen" aria-hidden="true"></span>Draft of version 2</span></div>
+<div class="steps"><div class="step is-done"><span class="step-n"><span class="i i-16 i-check" aria-hidden="true"></span></span><span class="step-t">Roles with degree</span></div><div class="step-line is-done"></div><div class="step is-done"><span class="step-n"><span class="i i-16 i-check" aria-hidden="true"></span></span><span class="step-t">Hours and period</span></div><div class="step-line is-done"></div><div class="step is-done"><span class="step-n"><span class="i i-16 i-check" aria-hidden="true"></span></span><span class="step-t">Recognition</span></div><div class="step-line is-done"></div><div class="step is-cur"><span class="step-n">4</span><span class="step-t">Review</span></div></div>
+<div class="split-even">
+<div class="stack g16">
+<section class="card stack g16" aria-labelledby="r1">
+<div class="row between"><h2 id="r1" class="t-h3">1. Roles with degree</h2><button class="btn btn-tertiary btn-sm"><span class="i i-plus" aria-hidden="true"></span>Add role</button></div>
+<div class="stack g12" style="border: 1px solid #DADCE0; border-radius: 8px; padding: 12px">
+<div class="row between wrap g8"><span class="t-sm w6">Investigation</span><div class="seg" role="radiogroup" aria-label="Degree for Investigation"><button class="is-on" role="radio" aria-checked="true"><span class="dot dot-lead"></span>Lead</button><button role="radio" aria-checked="false"><span class="dot dot-equal"></span>Equal</button><button role="radio" aria-checked="false"><span class="dot dot-sup"></span>Supporting</button></div></div>
+<input class="input" aria-label="What Investigation covers" value="Run 20 commuter interviews and hand out GPS loggers">
+</div>
+<div class="stack g12" style="border: 1px solid #DADCE0; border-radius: 8px; padding: 12px">
+<div class="row between wrap g8"><span class="t-sm w6">Data curation</span><div class="seg" role="radiogroup" aria-label="Degree for Data curation"><button role="radio" aria-checked="false"><span class="dot dot-lead"></span>Lead</button><button class="is-on" role="radio" aria-checked="true"><span class="dot dot-equal"></span>Equal</button><button role="radio" aria-checked="false"><span class="dot dot-sup"></span>Supporting</button></div></div>
+<input class="input" aria-label="What Data curation covers" value="Clean survey waves and keep the codebook with the owner">
+</div>
+<div class="stack g12" style="border: 1px solid #DADCE0; border-radius: 8px; padding: 12px">
+<div class="row between wrap g8"><span class="t-sm w6">Visualization</span><div class="seg" role="radiogroup" aria-label="Degree for Visualization"><button role="radio" aria-checked="false"><span class="dot dot-lead"></span>Lead</button><button role="radio" aria-checked="false"><span class="dot dot-equal"></span>Equal</button><button class="is-on" role="radio" aria-checked="true"><span class="dot dot-sup"></span>Supporting</button></div></div>
+<input class="input" aria-label="What Visualization covers" value="Help draft route maps and commute time charts">
+</div>
+</section>
+<section class="card stack g16" aria-labelledby="r2">
+<h2 id="r2" class="t-h3">2. Hours and period</h2>
+<div class="grid3" style="gap: 12px">
+<div class="field"><span class="label">Hours per week</span><div class="num"><button aria-label="Fewer hours"><span class="i i-minus" aria-hidden="true"></span></button><span>6 h</span><button aria-label="More hours"><span class="i i-plus" aria-hidden="true"></span></button></div><span class="hint">Was 8 h in v1</span></div>
+<div class="field"><label class="label" for="st">Start</label><input id="st" class="input" value="1 Sep 2026"></div>
+<div class="field"><label class="label" for="en">End</label><input id="en" class="input" value="27 Oct 2026"></div>
+</div>
+</section>
+<section class="card stack g12" aria-labelledby="r3">
+<h2 id="r3" class="t-h3">3. Recognition</h2>
+<label class="chk"><input type="checkbox" checked>Named in acknowledgements</label>
+<label class="chk"><input type="checkbox" checked>Co-author if the data chapter is published</label>
+<label class="chk"><input type="checkbox">Certificate from the faculty</label>
+</section>
+<section class="card-flat stack g12" aria-labelledby="vh">
+<h2 id="vh" class="t-h3">Version history</h2>
+<div class="tl">
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="stack"><span class="t-sm w6">Version 2 draft · 6 h/week</span><span class="t-cap muted">Now, by you</span></div></div>
+<div class="tl-item"><span class="tl-dot is-bad"></span><div class="stack"><span class="t-sm w5">Change requested by Nadia Putri</span><span class="t-cap muted">30 Aug 2026 · "Can we lower it to 6 h during midterms?"</span></div></div>
+<div class="tl-item"><span class="tl-dot"></span><div class="stack"><span class="t-sm w5 muted">Version 1 · 8 h/week</span><span class="t-cap muted">Sent 30 Aug 2026</span></div></div>
+</div>
+</section>
+</div>
+<div class="stack g12">
+<span class="t-over">Live document preview</span>
+<dc-import name="AgreementDoc" status="draft" hint-size="100%,1200px"></dc-import>
+<div class="card row between wrap g12"><span class="t-sm muted">Nadia gets a notification and approves or requests a change.</span><div class="row g8"><button class="btn btn-tertiary">Save draft</button><a class="btn btn-primary" href="C6_Agreement.dc.html"><span class="i i-send" aria-hidden="true"></span>Send for approval</a></div></div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

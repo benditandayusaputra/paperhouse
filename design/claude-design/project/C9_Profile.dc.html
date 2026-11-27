@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile and settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="profile" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Profile and settings" hint-size="100%,64px"></dc-import>
+<main class="content" style="max-width: 960px">
+<div class="stack g4"><h1 class="t-h1">Profile and settings</h1><span class="muted">Owners see your profile when you apply.</span></div>
+<div class="tabs hide-m"><a href="#p" class="is-on">Profile</a><a href="#s">Skills</a><a href="#pr">Privacy</a><a href="#a">Account</a></div>
+<section id="p" class="card stack g16" aria-labelledby="ph">
+<div class="row g16"><span class="avatar avatar-lg">NP</span><div class="stack"><h2 id="ph" class="t-h3">Nadia Putri</h2><span class="t-sm muted">Student · Information Systems</span></div></div>
+<div class="grid2" style="gap: 16px">
+<div class="field"><label class="label" for="pn">Full name</label><input id="pn" class="input" value="Nadia Putri"></div>
+<div class="field"><label class="label" for="pp">Study program</label><select id="pp" class="input"><option>Information Systems</option></select></div>
+<div class="field"><label class="label" for="ps">Semester</label><select id="ps" class="input"><option>Semester 5</option></select></div>
+<div class="field"><label class="label" for="pf">Faculty</label><input id="pf" class="input" disabled value="Faculty of Computing"></div>
+</div>
+<div class="field"><label class="label" for="pb">Short bio</label><textarea id="pb" class="input" style="min-height: 88px">Information Systems student interested in urban mobility data.</textarea><span class="counter">62 / 280</span></div>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary">Cancel</button><button class="btn btn-primary">Save profile</button></div>
+</section>
+<section id="s" class="card stack g12" aria-labelledby="sk">
+<h2 id="sk" class="t-h3">Skills</h2>
+<div class="field"><label class="label" for="pk">Your skills</label><div class="tagbox"><span class="tag">Python<button aria-label="Remove Python"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Survey design<button aria-label="Remove survey design"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Data cleaning<button aria-label="Remove data cleaning"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Figma<button aria-label="Remove Figma"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><input id="pk" placeholder="Add a skill"></div><span class="hint">Skill match on Explore uses these. 4 of 12.</span></div>
+</section>
+<section id="pr" class="card stack g16" aria-labelledby="pv">
+<h2 id="pv" class="t-h3">Privacy</h2>
+<label class="row between g16" style="cursor: pointer"><span class="stack"><span class="t-sm w6">Public portfolio</span><span class="t-sm muted">Anyone with your link can see verified entries you choose.</span></span><input type="checkbox" class="switch" checked aria-label="Public portfolio"></label>
+<div class="hr"></div>
+<label class="row between g16" style="cursor: pointer"><span class="stack"><span class="t-sm w6">Let owners find me</span><span class="t-sm muted">Owners can suggest a need to you based on your skills.</span></span><input type="checkbox" class="switch" aria-label="Let owners find me"></label>
+<div class="hr"></div>
+<label class="row between g16" style="cursor: pointer"><span class="stack"><span class="t-sm w6">Email notifications</span><span class="t-sm muted">Status changes, returned entries and weekly reminders.</span></span><input type="checkbox" class="switch" checked aria-label="Email notifications"></label>
+</section>
+<section id="a" class="card stack g16" aria-labelledby="ac">
+<h2 id="ac" class="t-h3">Connected Google account</h2>
+<div class="row between wrap g12" style="border: 1px solid #DADCE0; border-radius: 12px; padding: 16px"><div class="row g12"><span class="i i-mail blue" aria-hidden="true"></span><div class="stack"><span class="mono ink">nadia.putri@student.demo.ac.id</span><span class="t-cap muted">Connected 18 Aug 2026 · Managed by Universitas Demo Nusantara</span></div></div><span class="badge b-verified"><span class="i i-shield-check" aria-hidden="true"></span>Campus domain</span></div>
+<span class="t-sm muted">We never store your password. Sign in is handled by your campus Google account.</span>
+<button class="btn btn-secondary" style="align-self: flex-start"><span class="i i-log-out" aria-hidden="true"></span>Sign out on all devices</button>
+</section>
+<section class="card-flat stack g12" aria-labelledby="dl" style="border-color: #FAD2CF">
+<h2 id="dl" class="t-h3">Delete account</h2>
+<p class="t-sm muted">We delete your profile and logbook within 30 days. Your portfolio link stops working. Owners keep their own project records. The admin reviews each request.</p>
+<button class="btn btn-danger" style="align-self: flex-start"><span class="i i-trash-2" aria-hidden="true"></span>Request account deletion</button>
+</section>
+</main>
+<dc-import name="TabBar" active="more" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

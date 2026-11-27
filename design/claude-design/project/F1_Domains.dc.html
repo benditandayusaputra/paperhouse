@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus domains</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="{{ rootCls }}">
+<div class="app">
+<dc-import name="Sidebar" role="admin" active="domains" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="admin" title="Campus domains" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="stack g4"><h1 class="t-h1">Campus domains</h1><span class="muted">Only these Google Workspace domains can sign in to PaperHouse.</span></div>
+<section class="card stack g16" aria-labelledby="ad">
+<h2 id="ad" class="t-h3">Add a domain</h2>
+<div class="row g12 wrap top-a">
+<div class="field grow" style="min-width: 240px"><label class="label" for="dn">Domain</label><input id="dn" class="input mono" placeholder="for example fk.demo.ac.id"><span class="hint">Only add domains your university controls.</span></div>
+<div class="field" style="width: 200px"><label class="label" for="dt">Who uses it</label><select id="dt" class="input"><option>Students</option><option>Staff</option></select></div>
+<button class="btn btn-primary" style="margin-top: 26px"><span class="i i-plus" aria-hidden="true"></span>Add domain</button>
+</div>
+</section>
+<div class="tbl-box"><table class="tbl"><thead><tr><th>Domain</th><th>Who</th><th>Added by</th><th>Date</th><th class="num-c">Users</th><th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Actions</span></th></tr></thead><tbody>
+<tr><td class="mono ink">demo.ac.id</td><td><span class="badge b-info"><span class="i i-briefcase-business" aria-hidden="true"></span>Staff</span></td><td>Yusuf Hakim</td><td>1 Aug 2026</td><td class="num-c">14</td><td><button class="btn btn-danger btn-sm"><span class="i i-trash-2" aria-hidden="true"></span>Remove</button></td></tr>
+<tr class="{{ rowCls }}"><td class="mono ink">student.demo.ac.id</td><td><span class="badge b-info"><span class="i i-graduation-cap" aria-hidden="true"></span>Students</span></td><td>Yusuf Hakim</td><td>1 Aug 2026</td><td class="num-c">186</td><td><button class="btn btn-danger btn-sm" onClick="{{ open }}"><span class="i i-trash-2" aria-hidden="true"></span>Remove</button></td></tr>
+</tbody></table></div>
+<section class="card-flat stack g12" aria-labelledby="bl">
+<h2 id="bl" class="t-h3">Blocked sign-in attempts, last 7 days</h2>
+<div class="tbl-box"><table class="tbl"><thead><tr><th>Domain</th><th class="num-c">Attempts</th><th>Last attempt</th></tr></thead><tbody>
+<tr><td class="mono">gmail.com</td><td class="num-c">3</td><td>25 Oct 2026, 19:02 WIB</td></tr>
+<tr><td class="mono">alumni.demo.ac.id</td><td class="num-c">1</td><td>21 Oct 2026, 08:15 WIB</td></tr>
+</tbody></table></div>
+<span class="t-sm muted">Attempts are not stored with names. Add a domain above if it belongs to your campus.</span>
+</section>
+</main>
+</div>
+</div>
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div class="backdrop"></div>
+<div class="modal-wrap"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="rm">
+<h2 id="rm" class="t-h3">Remove student.demo.ac.id?</h2>
+<p class="t-sm muted">186 users will no longer be able to sign in. Their verified records and signed portfolio links stay valid. You can add the domain again later.</p>
+<div class="field"><label class="label" for="cf">Type the domain to confirm</label><input id="cf" class="input mono" value="student.demo.ac"><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>The domain does not match yet</span></div>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary" onClick="{{ close }}">Cancel</button><button class="btn btn-danger" disabled>Remove domain</button></div>
+</div></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","remove"],"default":"default"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = (this.state && this.state.m) ?? ((this.props.view ?? 'default') === 'remove');
+    return { modal: m, rootCls: m ? 'vp' : '', rowCls: m ? 'is-sel' : '', open: () => this.setState({ m: true }), close: () => this.setState({ m: false }) };
+  }
+}
+</script>
+</body>
+</html>

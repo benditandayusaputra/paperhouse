@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify logs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="owner" active="verify" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="owner" title="Verify logs" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><h1 class="t-h1">Verify logs</h1><span class="muted">Verified entries are signed and can appear on the student's portfolio.</span></div><span class="row g8 t-sm muted"><span class="i i-keyboard" aria-hidden="true"></span><span class="kbd">V</span>verify<span class="kbd">R</span>return<span class="kbd">J</span><span class="kbd">K</span>next and previous</span></div>
+<div class="tabs"><button class="is-on">Pending <span class="n">{{ count }}</span></button><button>Verified <span class="n">18</span></button><button>Returned <span class="n">1</span></button></div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div class="toast" role="status" style="align-self: flex-start"><span class="i i-circle-check" aria-hidden="true"></span>Week 8 verified and signed for Nadia Putri<a href="C8_Portfolio.dc.html">Prototype: continue as student</a></div>
+</sc-if>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div class="stack g16">
+<sc-if value="{{ showFirst }}" hint-placeholder-val="{{ true }}">
+<article class="rec stack g16 is-sel" style="padding: 24px">
+<div class="row between wrap g12"><div class="row g12"><span class="avatar">NP</span><div class="stack"><span class="t-sm w6">Nadia Putri · Week 8, 20 to 26 Oct</span><span class="t-cap muted">Submitted 22 Oct 2026 · waiting 1 day</span></div></div><div class="row g8"><span class="chip"><span class="dot dot-sup"></span>Visualization</span><span class="t-h3 stat">6 h</span></div></div>
+<div class="split-even" style="gap: 16px">
+<div class="stack g8"><span class="t-cap muted">Description</span><p class="t-sm">Drafted commute time charts for the three corridors: median door-to-door time, transfers and cost per trip. Shared draft in the team folder.</p><span class="t-cap muted">Agreement: 6 h/week · Visualization (Supporting)</span></div>
+<div class="stack g8"><span class="t-cap muted">Attachment</span><div style="border: 1px solid #DADCE0; border-radius: 8px; padding: 12px; background: #FFFFFF" class="stack g8"><div class="row g8" style="align-items: flex-end; height: 72px" aria-hidden="true"><div style="width: 24px; height: 60%; background: #DCE8FD; border-radius: 3px"></div><div style="width: 24px; height: 85%; background: #DCE8FD; border-radius: 3px"></div><div style="width: 24px; height: 45%; background: #DCE8FD; border-radius: 3px"></div><div style="width: 24px; height: 100%; background: #014CD8; border-radius: 3px"></div><div style="width: 24px; height: 70%; background: #DCE8FD; border-radius: 3px"></div></div><div class="row between"><span class="t-sm">commute_time_charts_v1.png</span><button class="btn btn-tertiary btn-sm"><span class="i i-eye" aria-hidden="true"></span>Open</button></div></div></div>
+</div>
+<div class="row between wrap g12"><span class="t-cap muted">Verifying signs this entry with your name and today's date.</span><div class="row g8"><button class="btn btn-secondary"><span class="i i-rotate-ccw" aria-hidden="true"></span>Return</button><button class="btn btn-primary" onClick="{{ verify }}"><span class="i i-circle-check" aria-hidden="true"></span>Verify</button></div></div>
+</article>
+</sc-if>
+<article class="rec stack g16" style="padding: 24px">
+<div class="row between wrap g12"><div class="row g12"><span class="avatar">BS</span><div class="stack"><span class="t-sm w6">Bima Santoso · Week 7, 13 to 19 Oct</span><span class="t-cap muted">Submitted 20 Oct 2026 · waiting 3 days</span></div></div><div class="row g8"><span class="chip"><span class="dot dot-equal"></span>Data curation</span><span class="t-h3 stat">6 h</span></div></div>
+<p class="t-sm">Merged GPS logs from loggers 1 to 7 with the survey IDs. Fixed time zone offsets.</p>
+<div class="file"><span class="i i-paperclip muted" aria-hidden="true"></span><span class="grow">gps_merge_notes.md</span><span class="t-cap muted">8 KB</span></div>
+<div class="field"><label class="label" for="rn">Note to Bima (required to return)</label><textarea id="rn" class="input is-error" style="min-height: 72px" placeholder="What should Bima fix or add?"></textarea><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Add a note so Bima knows what to fix.</span></div>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary">Cancel</button><button class="btn btn-danger"><span class="i i-rotate-ccw" aria-hidden="true"></span>Return with note</button></div>
+</article>
+<article class="rec stack g12" style="padding: 24px">
+<div class="row between wrap g12"><div class="row g12"><span class="avatar">BS</span><div class="stack"><span class="t-sm w6">Bima Santoso · Week 8, 20 to 26 Oct</span><span class="t-cap muted">Submitted 23 Oct 2026 · today</span></div></div><div class="row g8"><span class="chip"><span class="dot dot-lead"></span>Software</span><span class="t-h3 stat">5 h</span></div></div>
+<p class="t-sm">Wrote a script that flags GPS gaps longer than 10 minutes.</p>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-secondary"><span class="i i-rotate-ccw" aria-hidden="true"></span>Return</button><button class="btn btn-primary"><span class="i i-circle-check" aria-hidden="true"></span>Verify</button></div>
+</article>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="empty dotgrid"><div class="empty-ic"><span class="i i-24 i-inbox" aria-hidden="true"></span></div><h2 class="t-h3">All caught up</h2><p class="t-sm muted" style="max-width: 420px">No entries are waiting. New logs usually arrive on Fridays. We will notify you.</p><a class="btn btn-secondary" href="D1_Home.dc.html">Back to home</a></div>
+</sc-if>
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div class="stack g16" aria-busy="true" aria-label="Loading queue"><div class="rec stack g12"><div class="row g12"><div class="skel" style="width: 32px; height: 32px; border-radius: 50%"></div><div class="skel" style="width: 40%"></div></div><div class="skel"></div><div class="skel" style="width: 80%"></div></div><div class="rec stack g12"><div class="row g12"><div class="skel" style="width: 32px; height: 32px; border-radius: 50%"></div><div class="skel" style="width: 35%"></div></div><div class="skel"></div></div></div>
+</sc-if>
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div class="alert al-bad"><span class="i i-triangle-alert" aria-hidden="true"></span><div class="stack g4 grow"><span class="w6">We could not load the queue</span><span>Nothing was verified or returned. Check your connection and try again.</span></div><button class="btn btn-secondary btn-sm"><span class="i i-refresh-cw" aria-hidden="true"></span>Try again</button></div>
+</sc-if>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","empty","loading","error"],"default":"default"},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.view ?? 'default';
+    const done = !!(this.state && this.state.done);
+    return { isList: v === 'default', isEmpty: v === 'empty', isLoading: v === 'loading', isError: v === 'error', showFirst: !done, toast: done, count: v === 'empty' ? 0 : done ? 2 : 3, verify: () => this.setState({ done: true }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My applications</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="apps" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="My applications" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="stack g4"><h1 class="t-h1">My applications</h1><span class="muted">Track each application from submitted to decision.</span></div>
+<div class="tabs" role="tablist"><button class="is-on" role="tab" aria-selected="true">All <span class="n">2</span></button><button role="tab">Active <span class="n">2</span></button><button role="tab">Closed <span class="n">0</span></button></div>
+<div class="split">
+<div class="stack g16">
+<article class="card stack g16">
+<div class="row between top-a wrap g12"><div class="stack g4"><h2 class="t-h3">Research assistant, data collection</h2><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta · Dr. Rina Kartika</span></div><span class="badge b-accepted"><span class="i i-circle-check" aria-hidden="true"></span>Accepted</span></div>
+<div class="tl">
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="row between wrap g8"><span class="t-sm w5">Submitted</span><span class="t-cap muted">24 Aug 2026</span></div></div>
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="row between wrap g8"><span class="t-sm w5">Shortlisted</span><span class="t-cap muted">27 Aug 2026</span></div></div>
+<div class="tl-item"><span class="tl-dot is-ok"></span><div class="stack g4"><div class="row between wrap g8"><span class="t-sm w6 okc">Accepted</span><span class="t-cap muted">30 Aug 2026</span></div><span class="t-sm muted">Next: review the Research Agreement.</span></div></div>
+</div>
+<div class="row g8 wrap"><a class="btn btn-primary btn-sm" href="C6_Agreement.dc.html"><span class="i i-handshake" aria-hidden="true"></span>Review agreement</a><a class="btn btn-secondary btn-sm" href="C3_Project.dc.html">View project</a></div>
+</article>
+<article class="card stack g16">
+<div class="row between top-a wrap g12"><div class="stack g4"><h2 class="t-h3">Writing assistant</h2><span class="t-sm muted">Chatbot for academic advising FAQ · Dr. Hendra Wijaya</span></div><span class="badge b-shortlisted"><span class="i i-bookmark" aria-hidden="true"></span>Shortlisted</span></div>
+<div class="tl">
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="row between wrap g8"><span class="t-sm w5">Submitted</span><span class="t-cap muted">20 Aug 2026</span></div></div>
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="row between wrap g8"><span class="t-sm w5">Shortlisted</span><span class="t-cap muted">25 Aug 2026</span></div></div>
+<div class="tl-item"><span class="tl-dot"></span><div class="row between wrap g8"><span class="t-sm w5 muted">Decision</span><span class="t-cap muted">Expected by 3 Sep 2026</span></div></div>
+</div>
+<div class="row between wrap g8"><span class="t-sm muted">You can withdraw until a decision is made.</span><button class="btn btn-danger btn-sm"><span class="i i-user-round-x" aria-hidden="true"></span>Withdraw</button></div>
+</article>
+</div>
+<aside class="card-flat stack g12">
+<h2 class="t-h3">Status guide</h2>
+<div class="row g12"><span class="badge b-submitted"><span class="i i-send" aria-hidden="true"></span>Submitted</span><span class="t-sm muted">The owner has it.</span></div>
+<div class="row g12"><span class="badge b-shortlisted"><span class="i i-bookmark" aria-hidden="true"></span>Shortlisted</span><span class="t-sm muted">On the short list.</span></div>
+<div class="row g12"><span class="badge b-accepted"><span class="i i-circle-check" aria-hidden="true"></span>Accepted</span><span class="t-sm muted">Agreement comes next.</span></div>
+<div class="row g12"><span class="badge b-declined"><span class="i i-circle-x" aria-hidden="true"></span>Declined</span><span class="t-sm muted">Not this time.</span></div>
+<div class="row g12"><span class="badge b-withdrawn"><span class="i i-user-round-x" aria-hidden="true"></span>Withdrawn</span><span class="t-sm muted">You withdrew it.</span></div>
+</aside>
+</div>
+</main>
+<dc-import name="TabBar" active="more" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

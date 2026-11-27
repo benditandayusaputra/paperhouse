@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Explore needs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="explore" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Explore needs" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="stack g4"><h1 class="t-h1">Explore needs</h1><span class="muted">Research roles across the Faculty of Computing pilot. Sorted by skill match.</span></div>
+<div class="search" style="max-width: none"><span class="i i-search" aria-hidden="true"></span><label for="xs" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search needs</label><input id="xs" class="input" value="{{ q }}" placeholder="Search by project, role or skill" style="height: 48px"></div>
+<div class="filters" role="group" aria-label="Filters">
+<span class="pill is-on"><span class="i i-16 i-user-check" aria-hidden="true"></span>Assistant</span>
+<span class="pill"><span class="i i-16 i-message-square-text" aria-hidden="true"></span>Informant</span>
+<span class="pill"><span class="i i-16 i-piggy-bank" aria-hidden="true"></span>Funds</span>
+<span class="pill"><span class="i i-16 i-box" aria-hidden="true"></span>Resources</span>
+<span style="width: 1px; height: 24px; background: #DADCE0" class="hide-m"></span>
+<span class="pill">Skill: any <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span>
+<span class="pill">Up to 6 h/week <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span>
+<span class="pill">Duration <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span>
+<span class="pill">Faculty of Computing <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span>
+<span class="pill">Onsite or remote <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span>
+<button class="btn btn-tertiary btn-sm">Clear all</button>
+</div>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div class="stack g16">
+<div class="row between"><span class="t-sm muted">4 needs · 3 projects</span><span class="t-sm muted">Sort: <span class="w5" style="color: #202124">Best match</span></span></div>
+
+<article class="card stack g16">
+<div class="row between top-a g16 wrap"><div class="stack g4"><div class="row g8 wrap"><span class="need"><span class="i i-user-check" aria-hidden="true"></span>Assistant</span><span class="t-cap muted">2 slots open</span></div><h2 class="t-h3"><a href="C3_Project.dc.html" style="color: #021B57">Research assistant, data collection</a></h2><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta · Dr. Rina Kartika</span></div><span class="match"><span class="i i-16 i-circle-check" aria-hidden="true"></span>92% skill match</span></div>
+<div class="row g8 wrap"><span class="chip">Investigation</span><span class="chip">Data curation</span><span class="t-sm muted">6 h/week · 8 weeks · Onsite and remote</span></div>
+<div class="row between wrap g12"><span class="t-sm muted row g8"><span class="i i-16 i-calendar-days" aria-hidden="true"></span>Apply by 29 Aug 2026</span><div class="row g8"><button class="btn btn-secondary btn-sm"><span class="i i-bookmark" aria-hidden="true"></span>Save</button><a class="btn btn-secondary btn-sm" href="C3_Project.dc.html">Details</a><a class="btn btn-primary btn-sm" href="C3_Project.dc.html"><span class="i i-send" aria-hidden="true"></span>Apply</a></div></div>
+</article>
+
+<article class="card stack g16">
+<div class="row between top-a g16 wrap"><div class="stack g4"><div class="row g8 wrap"><span class="need"><span class="i i-user-check" aria-hidden="true"></span>Assistant</span><span class="t-cap muted">1 slot open</span></div><h2 class="t-h3" style="color: #021B57">Hardware assistant</h2><span class="t-sm muted">Low-cost air quality sensors for campus classrooms · Fajar Pratama, student research lead</span></div><span class="match"><span class="i i-16 i-circle-check" aria-hidden="true"></span>64% skill match</span></div>
+<div class="row g8 wrap"><span class="chip">Investigation</span><span class="chip">Software</span><span class="t-sm muted">4 h/week · 6 weeks · Onsite</span></div>
+<div class="row between wrap g12"><span class="t-sm muted row g8"><span class="i i-16 i-calendar-days" aria-hidden="true"></span>Apply by 5 Sep 2026</span><div class="row g8"><button class="btn btn-secondary btn-sm"><span class="i i-bookmark" aria-hidden="true"></span>Save</button><button class="btn btn-primary btn-sm"><span class="i i-send" aria-hidden="true"></span>Apply</button></div></div>
+</article>
+
+<article class="card stack g16">
+<div class="row between top-a g16 wrap"><div class="stack g4"><div class="row g8 wrap"><span class="need"><span class="i i-user-check" aria-hidden="true"></span>Assistant</span><span class="t-cap muted">1 slot open</span></div><h2 class="t-h3" style="color: #021B57">Writing assistant</h2><span class="t-sm muted">Chatbot for academic advising FAQ · Dr. Hendra Wijaya</span></div><span class="match"><span class="i i-16 i-circle-check" aria-hidden="true"></span>58% skill match</span></div>
+<div class="row g8 wrap"><span class="chip">Writing: original draft</span><span class="t-sm muted">3 h/week · 6 weeks · Remote</span></div>
+<div class="row between wrap g12"><span class="t-sm muted row g8"><span class="i i-16 i-calendar-days" aria-hidden="true"></span>Apply by 1 Sep 2026</span><div class="row g8"><span class="badge b-submitted"><span class="i i-send" aria-hidden="true"></span>Applied 20 Aug</span><a class="btn btn-secondary btn-sm" href="C5_Applications.dc.html">View application</a></div></div>
+</article>
+
+<article class="card-flat stack g16">
+<div class="row between top-a g16 wrap"><div class="stack g4"><div class="row g8 wrap"><span class="need"><span class="i i-message-square-text" aria-hidden="true"></span>Informant</span><span class="t-cap muted">14 of 20 open</span></div><h2 class="t-h3" style="color: #021B57">Commuting students, one 45-minute interview</h2><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta · Dr. Rina Kartika</span></div><span class="t-sm muted">Open to all students</span></div>
+<div class="row between wrap g12"><span class="t-sm muted row g8"><span class="i i-16 i-shield-check" aria-hidden="true"></span>Consent page first. Details shown after you agree.</span><a class="btn btn-secondary btn-sm" href="E2_Consent.dc.html">Read consent</a></div>
+</article>
+<div class="pager"><span>Showing 1 to 4 of 4</span><div class="pager-n"><span class="is-on">1</span></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNone }}" hint-placeholder-val="{{ false }}">
+<div class="empty dotgrid"><div class="empty-ic"><span class="i i-24 i-file-search" aria-hidden="true"></span></div><h2 class="t-h3">No needs match "eye tracking"</h2><p class="t-sm muted" style="max-width: 420px">Try fewer filters or a broader skill. Owners post new needs every week during the pilot.</p><div class="row g8 wrap" style="justify-content: center"><button class="btn btn-primary">Clear filters</button><button class="btn btn-secondary"><span class="i i-bell" aria-hidden="true"></span>Alert me about new needs</button></div></div>
+</sc-if>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="empty dotgrid"><div class="empty-ic"><span class="i i-24 i-megaphone" aria-hidden="true"></span></div><h2 class="t-h3">No open needs yet</h2><p class="t-sm muted" style="max-width: 420px">The pilot starts with five projects in the Faculty of Computing. We will notify you when the first need is posted.</p><button class="btn btn-secondary"><span class="i i-bell" aria-hidden="true"></span>Notify me</button></div>
+</sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div class="stack g16" aria-busy="true" aria-label="Loading needs">
+<div class="card stack g12"><div class="skel" style="width: 120px; height: 24px; border-radius: 12px"></div><div class="skel" style="width: 55%; height: 20px"></div><div class="skel" style="width: 40%"></div><div class="row g8"><div class="skel" style="width: 110px; height: 28px; border-radius: 14px"></div><div class="skel" style="width: 110px; height: 28px; border-radius: 14px"></div></div></div>
+<div class="card stack g12"><div class="skel" style="width: 120px; height: 24px; border-radius: 12px"></div><div class="skel" style="width: 45%; height: 20px"></div><div class="skel" style="width: 35%"></div><div class="row g8"><div class="skel" style="width: 110px; height: 28px; border-radius: 14px"></div></div></div>
+<div class="card stack g12"><div class="skel" style="width: 120px; height: 24px; border-radius: 12px"></div><div class="skel" style="width: 50%; height: 20px"></div><div class="skel" style="width: 30%"></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div class="stack g16"><div class="alert al-bad"><span class="i i-wifi-off" aria-hidden="true"></span><div class="stack g4 grow"><span class="w6">We could not load needs</span><span>Check your connection and try again. Your filters are kept.</span></div><button class="btn btn-secondary btn-sm"><span class="i i-refresh-cw" aria-hidden="true"></span>Try again</button></div>
+<div class="empty"><div class="empty-ic"><span class="i i-24 i-triangle-alert" aria-hidden="true"></span></div><span class="t-sm muted">Error code EXP-503 · 26 Nov 2026, 14:10 WIB</span></div></div>
+</sc-if>
+</main>
+<dc-import name="TabBar" active="explore" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","noresults","empty","loading","error"],"default":"default"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.view ?? 'default';
+    return { isList: v === 'default', isNone: v === 'noresults', isEmpty: v === 'empty', isLoading: v === 'loading', isError: v === 'error', q: v === 'noresults' ? 'eye tracking' : '' };
+  }
+}
+</script>
+</body>
+</html>

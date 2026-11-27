@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Logbook</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="logbook" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Logbook" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><h1 class="t-h1">Logbook</h1><span class="muted">Mapping student commuting patterns in Greater Jakarta · 6 h/week agreed</span></div><a class="btn btn-primary" href="#new"><span class="i i-plus" aria-hidden="true"></span>New entry</a></div>
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div class="stack g24">
+<div class="grid4 keep2">
+<div class="card-flat card-tight kpi"><span class="t-cap muted">Verified hours</span><span class="kpi-n">36 h</span></div>
+<div class="card-flat card-tight kpi"><span class="t-cap muted">Verified</span><span class="row g8"><span class="kpi-n">6</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></span></div>
+<div class="card-flat card-tight kpi"><span class="t-cap muted">Pending</span><span class="row g8"><span class="kpi-n">1</span><span class="badge b-pending"><span class="i i-clock" aria-hidden="true"></span>Pending</span></span></div>
+<div class="card-flat card-tight kpi"><span class="t-cap muted">Returned</span><span class="row g8"><span class="kpi-n">1</span><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span></span></div>
+</div>
+<div class="alert al-info"><span class="i i-info" aria-hidden="true"></span><span>Edits after verification create a new version and show on the record.</span></div>
+<div class="split" style="grid-template-columns: minmax(0, 1fr) 420px">
+<section class="stack g12" aria-label="Weeks">
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 8 · 20 to 26 Oct</span><span class="badge b-pending"><span class="i i-clock" aria-hidden="true"></span>Pending</span></div><div class="row between g12"><span class="t-sm w5">Drafted commute time charts</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Visualization · submitted 22 Oct</span></div>
+<div class="rec stack g8 is-sel" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 7 · 13 to 19 Oct</span><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span></div><div class="row between g12"><span class="t-sm w5">Cleaned survey wave 2 and merged GPS logs</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Data curation · returned 21 Oct</span></div>
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 6 · 6 to 12 Oct</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div><div class="row between g12"><span class="t-sm w5">Drew route maps for 3 commuting corridors</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Visualization · verified 14 Oct</span></div>
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 5 · 29 Sep to 5 Oct</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div><div class="row between g12"><span class="t-sm w5">Cleaned survey wave 1 in Python and wrote the codebook</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Data curation · verified 7 Oct</span></div>
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 4 · 22 to 28 Sep</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div><div class="row between g12"><span class="t-sm w5">Ran 8 interviews and transcribed field notes</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Investigation · verified 30 Sep</span></div>
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 3 · 15 to 21 Sep</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div><div class="row between g12"><span class="t-sm w5">Ran 6 commuter interviews in Depok and Bekasi</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Investigation · verified 23 Sep</span></div>
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 2 · 8 to 14 Sep</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div><div class="row between g12"><span class="t-sm w5">Set up GPS loggers and recruited 12 informants</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Investigation · verified 16 Sep</span></div>
+<div class="rec stack g8" style="padding: 16px 20px"><div class="row between g8"><span class="t-cap muted">Week 1 · 1 to 7 Sep</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div><div class="row between g12"><span class="t-sm w5">Drafted survey questions and pilot-tested them with 5 students</span><span class="t-sm w6 stat">6 h</span></div><span class="t-cap muted">Investigation · verified 9 Sep</span></div>
+</section>
+<div class="stack g16">
+<section class="card stack g16" aria-labelledby="det">
+<div class="row between"><h2 id="det" class="t-h3">Week 7 entry</h2><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span></div>
+<div class="alert al-bad"><span class="i i-message-square-text" aria-hidden="true"></span><div class="stack g4"><span class="w6">Note from Dr. Rina Kartika · 21 Oct</span><span>"Please attach the cleaned CSV."</span></div></div>
+<dl class="dl" style="grid-template-columns: 96px minmax(0, 1fr)"><dt>Role</dt><dd>Data curation</dd><dt>Hours</dt><dd>6 h</dd><dt>Work</dt><dd>Cleaned survey wave 2 and merged it with the GPS logs from 14 loggers.</dd></dl>
+<div class="field"><span class="label">Attachment</span><div class="file"><span class="i i-paperclip muted" aria-hidden="true"></span><span class="grow">survey_wave2_clean.csv</span><span class="t-cap muted">64 KB</span><span class="badge b-info">New</span></div></div>
+<a class="btn btn-primary btn-block" href="D6_Verify.dc.html"><span class="i i-send" aria-hidden="true"></span>Resubmit for verification</a>
+</section>
+<section id="new" class="card stack g16" aria-labelledby="ne">
+<h2 id="ne" class="t-h3">New entry</h2>
+<div class="grid2" style="gap: 12px">
+<div class="field"><label class="label" for="nd">Date</label><div class="with-icon"><input id="nd" class="input" placeholder="Select a date"><span class="i i-calendar-days" aria-hidden="true"></span></div></div>
+<div class="field"><span class="label">Hours</span><div class="num"><button aria-label="Fewer hours"><span class="i i-minus" aria-hidden="true"></span></button><span>0 h</span><button aria-label="More hours"><span class="i i-plus" aria-hidden="true"></span></button></div></div>
+</div>
+<div class="field"><label class="label" for="nr">Agreed role</label><select id="nr" class="input"><option>Choose a role from your agreement</option><option>Investigation</option><option>Data curation</option><option>Visualization</option></select></div>
+<div class="field"><label class="label" for="ndesc">What did you do?</label><textarea id="ndesc" class="input" placeholder="For example: interviewed 4 commuters at Stasiun Depok, uploaded notes"></textarea><span class="counter">0 / 600</span></div>
+<div class="drop"><span class="i i-upload blue" aria-hidden="true"></span><span><a href="#">Attach proof</a> such as notes, a CSV or a chart. Up to 10 MB.</span></div>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary">Save draft</button><a class="btn btn-primary" href="D6_Verify.dc.html">Submit entry</a></div>
+</section>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div class="empty dotgrid"><div class="empty-ic"><span class="i i-24 i-notebook-pen" aria-hidden="true"></span></div><h2 class="t-h3">No entries yet</h2><p class="t-sm muted" style="max-width: 440px">Your agreement starts 1 Sep 2026. Log once a week, even short weeks. Only verified entries appear on your public portfolio.</p><button class="btn btn-primary"><span class="i i-plus" aria-hidden="true"></span>Log your first week</button></div>
+</sc-if>
+
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+<div class="stack g12" aria-busy="true" aria-label="Loading logbook">
+<div class="grid4 keep2"><div class="card-flat card-tight stack g8"><div class="skel" style="width: 60%"></div><div class="skel" style="height: 32px; width: 40%"></div></div><div class="card-flat card-tight stack g8"><div class="skel" style="width: 60%"></div><div class="skel" style="height: 32px; width: 40%"></div></div><div class="card-flat card-tight stack g8"><div class="skel" style="width: 60%"></div><div class="skel" style="height: 32px; width: 40%"></div></div><div class="card-flat card-tight stack g8"><div class="skel" style="width: 60%"></div><div class="skel" style="height: 32px; width: 40%"></div></div></div>
+<div class="rec stack g8"><div class="skel" style="width: 30%"></div><div class="skel" style="width: 70%"></div></div>
+<div class="rec stack g8"><div class="skel" style="width: 30%"></div><div class="skel" style="width: 60%"></div></div>
+<div class="rec stack g8"><div class="skel" style="width: 30%"></div><div class="skel" style="width: 65%"></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div class="alert al-bad"><span class="i i-triangle-alert" aria-hidden="true"></span><div class="stack g4 grow"><span class="w6">We could not load your logbook</span><span>Your entries are safe. Drafts are kept on this device until you are back online.</span></div><button class="btn btn-secondary btn-sm"><span class="i i-refresh-cw" aria-hidden="true"></span>Try again</button></div>
+</sc-if>
+</main>
+<dc-import name="TabBar" active="logbook" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","empty","loading","error"],"default":"default"},"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.view ?? 'default';
+    return { isList: v === 'default', isEmpty: v === 'empty', isLoading: v === 'loading', isError: v === 'error' };
+  }
+}
+</script>
+</body>
+</html>

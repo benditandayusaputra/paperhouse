@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top bar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph" style="background: transparent; min-height: 0">
+<header class="top">
+<div class="search"><span class="i i-search" aria-hidden="true"></span><label for="gsearch" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</label><input id="gsearch" class="input" placeholder="{{ placeholder }}"></div>
+<div class="grow"></div>
+<a class="iconbtn" href="G1_Notifications.dc.html" aria-label="Notifications, 3 unread"><span class="i i-bell" aria-hidden="true"></span><span class="count">3</span></a>
+<sc-if value="{{ isOwner }}" hint-placeholder-val="{{ false }}">
+<a class="btn btn-primary" href="D3_Post.dc.html"><span class="i i-megaphone" aria-hidden="true"></span>Post a need</a>
+</sc-if>
+</header>
+<header class="mbar">
+<img src="/_blob/2afe8dc340536a8c2de1921cac5c4f08" alt="PaperHouse" style="width: 28px; height: 28px">
+<span class="mbar-title">{{ title }}</span>
+<a class="iconbtn" href="G1_Notifications_m.dc.html" aria-label="Notifications, 3 unread" style="width: 44px; height: 44px"><span class="i i-bell" aria-hidden="true"></span><span class="count">3</span></a>
+</header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"enum","options":["student","owner","admin"],"default":"student"},"title":{"editor":"text","default":"Home"},"$preview":{"width":1192,"height":64}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const role = this.props.role ?? 'student';
+    const ph = { student: 'Search needs, projects, skills', owner: 'Search projects, applicants, logs', admin: 'Search domains, users, events' };
+    return { isOwner: role === 'owner', title: this.props.title ?? 'Home', placeholder: ph[role] || ph.student };
+  }
+}
+</script>
+</body>
+</html>

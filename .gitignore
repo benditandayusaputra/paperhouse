@@ -1,0 +1,30 @@
+# dependencies and builds
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+apps/api/bin/
+apps/api/tmp/
+
+# secrets and local data
+.env
+.env.*
+!.env.example
+.keys/
+.uploads/
+backups/
+*.pem
+*.seed
+
+# tools
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+.DS_Store

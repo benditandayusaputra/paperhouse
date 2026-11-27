@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PaperHouse design system</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph on-white" style="width: 1440px; padding: 64px 80px 96px; display: flex; flex-direction: column; gap: 64px">
+
+<header class="dotgrid" style="border: 1px solid #DADCE0; border-radius: 16px; padding: 48px; display: flex; align-items: center; justify-content: space-between; gap: 32px">
+<div class="stack g16">
+<div class="row g12"><img src="/_blob/2afe8dc340536a8c2de1921cac5c4f08" alt="PaperHouse logo" style="width: 56px; height: 56px"><span class="t-h1">PaperHouse</span></div>
+<h1 class="t-display">Design system v1</h1>
+<p class="muted" style="max-width: 640px">Find research roles and prove every contribution. Tokens, type and components for every screen, desktop and mobile. Use only these tokens.</p>
+</div>
+<div class="sealblock"><div class="seal seal-lg"><div class="seal-paper"><span class="i i-signature" aria-hidden="true"></span></div></div><div class="stack g4"><span class="t-h3">Verified by PaperHouse</span><span class="t-sm muted">Signed 28 Oct 2026</span><span class="mono ink">a3f9...c21e</span></div></div>
+</header>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">01</span><h2 class="t-h2">Color</h2><p class="t-sm muted">One accent per screen: Paper Blue. Status colors only on badges, seals and alerts.</p></div>
+<div class="grid4" style="grid-template-columns: repeat(5, minmax(0, 1fr))">
+<div class="stack g8"><div class="swatch" style="background: #021B57"></div><span class="t-sm w6">Ink Navy</span><span class="mono muted">#021B57 · headings, sidebar</span></div>
+<div class="stack g8"><div class="swatch" style="background: #014CD8"></div><span class="t-sm w6">Paper Blue</span><span class="mono muted">#014CD8 · actions, focus</span></div>
+<div class="stack g8"><div class="swatch" style="background: #EEF4FE"></div><span class="t-sm w6">Blue 50</span><span class="mono muted">#EEF4FE · selected rows</span></div>
+<div class="stack g8"><div class="swatch" style="background: #DCE8FD"></div><span class="t-sm w6">Blue 100</span><span class="mono muted">#DCE8FD · info panels</span></div>
+<div class="stack g8"><div class="swatch" style="background: #859AC9"></div><span class="t-sm w6">Mist</span><span class="mono muted">#859AC9 · icons on navy</span></div>
+<div class="stack g8"><div class="swatch" style="background: #FFFFFF"></div><span class="t-sm w6">Surface</span><span class="mono muted">#FFFFFF</span></div>
+<div class="stack g8"><div class="swatch" style="background: #F7F8FA"></div><span class="t-sm w6">Canvas</span><span class="mono muted">#F7F8FA</span></div>
+<div class="stack g8"><div class="swatch" style="background: #DADCE0"></div><span class="t-sm w6">Border</span><span class="mono muted">#DADCE0</span></div>
+<div class="stack g8"><div class="swatch" style="background: #202124"></div><span class="t-sm w6">Text</span><span class="mono muted">#202124 · 16.1:1</span></div>
+<div class="stack g8"><div class="swatch" style="background: #5F6368"></div><span class="t-sm w6">Text muted</span><span class="mono muted">#5F6368 · 6.3:1</span></div>
+</div>
+<div class="grid3" style="grid-template-columns: repeat(6, minmax(0, 1fr))">
+<div class="card-flat card-tight stack g8"><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span><span class="mono muted">#1E8E3E on #E6F4EA</span></div>
+<div class="card-flat card-tight stack g8"><span class="badge b-pending"><span class="i i-clock" aria-hidden="true"></span>Pending</span><span class="mono muted">#B06000 on #FEF7E0</span></div>
+<div class="card-flat card-tight stack g8"><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span><span class="mono muted">#C5221F on #FCE8E6</span></div>
+<div class="card-flat card-tight stack g8"><span class="badge b-draft"><span class="i i-file-pen" aria-hidden="true"></span>Draft</span><span class="mono muted">#5F6368 on #F1F3F4</span></div>
+<div class="card-flat card-tight stack g8"><span class="badge b-ai"><span class="i i-sparkles" aria-hidden="true"></span>AI-drafted</span><span class="mono muted">#9334E6 on #F3E8FD · Gemini fields only</span></div>
+<div class="card-flat card-tight stack g8"><span class="sim-label"><span class="i i-16 i-triangle-alert" aria-hidden="true"></span>Simulation</span><span class="mono muted">amber dashed border + label</span></div>
+</div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">02</span><h2 class="t-h2">Typography</h2><p class="t-sm muted">Google Sans, fallback Inter. Google Sans Mono for hashes and IDs. Sentence case everywhere.</p></div>
+<div class="card-flat stack g16" style="padding: 32px">
+<div class="row g32"><span class="mono muted" style="width: 200px">Display 40/48 semibold</span><span class="t-display">Prove every contribution</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">H1 32/40 semibold</span><span class="t-h1">Mapping student commuting patterns</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">H2 24/32 semibold</span><span class="t-h2">Research assistant, data collection</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">H3 18/26 semibold</span><span class="t-h3">This week</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">Body 16/24</span><span class="t-body">Only verified entries appear on your public portfolio.</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">Body small 14/20</span><span class="t-sm">6 h/week · 8 weeks · 2 slots open</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">Caption 12/16 medium</span><span class="t-cap muted">Signed 28 Oct 2026</span></div>
+<div class="row g32"><span class="mono muted" style="width: 200px">Mono 13/20</span><span class="mono ink">sha256 a3f9...c21e · PH-REC-0007</span></div>
+</div>
+</section>
+
+<section class="grid3" style="align-items: start">
+<div class="stack g16"><span class="t-over">03</span><h2 class="t-h2">Spacing and radius</h2>
+<div class="row g12" style="align-items: flex-end"><div class="stack g4" style="align-items: center"><div style="width: 4px; height: 4px; background: #014CD8"></div><span class="t-cap muted">4</span></div><div class="stack g4" style="align-items: center"><div style="width: 8px; height: 8px; background: #014CD8"></div><span class="t-cap muted">8</span></div><div class="stack g4" style="align-items: center"><div style="width: 12px; height: 12px; background: #014CD8"></div><span class="t-cap muted">12</span></div><div class="stack g4" style="align-items: center"><div style="width: 16px; height: 16px; background: #014CD8"></div><span class="t-cap muted">16</span></div><div class="stack g4" style="align-items: center"><div style="width: 24px; height: 24px; background: #014CD8"></div><span class="t-cap muted">24</span></div><div class="stack g4" style="align-items: center"><div style="width: 32px; height: 32px; background: #014CD8"></div><span class="t-cap muted">32</span></div><div class="stack g4" style="align-items: center"><div style="width: 48px; height: 48px; background: #014CD8"></div><span class="t-cap muted">48</span></div><div class="stack g4" style="align-items: center"><div style="width: 64px; height: 64px; background: #014CD8"></div><span class="t-cap muted">64</span></div></div>
+<div class="row g12"><div style="width: 64px; height: 48px; border: 1.5px solid #021B57; border-radius: 8px"></div><div style="width: 64px; height: 48px; border: 1.5px solid #021B57; border-radius: 12px"></div><div style="width: 64px; height: 48px; border: 1.5px solid #021B57; border-radius: 16px"></div><div style="width: 64px; height: 32px; border: 1.5px solid #021B57; border-radius: 999px"></div></div>
+<span class="t-sm muted">8 inputs, buttons · 12 cards · 16 sheets, modals · full chips</span>
+</div>
+<div class="stack g16"><span class="t-over">04</span><h2 class="t-h2">Elevation</h2>
+<div class="row g24"><div class="card" style="width: 160px; height: 96px; padding: 16px"><span class="t-sm w5">Card</span></div><div style="width: 160px; height: 96px; padding: 16px; background: #fff; border-radius: 16px; box-shadow: var(--sh-modal)"><span class="t-sm w5">Modal</span></div></div>
+<span class="t-sm muted">Two levels only, tinted Ink Navy at 6 to 14% opacity.</span>
+</div>
+<div class="stack g16"><span class="t-over">05</span><h2 class="t-h2">Grid</h2>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; height: 64px"><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div><div style="background: #EEF4FE"></div></div>
+<span class="t-sm muted">Desktop: 12 columns, 1200 px max content, 24 px gutters, 248 px sidebar. Mobile: 4 columns, 16 px margins, 390 px frame. Touch targets 44 px minimum.</span>
+</div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">06</span><h2 class="t-h2">Icons</h2><p class="t-sm muted">Lucide, 1.75 stroke. 20 px in UI, 16 px in chips. Always paired with text, or given an aria-label.</p></div>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px">
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-megaphone ink" aria-hidden="true"></span><span class="t-cap">Post a need</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-search ink" aria-hidden="true"></span><span class="t-cap">Find</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-user-check ink" aria-hidden="true"></span><span class="t-cap">Choose</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-handshake ink" aria-hidden="true"></span><span class="t-cap">Agreement</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-notebook-pen ink" aria-hidden="true"></span><span class="t-cap">Log</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-circle-check ink" aria-hidden="true"></span><span class="t-cap">Verify</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-share-2 ink" aria-hidden="true"></span><span class="t-cap">Share</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-qr-code ink" aria-hidden="true"></span><span class="t-cap">QR</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-badge-check ink" aria-hidden="true"></span><span class="t-cap">Verified</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-signature ink" aria-hidden="true"></span><span class="t-cap">Signed</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-sparkles ink" aria-hidden="true"></span><span class="t-cap">AI draft</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-shield-check ink" aria-hidden="true"></span><span class="t-cap">Consent</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-piggy-bank ink" aria-hidden="true"></span><span class="t-cap">Funding</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-briefcase-business ink" aria-hidden="true"></span><span class="t-cap">Owner</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-graduation-cap ink" aria-hidden="true"></span><span class="t-cap">Student</span></div>
+<div class="card-flat card-tight stack g8" style="align-items: center"><span class="i i-24 i-scan-qr-code ink" aria-hidden="true"></span><span class="t-cap">Verifier</span></div>
+</div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">07</span><h2 class="t-h2">Buttons</h2><p class="t-sm muted">Height 40 desktop, 48 mobile. Focus ring 2 px Paper Blue with 2 px white offset.</p></div>
+<div class="card-flat" style="display: grid; grid-template-columns: 140px repeat(6, minmax(0, 1fr)); gap: 16px 12px; align-items: center">
+<span></span><span class="t-cap muted">Default</span><span class="t-cap muted">Hover</span><span class="t-cap muted">Focus</span><span class="t-cap muted">Disabled</span><span class="t-cap muted">Error</span><span class="t-cap muted">Loading</span>
+<span class="t-sm w5">Primary</span><button class="btn btn-primary">Apply</button><button class="btn btn-primary is-hover">Apply</button><button class="btn btn-primary is-focus">Apply</button><button class="btn btn-primary" disabled>Apply</button><div class="stack g4"><button class="btn btn-primary">Try again</button><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Could not submit</span></div><button class="btn btn-primary is-loading" aria-label="Submitting">Apply</button>
+<span class="t-sm w5">Secondary</span><button class="btn btn-secondary">Request change</button><button class="btn btn-secondary is-hover">Request change</button><button class="btn btn-secondary is-focus">Request change</button><button class="btn btn-secondary" disabled>Request change</button><div class="stack g4"><button class="btn btn-secondary">Retry</button><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Not sent</span></div><button class="btn btn-secondary is-loading" aria-label="Sending">Request change</button>
+<span class="t-sm w5">Tertiary</span><button class="btn btn-tertiary">View all</button><button class="btn btn-tertiary is-hover">View all</button><button class="btn btn-tertiary is-focus">View all</button><button class="btn btn-tertiary" disabled>View all</button><div class="stack g4"><button class="btn btn-tertiary">Reload</button><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Failed to load</span></div><button class="btn btn-tertiary is-loading" aria-label="Loading" style="color: transparent">View all</button>
+<span class="t-sm w5">Destructive</span><button class="btn btn-danger">Revoke link</button><button class="btn btn-danger is-hover">Revoke link</button><button class="btn btn-danger is-focus">Revoke link</button><button class="btn btn-danger" disabled>Revoke link</button><div class="stack g4"><button class="btn btn-danger">Revoke link</button><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Try again</span></div><button class="btn btn-danger is-loading" aria-label="Revoking">Revoke link</button>
+</div>
+<div class="row g12"><button class="btn btn-primary btn-lg"><span class="i i-megaphone" aria-hidden="true"></span>Post a need</button><button class="btn btn-secondary"><span class="i i-share-2" aria-hidden="true"></span>Share</button><button class="btn btn-primary btn-sm">Verify</button><button class="iconbtn" aria-label="Notifications"><span class="i i-bell" aria-hidden="true"></span><span class="count">3</span></button><span class="t-sm muted">Large (mobile 48), with icon, small 32, icon button 40</span></div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">08</span><h2 class="t-h2">Inputs</h2><p class="t-sm muted">Every input has a visible label. Errors are written in text with an icon, never color alone.</p></div>
+<div class="card-flat" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
+<div class="field"><label class="label" for="ds1">Default</label><input id="ds1" class="input" placeholder="Full name"></div>
+<div class="field"><label class="label" for="ds2">Hover</label><input id="ds2" class="input is-hover" value="Nadia Putri"></div>
+<div class="field"><label class="label" for="ds3">Focus</label><input id="ds3" class="input is-focus" value="Nadia Putri"></div>
+<div class="field"><label class="label" for="ds4">Disabled</label><input id="ds4" class="input" disabled value="nadia.putri@student.demo.ac.id"></div>
+<div class="field"><label class="label" for="ds5">Error</label><input id="ds5" class="input is-error" value="0"><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Enter between 1 and 40 hours</span></div>
+<div class="field"><span class="label">Loading</span><div class="skel" style="height: 40px; border-radius: 8px"></div><span class="hint">Loading your profile</span></div>
+</div>
+<div class="card-flat" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<div class="field"><label class="label" for="ds6">Motivation</label><textarea id="ds6" class="input">I have run two campus surveys with Google Forms and cleaned the data in Python. I commute from Depok every day.</textarea><div class="row between"><span class="hint">Tell the owner why this role fits you.</span><span class="counter">112 / 500</span></div></div>
+<div class="stack g16">
+<div class="field"><label class="label" for="ds7">Program</label><select id="ds7" class="input"><option>Information Systems</option></select></div>
+<div class="field"><label class="label" for="ds8">Date</label><div class="with-icon"><input id="ds8" class="input" value="12 Sep 2026"><span class="i i-calendar-days" aria-hidden="true"></span></div></div>
+</div>
+<div class="stack g16">
+<div class="field"><span class="label">Hours</span><div class="num"><button aria-label="Decrease hours"><span class="i i-minus" aria-hidden="true"></span></button><span>6 h</span><button aria-label="Increase hours"><span class="i i-plus" aria-hidden="true"></span></button></div></div>
+<div class="field"><label class="label" for="ds9">Skills</label><div class="tagbox"><span class="tag">Python<button aria-label="Remove Python"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Survey design<button aria-label="Remove survey design"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><input id="ds9" placeholder="Add a skill"></div></div>
+</div>
+<div class="field"><span class="label">Attachment</span><div class="drop"><span class="i i-upload blue" aria-hidden="true"></span><span><a href="#">Choose a file</a> or drop it here. PDF, CSV or PNG, up to 10 MB.</span></div><div class="file"><span class="i i-paperclip muted" aria-hidden="true"></span><span class="grow">commute_week3_clean.csv</span><span class="t-cap muted">48 KB</span><button class="iconbtn" aria-label="Remove file"><span class="i i-x" aria-hidden="true"></span></button></div></div>
+<div class="stack g16">
+<label class="chk"><input type="checkbox" class="switch" checked>Portfolio is public</label>
+<label class="chk"><input type="checkbox" class="switch">Email me about new needs</label>
+<label class="chk"><input type="checkbox" class="switch" disabled>Two-step sign in (managed by campus)</label>
+</div>
+<div class="stack g12">
+<label class="chk"><input type="checkbox" checked>Share my profile with the project owner</label>
+<label class="chk"><input type="checkbox">I am available on weekends</label>
+<label class="chk"><input type="radio" name="dsr" checked>Onsite</label>
+<label class="chk"><input type="radio" name="dsr">Remote</label>
+</div>
+</div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">09</span><h2 class="t-h2">Badges and chips</h2><p class="t-sm muted">Every status badge has an icon and text. Hover a CRediT chip for its definition.</p></div>
+<div class="card-flat stack g24">
+<div class="row g8 wrap"><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span><span class="badge b-pending"><span class="i i-clock" aria-hidden="true"></span>Pending</span><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span><span class="badge b-draft"><span class="i i-file-pen" aria-hidden="true"></span>Draft</span><span class="badge b-active"><span class="i i-circle-check" aria-hidden="true"></span>Active</span><span class="badge b-ended"><span class="i i-history" aria-hidden="true"></span>Ended</span><span class="badge b-notvalid"><span class="i i-circle-x" aria-hidden="true"></span>Not valid</span><span class="badge b-revoked"><span class="i i-ban" aria-hidden="true"></span>Revoked</span><span class="badge b-ai"><span class="i i-sparkles" aria-hidden="true"></span>AI-drafted</span><span class="tagfd"><span class="i i-16 i-sparkles" aria-hidden="true"></span>Final Day</span></div>
+<div class="row g8 wrap"><span class="need"><span class="i i-user-check" aria-hidden="true"></span>Assistant</span><span class="need"><span class="i i-message-square-text" aria-hidden="true"></span>Informant</span><span class="need"><span class="i i-piggy-bank" aria-hidden="true"></span>Funds</span><span class="need"><span class="i i-box" aria-hidden="true"></span>Resources</span><span class="t-sm muted">Need type chips</span></div>
+<div class="row g24 wrap"><span class="row g8 t-sm"><span class="dot dot-lead"></span>Lead</span><span class="row g8 t-sm"><span class="dot dot-equal"></span>Equal</span><span class="row g8 t-sm"><span class="dot dot-sup"></span>Supporting</span><span class="t-sm muted">CRediT degree marker</span></div>
+<div class="row g8 wrap" style="padding-top: 72px">
+<span class="chip" tabindex="0"><span class="dot dot-lead"></span>Investigation <span class="deg">Lead</span><span class="tip show">Investigation: conducting the research, collecting data or evidence.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-equal"></span>Data curation <span class="deg">Equal</span><span class="tip">Managing, cleaning and maintaining research data.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Visualization <span class="deg">Supporting</span><span class="tip">Preparing figures and visual presentation of data.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Conceptualization<span class="tip">Ideas; formulating research goals and aims.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Formal analysis<span class="tip">Applying statistical or computational techniques to data.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Funding acquisition<span class="tip">Securing the financial support for the project.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Methodology<span class="tip">Designing the methods and models.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Project administration<span class="tip">Managing and coordinating research activity.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Resources<span class="tip">Providing materials, instruments, samples or tools.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Software<span class="tip">Programming and developing software or code.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Supervision<span class="tip">Oversight and mentorship of the research.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Validation<span class="tip">Verifying that results are reproducible.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Writing: original draft<span class="tip">Writing the first draft of the work.</span></span>
+<span class="chip" tabindex="0"><span class="dot dot-sup"></span>Writing: review &amp; editing<span class="tip">Critical review, commentary and revision.</span></span>
+</div>
+<div class="row g8 wrap"><span class="pill">Filter</span><span class="pill is-on"><span class="i i-16 i-check" aria-hidden="true"></span>Remote</span><span class="match"><span class="i i-16 i-circle-check" aria-hidden="true"></span>92% skill match</span><span class="sim-label"><span class="i i-16 i-triangle-alert" aria-hidden="true"></span>Simulation: no real money moves</span></div>
+</div>
+</section>
+
+<section class="grid2" style="align-items: start">
+<div class="stack g16"><span class="t-over">10</span><h2 class="t-h2">Record card</h2>
+<div class="rec on-w stack g12" style="--fold: #FFFFFF">
+<div class="row between"><span class="t-cap muted">Week 3 · 15 to 21 Sep 2026</span><span class="badge b-verified"><span class="i i-badge-check" aria-hidden="true"></span>Verified</span></div>
+<h3 class="t-h3">Ran 6 commuter interviews in Depok and Bekasi</h3>
+<div class="row g8 wrap"><span class="chip"><span class="dot dot-lead"></span>Investigation</span><span class="t-sm muted">6 h · Verified by Dr. Rina Kartika on 23 Sep 2026</span></div>
+</div>
+<div class="rec on-w stack g12 is-sel">
+<div class="row between"><span class="t-cap muted">Week 7 · 13 to 19 Oct 2026</span><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span></div>
+<h3 class="t-h3">Cleaned survey wave 2 and merged GPS logs</h3>
+<div class="alert al-bad"><span class="i i-message-square-text" aria-hidden="true"></span><span>Please attach the cleaned CSV.</span></div>
+</div>
+<span class="t-sm muted">Folded top-right corner marks a record. Selected: Paper Blue outline.</span>
+</div>
+<div class="stack g16"><span class="t-over">11</span><h2 class="t-h2">Verification seal</h2>
+<div class="card-flat stack g24">
+<div class="sealblock"><div class="seal"><div class="seal-paper"><span class="i i-signature" aria-hidden="true"></span></div></div><div class="stack g4"><span class="t-h3">Verified by PaperHouse</span><span class="t-sm muted">Signed 28 Oct 2026</span><span class="mono ink">a3f9...c21e</span></div></div>
+<div class="row g32 wrap">
+<div class="sealblock"><div class="seal seal-ok seal-sm"><div class="seal-paper"><span class="i i-badge-check" aria-hidden="true"></span></div></div><div class="stack"><span class="t-sm w6 okc">Valid record</span><span class="t-cap muted">Verify page</span></div></div>
+<div class="sealblock"><div class="seal seal-bad seal-sm"><div class="seal-paper"><span class="i i-circle-x" aria-hidden="true"></span></div></div><div class="stack"><span class="t-sm w6 badc">Not valid</span><span class="t-cap muted">Changed or revoked</span></div></div>
+<div class="sealblock"><div class="seal seal-sm"><div class="seal-paper"><span class="i i-signature" aria-hidden="true"></span></div></div><div class="stack"><span class="t-sm w6 ink">Small seal</span><span class="t-cap muted">Cards, print</span></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">12</span><h2 class="t-h2">Navigation and structure</h2></div>
+<div class="grid2">
+<div class="card-flat stack g24">
+<span class="t-cap muted">Stepper</span>
+<div class="steps"><div class="step is-done"><span class="step-n"><span class="i i-16 i-check" aria-hidden="true"></span></span><span class="step-t">Project info</span></div><div class="step-line is-done"></div><div class="step is-cur"><span class="step-n">2</span><span class="step-t">Needs</span></div><div class="step-line"></div><div class="step"><span class="step-n">3</span><span class="step-t">Review and publish</span></div></div>
+<span class="t-cap muted">Tabs</span>
+<div class="tabs"><button class="is-on">Pending <span class="n">3</span></button><button>Verified <span class="n">18</span></button><button>Returned <span class="n">1</span></button></div>
+<span class="t-cap muted">Segmented control, filters bar, pagination</span>
+<div class="row g12 wrap"><div class="seg"><button class="is-on"><span class="i i-16 i-list" aria-hidden="true"></span>Table</button><button><span class="i i-16 i-layout-grid" aria-hidden="true"></span>Cards</button></div><div class="filters"><span class="pill is-on">Assistant</span><span class="pill">Informant</span><span class="pill">Remote</span><span class="pill">Up to 6 h/week <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span></div></div>
+<div class="pager"><span>Showing 1 to 10 of 24</span><div class="pager-n"><a href="#" aria-label="Previous page"><span class="i i-chevron-left" aria-hidden="true"></span></a><span class="is-on">1</span><a href="#">2</a><a href="#">3</a><a href="#" aria-label="Next page"><span class="i i-chevron-right" aria-hidden="true"></span></a></div></div>
+</div>
+<div class="tbl-box"><table class="tbl"><thead><tr><th>Applicant</th><th>Program</th><th class="num-c">Match</th><th>Status</th></tr></thead><tbody>
+<tr class="is-sel"><td><div class="row g8"><span class="avatar">NP</span>Nadia Putri</div></td><td>Information Systems</td><td class="num-c">92%</td><td><span class="badge b-accepted"><span class="i i-circle-check" aria-hidden="true"></span>Accepted</span></td></tr>
+<tr><td><div class="row g8"><span class="avatar">BS</span>Bima Santoso</div></td><td>Computer Science</td><td class="num-c">78%</td><td><span class="badge b-shortlisted"><span class="i i-bookmark" aria-hidden="true"></span>Shortlisted</span></td></tr>
+<tr><td><div class="row g8"><span class="avatar">CW</span>Clara Wijaya</div></td><td>Information Systems</td><td class="num-c">71%</td><td><span class="badge b-submitted"><span class="i i-send" aria-hidden="true"></span>Submitted</span></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="stack g24">
+<div class="stack g4"><span class="t-over">13</span><h2 class="t-h2">Overlays and feedback</h2><p class="t-sm muted">Side sheets and modals on desktop become bottom sheets on mobile.</p></div>
+<div class="grid3" style="align-items: start">
+<div class="overlay-host" style="height: 320px; border-radius: 12px; border: 1px solid #DADCE0; background: #F7F8FA"><div class="backdrop"></div><div class="sheet" style="width: 260px"><div class="sheet-head"><span class="t-h3">Side sheet</span><button class="iconbtn" aria-label="Close"><span class="i i-x" aria-hidden="true"></span></button></div><div class="sheet-body"><div class="skel" style="width: 80%"></div><div class="skel" style="width: 60%"></div></div><div class="sheet-foot"><button class="btn btn-primary btn-sm">Accept</button></div></div></div>
+<div class="overlay-host" style="height: 320px; border-radius: 12px; border: 1px solid #DADCE0; background: #F7F8FA"><div class="backdrop"></div><div class="modal-wrap"><div class="modal" style="width: 300px"><span class="t-h3">Revoke this link?</span><p class="t-sm muted">Anyone who opens it will see "Revoked".</p><div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary">Cancel</button><button class="btn btn-danger">Revoke</button></div></div></div></div>
+<div class="stack g12">
+<div class="toast"><span class="i i-circle-check" aria-hidden="true"></span>Entry verified<a href="#">Undo</a></div>
+<div class="alert al-info"><span class="i i-info" aria-hidden="true"></span><span>Edits after verification create a new version.</span></div>
+<div class="alert al-ok"><span class="i i-circle-check" aria-hidden="true"></span><span>Signature matches.</span></div>
+<div class="alert al-warn"><span class="i i-clock" aria-hidden="true"></span><span>Log due Friday, 31 Oct 2026.</span></div>
+<div class="alert al-bad"><span class="i i-triangle-alert" aria-hidden="true"></span><span>We could not load the queue. Check your connection.</span></div>
+</div>
+</div>
+<div class="grid3" style="align-items: start">
+<div class="empty dotgrid"><div class="empty-ic"><span class="i i-24 i-inbox" aria-hidden="true"></span></div><span class="t-h3">All caught up</span><span class="t-sm muted">New log entries will appear here.</span></div>
+<div class="card-flat stack g12"><div class="row g12"><div class="skel" style="width: 40px; height: 40px; border-radius: 50%"></div><div class="stack g8 grow"><div class="skel" style="width: 70%"></div><div class="skel" style="width: 40%"></div></div></div><div class="skel"></div><div class="skel" style="width: 85%"></div><span class="t-cap muted">Skeleton loader, respects reduced motion</span></div>
+<div class="card-flat stack g16">
+<div class="row g8"><span class="avatar-sm avatar">RK</span><span class="avatar">NP</span><span class="avatar avatar-lg">NP</span><span class="t-sm muted">Avatars with initials</span></div>
+<div class="stack g8"><div class="row between t-sm"><span>Transport vouchers</span><span class="w6">Rp2.700.000 of Rp4.500.000</span></div><div class="bar"><i style="width: 60%"></i></div></div>
+<div class="tl"><div class="tl-item"><span class="tl-dot is-on"></span><div class="stack"><span class="t-sm w6">Version 2 · 6 h/week</span><span class="t-cap muted">Approved by both on 1 Sep 2026</span></div></div><div class="tl-item"><span class="tl-dot"></span><div class="stack"><span class="t-sm w5 muted">Version 1 · 8 h/week</span><span class="t-cap muted">Change requested 30 Aug 2026</span></div></div></div>
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

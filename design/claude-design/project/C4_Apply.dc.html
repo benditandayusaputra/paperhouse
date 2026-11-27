@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apply to a research role</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="vp">
+<div class="app" aria-hidden="true">
+<dc-import name="Sidebar" role="student" active="explore" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Project" hint-size="100%,64px"></dc-import>
+<main class="content"><dc-import name="ProjectBody" mode="student" hint-size="100%,1800px"></dc-import></main>
+</div>
+</div>
+<div class="backdrop"></div>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="apt">
+<div class="grab"></div>
+<sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
+<div class="stack" style="flex: 1; min-height: 0">
+<div class="sheet-head"><div class="stack"><h2 id="apt" class="t-h3">Apply: research assistant</h2><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta</span></div><a class="iconbtn" href="C3_Project.dc.html" aria-label="Close"><span class="i i-x" aria-hidden="true"></span></a></div>
+<div class="sheet-body">
+<div class="stack g12" style="background: #F7F8FA; border: 1px solid #DADCE0; border-radius: 12px; padding: 16px">
+<div class="row between"><span class="t-cap muted">Your profile, shared as it is now</span><a class="t-sm w5" href="C9_Profile.dc.html">Edit profile</a></div>
+<div class="row g12"><span class="avatar avatar-lg">NP</span><div class="stack"><span class="t-sm w6">Nadia Putri</span><span class="t-sm muted">Information Systems · Semester 5</span></div></div>
+<div class="row g8 wrap"><span class="tag" style="padding-right: 10px">Python</span><span class="tag" style="padding-right: 10px">Survey design</span><span class="tag" style="padding-right: 10px">Data cleaning</span><span class="tag" style="padding-right: 10px">Figma</span></div>
+<span class="match"><span class="i i-16 i-circle-check" aria-hidden="true"></span>92% match · survey design, Python basics</span>
+</div>
+<div class="field"><label class="label" for="mot">Motivation</label><textarea id="mot" class="input" style="min-height: 128px">I commute from Depok every day, so I know the routes. Last semester I ran two campus surveys in Google Forms and cleaned the results in Python. I would like to lead the interviews and help keep the data tidy.</textarea><div class="row between"><span class="hint">Why this role fits you. The owner reads this first.</span><span class="counter">212 / 500</span></div></div>
+<div class="grid2" style="gap: 16px">
+<div class="field"><span class="label">Hours you can give</span><div class="num"><button aria-label="Fewer hours"><span class="i i-minus" aria-hidden="true"></span></button><span>6 h/week</span><button aria-label="More hours"><span class="i i-plus" aria-hidden="true"></span></button></div></div>
+<div class="field"><label class="label" for="sd">Available from</label><div class="with-icon"><input id="sd" class="input" value="1 Sep 2026"><span class="i i-calendar-days" aria-hidden="true"></span></div></div>
+</div>
+<fieldset class="stack g8" style="border: 0; margin: 0; padding: 0"><legend class="label" style="margin-bottom: 8px">Preferred days</legend><div class="row g16 wrap"><label class="chk"><input type="checkbox" checked>Weekdays</label><label class="chk"><input type="checkbox" checked>Saturday</label><label class="chk"><input type="checkbox">Sunday</label></div></fieldset>
+<div class="field"><span class="label">CV (optional)</span><div class="file"><span class="i i-paperclip muted" aria-hidden="true"></span><span class="grow">CV_Nadia_Putri.pdf</span><span class="t-cap muted">212 KB</span><button class="iconbtn" aria-label="Remove CV"><span class="i i-x" aria-hidden="true"></span></button></div></div>
+<label class="chk"><input type="checkbox" checked><span>Share my profile with Dr. Rina Kartika for this application. <span class="muted">Your email stays hidden until you are accepted.</span></span></label>
+</div>
+<div class="sheet-foot"><a class="btn btn-tertiary" href="C3_Project.dc.html">Cancel</a><button class="btn btn-primary" onClick="{{ submit }}"><span class="i i-send" aria-hidden="true"></span>Submit application</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div class="sheet-body" style="align-items: center; text-align: center; justify-content: center; gap: 16px">
+<div class="empty-ic" style="background: #E6F4EA; color: #1E8E3E; width: 72px; height: 72px; border-radius: 50%"><span class="i i-32 i-circle-check" aria-hidden="true"></span></div>
+<h2 class="t-h2">Application sent</h2>
+<p class="t-sm muted" style="max-width: 360px">Dr. Rina Kartika will review it. We will notify you when the status changes. You can withdraw any time before you are accepted.</p>
+<div class="tl" style="text-align: left; width: 100%; max-width: 320px">
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="stack"><span class="t-sm w6">Submitted</span><span class="t-cap muted">24 Aug 2026, 10:12</span></div></div>
+<div class="tl-item"><span class="tl-dot"></span><div class="stack"><span class="t-sm w5 muted">Shortlisted</span></div></div>
+<div class="tl-item"><span class="tl-dot"></span><div class="stack"><span class="t-sm w5 muted">Accepted or declined</span></div></div>
+</div>
+<div class="stack g8" style="width: 100%; max-width: 320px"><a class="btn btn-primary btn-block" href="C5_Applications.dc.html">View my applications</a><a class="btn btn-secondary btn-block" href="D4_Applicants.dc.html"><span class="i i-briefcase-business" aria-hidden="true"></span>Prototype: continue as owner</a></div>
+</div>
+</sc-if>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["form","success"],"default":"form"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const done = (this.state && this.state.done) ?? ((this.props.view ?? 'form') === 'success');
+    return { form: !done, done, submit: () => this.setState({ done: true }) };
+  }
+}
+</script>
+</body>
+</html>

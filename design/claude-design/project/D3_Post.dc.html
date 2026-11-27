@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create project and post a need</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="owner" active="projects" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="owner" title="Post a need" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta</span><h1 class="t-h1">Post what your project needs</h1></div><a class="btn btn-secondary" href="E1_Paste.dc.html"><span class="i i-sparkles" aria-hidden="true"></span>Paste from WhatsApp</a></div>
+<div class="steps" aria-label="Progress"><div class="step is-done"><span class="step-n"><span class="i i-16 i-check" aria-hidden="true"></span></span><span class="step-t">Project info</span></div><div class="step-line is-done"></div><div class="step is-cur"><span class="step-n">2</span><span class="step-t">Needs</span></div><div class="step-line"></div><div class="step"><span class="step-n">3</span><span class="step-t">Review and publish</span></div></div>
+<div class="split" style="grid-template-columns: minmax(0, 1fr) 380px">
+<div class="stack g24">
+<section class="card stack g24" aria-labelledby="nt">
+<div class="stack g4"><h2 id="nt" class="t-h3">Add a need</h2><span class="t-sm muted">Each need type has its own fields.</span></div>
+<fieldset class="grid4" style="border: 0; margin: 0; padding: 0; gap: 12px"><legend class="label" style="margin-bottom: 8px">Need type</legend>
+<label class="panel-info stack g8" style="cursor: pointer; border-color: #014CD8; padding: 16px"><span class="row between"><span class="i i-24 i-user-check blue" aria-hidden="true"></span><input type="radio" name="nt" checked style="accent-color: #014CD8; width: 18px; height: 18px; margin: 0"></span><span class="t-sm w6 ink">Assistant</span><span class="t-cap muted">Students who do the work</span></label>
+<label class="card-flat stack g8" style="cursor: pointer; padding: 16px"><span class="row between"><span class="i i-24 i-message-square-text blue" aria-hidden="true"></span><input type="radio" name="nt" style="width: 18px; height: 18px; margin: 0"></span><span class="t-sm w6 ink">Informant</span><span class="t-cap muted">People you interview</span></label>
+<label class="card-flat stack g8" style="cursor: pointer; padding: 16px"><span class="row between"><span class="i i-24 i-piggy-bank blue" aria-hidden="true"></span><input type="radio" name="nt" style="width: 18px; height: 18px; margin: 0"></span><span class="t-sm w6 ink">Funds</span><span class="t-cap muted">Simulated pledges</span></label>
+<label class="card-flat stack g8" style="cursor: pointer; padding: 16px"><span class="row between"><span class="i i-24 i-box blue" aria-hidden="true"></span><input type="radio" name="nt" style="width: 18px; height: 18px; margin: 0"></span><span class="t-sm w6 ink">Resources</span><span class="t-cap muted">Tools and equipment</span></label>
+</fieldset>
+<div class="field"><label class="label" for="rt">Role title</label><input id="rt" class="input" value="Research assistant, data collection"></div>
+<div class="field"><span class="label">CRediT roles offered</span><span class="hint">Pick what this person will do. You set the degree (lead, equal, supporting) in the agreement.</span>
+<div class="row g8 wrap" role="group" aria-label="CRediT roles" style="margin-top: 4px">
+<button class="pill" aria-pressed="false">Conceptualization</button><button class="pill is-on" aria-pressed="true"><span class="i i-16 i-check" aria-hidden="true"></span>Data curation</button><button class="pill" aria-pressed="false">Formal analysis</button><button class="pill" aria-pressed="false">Funding acquisition</button><button class="pill is-on" aria-pressed="true"><span class="i i-16 i-check" aria-hidden="true"></span>Investigation</button><button class="pill" aria-pressed="false">Methodology</button><button class="pill" aria-pressed="false">Project administration</button><button class="pill" aria-pressed="false">Resources</button><button class="pill" aria-pressed="false">Software</button><button class="pill" aria-pressed="false">Supervision</button><button class="pill" aria-pressed="false">Validation</button><button class="pill" aria-pressed="false">Visualization</button><button class="pill" aria-pressed="false">Writing: original draft</button><button class="pill" aria-pressed="false">Writing: review &amp; editing</button>
+</div></div>
+<div class="field"><label class="label" for="sk">Skills</label><div class="tagbox"><span class="tag">Survey design<button aria-label="Remove survey design"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Google Sheets<button aria-label="Remove Google Sheets"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Python basics<button aria-label="Remove Python basics"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><input id="sk" placeholder="Add a skill"></div></div>
+<div class="grid3" style="gap: 16px">
+<div class="field"><span class="label">Hours per week</span><div class="num"><button aria-label="Fewer hours"><span class="i i-minus" aria-hidden="true"></span></button><span>6 h</span><button aria-label="More hours"><span class="i i-plus" aria-hidden="true"></span></button></div></div>
+<div class="field"><label class="label" for="du">Duration</label><select id="du" class="input"><option>8 weeks</option></select></div>
+<div class="field"><span class="label">Slots</span><div class="num"><button aria-label="Fewer slots"><span class="i i-minus" aria-hidden="true"></span></button><span>2</span><button aria-label="More slots"><span class="i i-plus" aria-hidden="true"></span></button></div></div>
+</div>
+<div class="grid2" style="gap: 16px">
+<fieldset class="field" style="border: 0; margin: 0; padding: 0"><legend class="label" style="margin-bottom: 6px">Where</legend><div class="row g16"><label class="chk"><input type="radio" name="wh">Onsite</label><label class="chk"><input type="radio" name="wh">Remote</label><label class="chk"><input type="radio" name="wh" checked>Both</label></div></fieldset>
+<div class="field"><label class="label" for="ab">Apply by</label><div class="with-icon"><input id="ab" class="input" value="29 Aug 2026"><span class="i i-calendar-days" aria-hidden="true"></span></div></div>
+</div>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary">Cancel</button><button class="btn btn-secondary"><span class="i i-check" aria-hidden="true"></span>Save need</button></div>
+</section>
+<section class="card-flat stack g4" aria-labelledby="ad">
+<h2 id="ad" class="t-h3" style="margin-bottom: 8px">Needs on this project</h2>
+<div class="row g12" style="padding: 12px 0; border-bottom: 1px solid #DADCE0"><span class="need"><span class="i i-message-square-text" aria-hidden="true"></span>Informant</span><span class="t-sm grow">20 commuting students, one 45-minute interview each</span><button class="btn btn-tertiary btn-sm"><span class="i i-pencil" aria-hidden="true"></span>Edit</button></div>
+<div class="row g12" style="padding: 12px 0; border-bottom: 1px solid #DADCE0"><span class="need"><span class="i i-piggy-bank" aria-hidden="true"></span>Funds</span><span class="t-sm grow">Rp4.500.000 for transport vouchers</span><span class="sim-label">Simulation</span><button class="btn btn-tertiary btn-sm"><span class="i i-pencil" aria-hidden="true"></span>Edit</button></div>
+<div class="row g12" style="padding: 12px 0"><span class="need"><span class="i i-box" aria-hidden="true"></span>Resources</span><span class="t-sm grow">2 GPS loggers</span><button class="btn btn-tertiary btn-sm"><span class="i i-pencil" aria-hidden="true"></span>Edit</button></div>
+</section>
+</div>
+<aside class="stack g12">
+<span class="t-over">Live preview</span>
+<article class="card stack g12">
+<div class="row between"><span class="need"><span class="i i-user-check" aria-hidden="true"></span>Assistant</span><span class="t-cap muted">2 slots</span></div>
+<h3 class="t-h3">Research assistant, data collection</h3>
+<span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta · Dr. Rina Kartika</span>
+<div class="row g8 wrap"><span class="chip">Investigation</span><span class="chip">Data curation</span></div>
+<span class="t-sm muted">6 h/week · 8 weeks · Onsite and remote</span>
+<div class="row g8 wrap"><span class="tag" style="padding-right: 10px">Survey design</span><span class="tag" style="padding-right: 10px">Google Sheets</span><span class="tag" style="padding-right: 10px">Python basics</span></div>
+<div class="row between"><span class="t-cap muted">Apply by 29 Aug 2026</span><span class="btn btn-primary btn-sm" aria-hidden="true">Apply</span></div>
+</article>
+<span class="t-sm muted">This is how students see it on Explore needs.</span>
+<div class="panel-info stack g8"><span class="t-sm w6 ink">Ready to publish</span><span class="t-sm" style="color: #021B57">4 needs · public page and Explore. You can edit after publishing; applicants are told about changes.</span></div>
+<div class="stack g8"><a class="btn btn-primary btn-block" href="C2_Explore.dc.html"><span class="i i-megaphone" aria-hidden="true"></span>Publish project</a><button class="btn btn-tertiary btn-block">Save draft</button></div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1002 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "A1_Landing.dc.html": {
+      "expand": "fill",
+      "h": 3500,
+      "page": "public",
+      "title": "A1 Landing, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "A1_Landing_m.dc.html": {
+      "h": 5200,
+      "page": "public",
+      "title": "A1 Landing, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "A1_Landing_v1.dc.html": {
+      "expand": "fill",
+      "h": 3300,
+      "page": "public",
+      "title": "A1 Landing v1 (backup), desktop",
+      "w": 1440,
+      "x": 1990,
+      "y": 0
+    },
+    "A1_Landing_v1_m.dc.html": {
+      "h": 5600,
+      "page": "public",
+      "title": "A1 Landing v1 (backup), mobile",
+      "w": 390,
+      "x": 3510,
+      "y": 0
+    },
+    "A2_Project.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "page": "public",
+      "title": "A2 Public project page, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 5780
+    },
+    "A2_Project_m.dc.html": {
+      "h": 3200,
+      "page": "public",
+      "title": "A2 Public project page, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 5780
+    },
+    "A3_Portfolio.dc.html": {
+      "expand": "fill",
+      "h": 2100,
+      "is_interactive": true,
+      "page": "public",
+      "title": "A3 Public portfolio, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 9160
+    },
+    "A3_Portfolio_m.dc.html": {
+      "h": 3300,
+      "page": "public",
+      "title": "A3 Public portfolio, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 9160
+    },
+    "A3_Portfolio_print.dc.html": {
+      "h": 1700,
+      "page": "public",
+      "paper": "a4",
+      "print": "flow",
+      "title": "A3 Public portfolio, print",
+      "w": 794,
+      "x": 1990,
+      "y": 9160
+    },
+    "A4_Verify_valid.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "public",
+      "title": "A4 Verify: valid, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 12640
+    },
+    "A4_Verify_valid_m.dc.html": {
+      "h": 1700,
+      "page": "public",
+      "title": "A4 Verify: valid, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 12640
+    },
+    "A5_Verify.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "public",
+      "title": "A5 Verify: not valid (changed), desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 14520
+    },
+    "A5_Verify_m.dc.html": {
+      "h": 1700,
+      "page": "public",
+      "title": "A5 Verify: not valid (changed), mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 14520
+    },
+    "A5_Verify_revoked.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "public",
+      "title": "A5 Verify: not valid (revoked), desktop",
+      "w": 1440,
+      "x": 1990,
+      "y": 14520
+    },
+    "A5_Verify_revoked_m.dc.html": {
+      "h": 1200,
+      "page": "public",
+      "title": "A5 Verify: not valid (revoked), mobile",
+      "w": 390,
+      "x": 3510,
+      "y": 14520
+    },
+    "AgreementDoc.dc.html": {
+      "h": 1200,
+      "page": "ds",
+      "title": "Component: agreement document",
+      "w": 760,
+      "x": 1272,
+      "y": 5624
+    },
+    "B1_Signin.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "signin",
+      "title": "B1 Sign in, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "B1_Signin_m.dc.html": {
+      "h": 844,
+      "page": "signin",
+      "title": "B1 Sign in, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "B2_Domain.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "signin",
+      "title": "B2 Domain not allowed, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 1080
+    },
+    "B2_Domain_m.dc.html": {
+      "h": 960,
+      "page": "signin",
+      "title": "B2 Domain not allowed, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 1080
+    },
+    "B3_Onboarding.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "signin",
+      "title": "B3 Onboarding step 1 role, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 2220
+    },
+    "B3_Onboarding_2.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "page": "signin",
+      "title": "B3 Onboarding step 2 profile, desktop",
+      "w": 1440,
+      "x": 1520,
+      "y": 2220
+    },
+    "B3_Onboarding_2_m.dc.html": {
+      "h": 1300,
+      "page": "signin",
+      "title": "B3 Onboarding step 2, mobile",
+      "w": 390,
+      "x": 470,
+      "y": 3500
+    },
+    "B3_Onboarding_3.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "page": "signin",
+      "title": "B3 Onboarding step 3 privacy, desktop",
+      "w": 1440,
+      "x": 3040,
+      "y": 2220
+    },
+    "B3_Onboarding_3_m.dc.html": {
+      "h": 1300,
+      "page": "signin",
+      "title": "B3 Onboarding step 3, mobile",
+      "w": 390,
+      "x": 940,
+      "y": 3500
+    },
+    "B3_Onboarding_m.dc.html": {
+      "h": 1100,
+      "page": "signin",
+      "title": "B3 Onboarding step 1, mobile",
+      "w": 390,
+      "x": 0,
+      "y": 3500
+    },
+    "C1_Home.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "page": "student",
+      "title": "C1 Home, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "C1_Home_m.dc.html": {
+      "h": 2700,
+      "page": "student",
+      "title": "C1 Home, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "C2_Explore.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C2 Explore needs, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 2880
+    },
+    "C2_Explore_m.dc.html": {
+      "h": 2900,
+      "page": "student",
+      "title": "C2 Explore needs, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 2880
+    },
+    "C2_Explore_none.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "student",
+      "title": "C2 Explore needs, no results, desktop",
+      "w": 1440,
+      "x": 1990,
+      "y": 2880
+    },
+    "C3_Project.dc.html": {
+      "expand": "fill",
+      "h": 2100,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C3 Project detail, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 5960
+    },
+    "C3_Project_m.dc.html": {
+      "h": 3300,
+      "page": "student",
+      "title": "C3 Project detail, applied state, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 5960
+    },
+    "C4_Apply.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C4 Apply sheet, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 9440
+    },
+    "C4_Apply_done.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C4 Apply sheet, success, desktop",
+      "w": 1440,
+      "x": 1990,
+      "y": 9440
+    },
+    "C4_Apply_done_m.dc.html": {
+      "h": 844,
+      "page": "student",
+      "title": "C4 Apply sheet, success, mobile",
+      "w": 390,
+      "x": 3510,
+      "y": 9440
+    },
+    "C4_Apply_m.dc.html": {
+      "h": 844,
+      "page": "student",
+      "title": "C4 Apply sheet, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 9440
+    },
+    "C5_Applications.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "page": "student",
+      "title": "C5 My applications, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 10520
+    },
+    "C5_Applications_m.dc.html": {
+      "h": 2300,
+      "page": "student",
+      "title": "C5 My applications, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 10520
+    },
+    "C6_Agreement.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C6 Agreement review and approve, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 13000
+    },
+    "C6_Agreement_m.dc.html": {
+      "h": 3400,
+      "page": "student",
+      "title": "C6 Agreement review and approve, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 13000
+    },
+    "C7_Logbook.dc.html": {
+      "expand": "fill",
+      "h": 1800,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C7 Logbook, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 16580
+    },
+    "C7_Logbook_m.dc.html": {
+      "h": 3400,
+      "page": "student",
+      "title": "C7 Logbook, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 16580
+    },
+    "C8_Portfolio.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "student",
+      "title": "C8 Portfolio manager, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 20160
+    },
+    "C8_Portfolio_m.dc.html": {
+      "h": 2800,
+      "page": "student",
+      "title": "C8 Portfolio manager, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 20160
+    },
+    "C8_Portfolio_revoke.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "student",
+      "title": "C8 Revoke link confirm, desktop",
+      "w": 1440,
+      "x": 1990,
+      "y": 20160
+    },
+    "C8_Portfolio_revoke_m.dc.html": {
+      "h": 844,
+      "page": "student",
+      "title": "C8 Revoke link confirm, mobile",
+      "w": 390,
+      "x": 3510,
+      "y": 20160
+    },
+    "C9_Profile.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "page": "student",
+      "title": "C9 Profile and settings, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 23140
+    },
+    "C9_Profile_m.dc.html": {
+      "h": 2900,
+      "page": "student",
+      "title": "C9 Profile and settings, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 23140
+    },
+    "D1_Home.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "page": "owner",
+      "title": "D1 Owner home",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "D2_Projects.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "page": "owner",
+      "title": "D2 My projects",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "D3_Post.dc.html": {
+      "expand": "fill",
+      "h": 1800,
+      "is_interactive": true,
+      "page": "owner",
+      "title": "D3 Create project and post a need",
+      "w": 1440,
+      "x": 0,
+      "y": 1480
+    },
+    "D4_Applicants.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "owner",
+      "title": "D4 Applicants",
+      "w": 1440,
+      "x": 1520,
+      "y": 1480
+    },
+    "D5_Builder.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "owner",
+      "title": "D5 Agreement builder",
+      "w": 1440,
+      "x": 0,
+      "y": 3460
+    },
+    "D6_Verify.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "owner",
+      "title": "D6 Verify logs queue",
+      "w": 1440,
+      "x": 1520,
+      "y": 3460
+    },
+    "D6_Verify_empty.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "owner",
+      "title": "D6 Verify logs, all caught up",
+      "w": 1440,
+      "x": 3040,
+      "y": 3460
+    },
+    "E1_Paste.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "page": "final",
+      "title": "E1 Paste-to-post, Final Day",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "E1_Paste_error.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "page": "final",
+      "title": "E1 Paste-to-post, no hours error, Final Day",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "E2_Consent.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "is_interactive": true,
+      "page": "final",
+      "title": "E2 Informant consent, Final Day",
+      "w": 1440,
+      "x": 1520,
+      "y": 1580
+    },
+    "E2_Consent_m.dc.html": {
+      "h": 2000,
+      "page": "final",
+      "title": "E2 Informant consent, mobile, Final Day",
+      "w": 390,
+      "x": 3040,
+      "y": 1580
+    },
+    "E2_Consent_ok_m.dc.html": {
+      "h": 1700,
+      "page": "final",
+      "title": "E2 Consent given, mobile, Final Day",
+      "w": 390,
+      "x": 3510,
+      "y": 1580
+    },
+    "E2_Consent_wd_m.dc.html": {
+      "h": 1200,
+      "page": "final",
+      "title": "E2 Consent withdrawn, mobile, Final Day",
+      "w": 390,
+      "x": 3980,
+      "y": 1580
+    },
+    "E2_Sessions.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "page": "final",
+      "title": "E2 Informant sessions, owner, Final Day",
+      "w": 1440,
+      "x": 0,
+      "y": 1580
+    },
+    "E3_Funding.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "page": "final",
+      "title": "E3 Funding goals, owner, Final Day",
+      "w": 1440,
+      "x": 0,
+      "y": 3760
+    },
+    "E3_Pledge.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "final",
+      "title": "E3 Supporter pledge sheet, Final Day",
+      "w": 1440,
+      "x": 1520,
+      "y": 3760
+    },
+    "E3_Pledge_m.dc.html": {
+      "h": 844,
+      "page": "final",
+      "title": "E3 Supporter pledge sheet, mobile, Final Day",
+      "w": 390,
+      "x": 3040,
+      "y": 3760
+    },
+    "F1_Domains.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "F1 Campus domains",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "F1_Domains_remove.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "F1 Remove domain confirm",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "F2_Audit.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "page": "admin",
+      "title": "F2 Audit log",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "G1_Notifications.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "G1 Notifications dropdown, desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 1380
+    },
+    "G1_Notifications_m.dc.html": {
+      "h": 1300,
+      "page": "admin",
+      "title": "G1 Notifications, mobile",
+      "w": 390,
+      "x": 1520,
+      "y": 1380
+    },
+    "G2_Explore_empty.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "G2 Explore, empty",
+      "w": 1440,
+      "x": 0,
+      "y": 2860
+    },
+    "G2_Explore_error.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "G2 Explore, error",
+      "w": 1440,
+      "x": 3040,
+      "y": 2860
+    },
+    "G2_Explore_loading.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "G2 Explore, loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 2860
+    },
+    "G2_Logbook_empty.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "G2 Logbook, empty",
+      "w": 1440,
+      "x": 0,
+      "y": 4040
+    },
+    "G2_Logbook_error.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "G2 Logbook, error",
+      "w": 1440,
+      "x": 3040,
+      "y": 4040
+    },
+    "G2_Logbook_loading.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "admin",
+      "title": "G2 Logbook, loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 4040
+    },
+    "G2_Queue_empty.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "G2 Verify queue, empty",
+      "w": 1440,
+      "x": 0,
+      "y": 5220
+    },
+    "G2_Queue_error.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "G2 Verify queue, error",
+      "w": 1440,
+      "x": 3040,
+      "y": 5220
+    },
+    "G2_Queue_loading.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "G2 Verify queue, loading",
+      "w": 1440,
+      "x": 1520,
+      "y": 5220
+    },
+    "G3_Error.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "G3 404 page",
+      "w": 1440,
+      "x": 0,
+      "y": 6300
+    },
+    "G3_Error_perm.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "admin",
+      "title": "G3 No permission",
+      "w": 1440,
+      "x": 1520,
+      "y": 6300
+    },
+    "Main.dc.html": {
+      "h": 5200,
+      "page": "ds",
+      "title": "00 Design system sheet",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "NotifList.dc.html": {
+      "h": 640,
+      "page": "ds",
+      "title": "Component: notification list",
+      "w": 400,
+      "x": 2112,
+      "y": 5624
+    },
+    "ProjectBody.dc.html": {
+      "h": 1800,
+      "page": "ds",
+      "title": "Component: project page body",
+      "w": 1192,
+      "x": 0,
+      "y": 5624
+    },
+    "PubBar.dc.html": {
+      "h": 64,
+      "page": "ds",
+      "title": "Component: public top bar",
+      "w": 1440,
+      "x": 1272,
+      "y": 5380
+    },
+    "Sidebar.dc.html": {
+      "h": 960,
+      "page": "ds",
+      "title": "Component: sidebar",
+      "w": 248,
+      "x": 1520,
+      "y": 0
+    },
+    "TabBar.dc.html": {
+      "h": 64,
+      "page": "ds",
+      "title": "Component: mobile tab bar",
+      "w": 390,
+      "x": 1848,
+      "y": 0
+    },
+    "TopBar.dc.html": {
+      "h": 64,
+      "page": "ds",
+      "title": "Component: top bar",
+      "w": 1192,
+      "x": 0,
+      "y": 5380
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-26T13:42:02Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "ds",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t_ds",
+    "t_public",
+    "t_signin",
+    "t_student",
+    "t_owner",
+    "t_final",
+    "t_admin",
+    "proto"
+  ],
+  "notes": {
+    "proto": {
+      "fill": "blue",
+      "page": "owner",
+      "text": "Clickable prototype (section 8): press Play on D3 in the Project owner page. Path: D3 → C2 → C3 → C4 → D4 → D5 → C6 → C7 → D6 → C8 → A3 → A4 → A5.",
+      "w": 420,
+      "x": -560,
+      "y": 0
+    },
+    "t_admin": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "admin",
+      "text": "PaperHouse: F Admin and G System",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_ds": {
+      "kind": "title1",
+      "maxW": 2712,
+      "page": "ds",
+      "text": "PaperHouse: Design system",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_final": {
+      "kind": "title1",
+      "maxW": 4370,
+      "page": "final",
+      "text": "PaperHouse: E Final Day features",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_owner": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "owner",
+      "text": "PaperHouse: D Project owner",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_public": {
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "public",
+      "text": "PaperHouse: A Public",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_signin": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "signin",
+      "text": "PaperHouse: B Sign in and onboarding",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_student": {
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "student",
+      "text": "PaperHouse: C Student",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Sidebar.dc.html",
+    "TabBar.dc.html",
+    "TopBar.dc.html",
+    "PubBar.dc.html",
+    "ProjectBody.dc.html",
+    "AgreementDoc.dc.html",
+    "NotifList.dc.html",
+    "A1_Landing.dc.html",
+    "A1_Landing_m.dc.html",
+    "A1_Landing_v1.dc.html",
+    "A1_Landing_v1_m.dc.html",
+    "A2_Project.dc.html",
+    "A2_Project_m.dc.html",
+    "A3_Portfolio.dc.html",
+    "A3_Portfolio_m.dc.html",
+    "A3_Portfolio_print.dc.html",
+    "A4_Verify_valid.dc.html",
+    "A4_Verify_valid_m.dc.html",
+    "A5_Verify.dc.html",
+    "A5_Verify_m.dc.html",
+    "A5_Verify_revoked.dc.html",
+    "A5_Verify_revoked_m.dc.html",
+    "B1_Signin.dc.html",
+    "B1_Signin_m.dc.html",
+    "B2_Domain.dc.html",
+    "B2_Domain_m.dc.html",
+    "B3_Onboarding.dc.html",
+    "B3_Onboarding_2.dc.html",
+    "B3_Onboarding_3.dc.html",
+    "B3_Onboarding_m.dc.html",
+    "B3_Onboarding_2_m.dc.html",
+    "B3_Onboarding_3_m.dc.html",
+    "C1_Home.dc.html",
+    "C1_Home_m.dc.html",
+    "C2_Explore.dc.html",
+    "C2_Explore_m.dc.html",
+    "C2_Explore_none.dc.html",
+    "C3_Project.dc.html",
+    "C3_Project_m.dc.html",
+    "C4_Apply.dc.html",
+    "C4_Apply_m.dc.html",
+    "C4_Apply_done.dc.html",
+    "C4_Apply_done_m.dc.html",
+    "C5_Applications.dc.html",
+    "C5_Applications_m.dc.html",
+    "C6_Agreement.dc.html",
+    "C6_Agreement_m.dc.html",
+    "C7_Logbook.dc.html",
+    "C7_Logbook_m.dc.html",
+    "C8_Portfolio.dc.html",
+    "C8_Portfolio_m.dc.html",
+    "C8_Portfolio_revoke.dc.html",
+    "C8_Portfolio_revoke_m.dc.html",
+    "C9_Profile.dc.html",
+    "C9_Profile_m.dc.html",
+    "D1_Home.dc.html",
+    "D2_Projects.dc.html",
+    "D3_Post.dc.html",
+    "D4_Applicants.dc.html",
+    "D5_Builder.dc.html",
+    "D6_Verify.dc.html",
+    "D6_Verify_empty.dc.html",
+    "E1_Paste.dc.html",
+    "E1_Paste_error.dc.html",
+    "E2_Sessions.dc.html",
+    "E2_Consent.dc.html",
+    "E2_Consent_m.dc.html",
+    "E2_Consent_ok_m.dc.html",
+    "E2_Consent_wd_m.dc.html",
+    "E3_Funding.dc.html",
+    "E3_Pledge.dc.html",
+    "E3_Pledge_m.dc.html",
+    "F1_Domains.dc.html",
+    "F1_Domains_remove.dc.html",
+    "F2_Audit.dc.html",
+    "G1_Notifications.dc.html",
+    "G1_Notifications_m.dc.html",
+    "G2_Explore_empty.dc.html",
+    "G2_Explore_loading.dc.html",
+    "G2_Explore_error.dc.html",
+    "G2_Logbook_empty.dc.html",
+    "G2_Logbook_loading.dc.html",
+    "G2_Logbook_error.dc.html",
+    "G2_Queue_empty.dc.html",
+    "G2_Queue_loading.dc.html",
+    "G2_Queue_error.dc.html",
+    "G3_Error.dc.html",
+    "G3_Error_perm.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "ds",
+      "name": "Design system"
+    },
+    {
+      "id": "public",
+      "name": "A Public"
+    },
+    {
+      "id": "signin",
+      "name": "B Sign in and onboarding"
+    },
+    {
+      "id": "student",
+      "name": "C Student"
+    },
+    {
+      "id": "owner",
+      "name": "D Project owner"
+    },
+    {
+      "id": "final",
+      "name": "E Final Day features"
+    },
+    {
+      "id": "admin",
+      "name": "F Admin and G System"
+    }
+  ],
+  "title": "PaperHouse UI"
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Informant consent, Final Day</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<dc-import name="PubBar" signin="{{ false }}" hint-size="100%,64px"></dc-import>
+<main style="max-width: 680px; margin: 0 auto; padding: 32px 16px 64px" class="stack g24">
+<div class="stack g8"><span class="tagfd" style="align-self: flex-start"><span class="i i-16 i-sparkles" aria-hidden="true"></span>Final Day · F8</span><span class="t-sm muted">Mapping student commuting patterns in Greater Jakarta · Dr. Rina Kartika</span><h1 class="t-h1">An interview about your commute</h1><span class="muted">45 minutes · Commute routes and transfers</span></div>
+
+<sc-if value="{{ isForm }}" hint-placeholder-val="{{ true }}">
+<div class="stack g16">
+<section class="card stack g16" aria-label="Consent information">
+<div class="row g12 top-a"><span class="i i-compass blue" aria-hidden="true"></span><div class="stack g4"><h2 class="t-sm w6 ink" style="font-size: 16px">Why we are asking</h2><p class="t-sm">We want to understand how students get to campus, so the faculty can plan shuttle routes and class start times.</p></div></div>
+<div class="hr"></div>
+<div class="row g12 top-a"><span class="i i-notebook-pen blue" aria-hidden="true"></span><div class="stack g4"><h2 class="t-sm w6 ink" style="font-size: 16px">What we record</h2><ul class="t-sm stack g4" style="margin: 0; padding-left: 18px"><li>Your answers, as written notes</li><li>Audio, only if you say yes at the start</li><li>Your study program and the area you travel from</li></ul><p class="t-sm muted">Your name is not in the notes. You get a code such as INF-08.</p></div></div>
+<div class="hr"></div>
+<div class="row g12 top-a"><span class="i i-clock blue" aria-hidden="true"></span><div class="stack g4"><h2 class="t-sm w6 ink" style="font-size: 16px">How long we keep it</h2><p class="t-sm">Until 31 Mar 2027, then deleted. Only the research team can see the notes.</p></div></div>
+<div class="hr"></div>
+<div class="row g12 top-a"><span class="i i-shield-check blue" aria-hidden="true"></span><div class="stack g4"><h2 class="t-sm w6 ink" style="font-size: 16px">Your rights</h2><p class="t-sm">Skip any question. Stop at any time. Withdraw later from this page, and we delete your notes within 7 days. Saying no has no effect on your grades.</p></div></div>
+</section>
+<section class="card-flat row g12" style="background: #F7F8FA" aria-label="Locked details"><span class="i i-lock muted" aria-hidden="true"></span><span class="t-sm muted">Time, place and contact appear after you agree.</span></section>
+<label class="chk card-flat" style="padding: 16px"><input type="checkbox" checked="{{ checked }}" onChange="{{ toggle }}"><span>I have read this and I agree to take part. I know I can withdraw at any time.</span></label>
+<button class="btn btn-primary btn-lg btn-block" disabled="{{ notChecked }}" onClick="{{ agree }}"><span class="i i-shield-check" aria-hidden="true"></span>I agree</button>
+<span class="t-cap muted" style="text-align: center">We record the time you agree and the consent version (v1.2).</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAgreed }}" hint-placeholder-val="{{ false }}">
+<div class="stack g16">
+<div class="alert al-ok"><span class="i i-circle-check" aria-hidden="true"></span><div class="stack g4"><span class="w6">Thank you. Your consent is recorded.</span><span>23 Oct 2026, 15:20 WIB · consent v1.2 · your code <span class="mono">INF-08</span></span></div></div>
+<section class="rec stack g12" aria-labelledby="dt">
+<h2 id="dt" class="t-h3">Your session</h2>
+<div class="row g12"><span class="i i-calendar-days blue" aria-hidden="true"></span><span class="t-sm"><span class="w6">Thu 30 Oct 2026</span>, 10:00 to 10:45 WIB</span></div>
+<div class="row g12"><span class="i i-map-pin blue" aria-hidden="true"></span><span class="t-sm">Room 3.12, Faculty of Computing, Universitas Demo Nusantara</span></div>
+<div class="row g12"><span class="i i-mail blue" aria-hidden="true"></span><span class="t-sm">Dr. Rina Kartika · <span class="mono">rina.kartika@demo.ac.id</span></span></div>
+<button class="btn btn-secondary" style="align-self: flex-start"><span class="i i-calendar-days" aria-hidden="true"></span>Add to calendar</button>
+</section>
+<section class="card-flat stack g12"><h2 class="t-h3">Changed your mind?</h2><p class="t-sm muted">You can withdraw at any time, before or after the interview. We delete your notes within 7 days.</p><button class="btn btn-danger" style="align-self: flex-start" onClick="{{ withdraw }}"><span class="i i-user-round-x" aria-hidden="true"></span>Withdraw consent</button></section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isWithdrawn }}" hint-placeholder-val="{{ false }}">
+<section class="card stack g12" style="align-items: center; text-align: center; padding: 40px 24px">
+<div class="empty-ic"><span class="i i-24 i-user-round-x" aria-hidden="true"></span></div>
+<span class="badge b-withdrawn"><span class="i i-user-round-x" aria-hidden="true"></span>Withdrawn</span>
+<h2 class="t-h2">You have withdrawn</h2>
+<p class="t-sm muted" style="max-width: 420px">Withdrawn on 24 Oct 2026, 08:05 WIB. Your session is cancelled and your notes will be deleted by 31 Oct 2026. Thank you for considering it.</p>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["form","agreed","withdrawn"],"default":"form"},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const v = st.v ?? (this.props.view ?? 'form');
+    const checked = st.c ?? false;
+    return {
+      isForm: v === 'form', isAgreed: v === 'agreed', isWithdrawn: v === 'withdrawn',
+      checked, notChecked: !checked,
+      toggle: () => this.setState({ c: !checked }),
+      agree: () => this.setState({ v: 'agreed' }), withdraw: () => this.setState({ v: 'withdrawn' })
+    };
+  }
+}
+</script>
+</body>
+</html>

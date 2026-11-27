@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My projects</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="owner" active="projects" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="owner" title="My projects" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><h1 class="t-h1">My projects</h1><span class="muted">4 projects · 1 open, 1 ongoing, 1 draft, 1 closed</span></div><a class="btn btn-primary" href="D3_Post.dc.html"><span class="i i-plus" aria-hidden="true"></span>New project</a></div>
+<div class="row between wrap g12">
+<div class="filters"><span class="pill is-on">All <span class="muted">4</span></span><span class="pill">Draft</span><span class="pill">Open</span><span class="pill">Ongoing</span><span class="pill">Closed</span></div>
+<div class="seg" role="group" aria-label="View"><button class="{{ tCls }}" onClick="{{ showTable }}"><span class="i i-16 i-list" aria-hidden="true"></span>Table</button><button class="{{ cCls }}" onClick="{{ showCards }}"><span class="i i-16 i-layout-grid" aria-hidden="true"></span>Cards</button></div>
+</div>
+<sc-if value="{{ table }}" hint-placeholder-val="{{ true }}">
+<div class="tbl-box"><table class="tbl"><thead><tr><th>Project</th><th>Status</th><th class="num-c">Needs</th><th class="num-c">Applicants</th><th>Period</th><th>Updated</th><th><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Actions</span></th></tr></thead><tbody>
+<tr><td><a href="A2_Project.dc.html" class="w5">Mapping student commuting patterns in Greater Jakarta</a></td><td><span class="badge b-open"><span class="i i-circle-check" aria-hidden="true"></span>Open</span></td><td class="num-c">4</td><td class="num-c">12</td><td>1 Sep to 27 Oct 2026</td><td class="muted">22 Oct 2026</td><td><button class="iconbtn" aria-label="More actions"><span class="i i-ellipsis" aria-hidden="true"></span></button></td></tr>
+<tr><td class="w5">Peer tutoring attendance patterns</td><td><span class="badge b-ongoing"><span class="i i-refresh-cw" aria-hidden="true"></span>Ongoing</span></td><td class="num-c">1</td><td class="num-c">3</td><td>15 Sep to 15 Dec 2026</td><td class="muted">19 Oct 2026</td><td><button class="iconbtn" aria-label="More actions"><span class="i i-ellipsis" aria-hidden="true"></span></button></td></tr>
+<tr><td class="w5">Wayfinding for first-year students</td><td><span class="badge b-draft"><span class="i i-file-pen" aria-hidden="true"></span>Draft</span></td><td class="num-c">2</td><td class="num-c muted">0</td><td class="muted">Not set</td><td class="muted">20 Oct 2026</td><td><a class="btn btn-secondary btn-sm" href="D3_Post.dc.html">Continue</a></td></tr>
+<tr><td class="w5">Library seat usage survey</td><td><span class="badge b-closed"><span class="i i-history" aria-hidden="true"></span>Closed</span></td><td class="num-c">2</td><td class="num-c">9</td><td>2 Feb to 24 Apr 2026</td><td class="muted">30 Apr 2026</td><td><button class="iconbtn" aria-label="More actions"><span class="i i-ellipsis" aria-hidden="true"></span></button></td></tr>
+</tbody></table></div>
+</sc-if>
+<sc-if value="{{ cards }}" hint-placeholder-val="{{ false }}">
+<div class="grid2">
+<article class="rec stack g12"><span class="badge b-open" style="align-self: flex-start"><span class="i i-circle-check" aria-hidden="true"></span>Open</span><h2 class="t-h3">Mapping student commuting patterns in Greater Jakarta</h2><span class="t-sm muted">4 needs · 12 applicants · 1 Sep to 27 Oct 2026</span><div class="bar"><i style="width: 60%"></i></div><span class="t-cap muted">Funding 60% (simulated)</span></article>
+<article class="rec stack g12"><span class="badge b-ongoing" style="align-self: flex-start"><span class="i i-refresh-cw" aria-hidden="true"></span>Ongoing</span><h2 class="t-h3">Peer tutoring attendance patterns</h2><span class="t-sm muted">1 need · 3 applicants · 15 Sep to 15 Dec 2026</span></article>
+<article class="rec stack g12"><span class="badge b-draft" style="align-self: flex-start"><span class="i i-file-pen" aria-hidden="true"></span>Draft</span><h2 class="t-h3">Wayfinding for first-year students</h2><span class="t-sm muted">2 needs · not published</span><a class="btn btn-secondary btn-sm" href="D3_Post.dc.html" style="align-self: flex-start">Continue</a></article>
+<article class="rec stack g12"><span class="badge b-closed" style="align-self: flex-start"><span class="i i-history" aria-hidden="true"></span>Closed</span><h2 class="t-h3">Library seat usage survey</h2><span class="t-sm muted">2 needs · 9 applicants · 2 Feb to 24 Apr 2026</span></article>
+</div>
+</sc-if>
+<div class="pager"><span>Showing 1 to 4 of 4</span><div class="pager-n"><span class="is-on">1</span></div></div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = !!(this.state && this.state.c);
+    return { table: !c, cards: c, tCls: c ? '' : 'is-on', cCls: c ? 'is-on' : '', showTable: () => this.setState({ c: false }), showCards: () => this.setState({ c: true }) };
+  }
+}
+</script>
+</body>
+</html>

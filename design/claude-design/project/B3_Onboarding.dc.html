@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up your PaperHouse account</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph" style="min-height: 844px">
+<header style="background: #FFFFFF; border-bottom: 1px solid #DADCE0"><div class="container row between" style="height: 64px"><span class="brand" style="color: #021B57"><img src="/_blob/2afe8dc340536a8c2de1921cac5c4f08" alt="">PaperHouse</span><span class="t-sm muted">Step {{ step }} of 3</span></div></header>
+<main style="max-width: 720px; margin: 0 auto; padding: 40px 16px 64px" class="stack g24">
+<div class="steps" aria-label="Progress">
+<div class="{{ s1 }}"><span class="step-n">1</span><span class="step-t">Choose role</span></div><div class="{{ l1 }}"></div>
+<div class="{{ s2 }}"><span class="step-n">2</span><span class="step-t">Profile</span></div><div class="{{ l2 }}"></div>
+<div class="{{ s3 }}"><span class="step-n">3</span><span class="step-t">Privacy</span></div>
+</div>
+
+<sc-if value="{{ is1 }}" hint-placeholder-val="{{ true }}">
+<section class="card stack g24">
+<div class="stack g8"><h1 class="t-h2">How will you use PaperHouse?</h1><p class="t-sm muted">You can switch roles any time from the sidebar. One account can be both.</p></div>
+<fieldset class="stack g12" style="border: 0; margin: 0; padding: 0">
+<legend class="label" style="margin-bottom: 12px">Role</legend>
+<label class="{{ cStu }}" style="display: flex; gap: 16px; align-items: flex-start; cursor: pointer"><input type="radio" name="role" checked="{{ rStu }}" onChange="{{ pickStu }}" style="width: 18px; height: 18px; margin-top: 4px; accent-color: #014CD8"><span class="i i-24 i-graduation-cap blue" aria-hidden="true"></span><span class="stack"><span class="t-body w6 ink">Student</span><span class="t-sm muted">Find research roles, log your work, share a verified portfolio.</span></span></label>
+<label class="{{ cOwn }}" style="display: flex; gap: 16px; align-items: flex-start; cursor: pointer"><input type="radio" name="role" checked="{{ rOwn }}" onChange="{{ pickOwn }}" style="width: 18px; height: 18px; margin-top: 4px; accent-color: #014CD8"><span class="i i-24 i-briefcase-business blue" aria-hidden="true"></span><span class="stack"><span class="t-body w6 ink">Project owner</span><span class="t-sm muted">Lecturer or student research lead. Post needs, choose applicants, verify logs.</span></span></label>
+<label class="{{ cBoth }}" style="display: flex; gap: 16px; align-items: flex-start; cursor: pointer"><input type="radio" name="role" checked="{{ rBoth }}" onChange="{{ pickBoth }}" style="width: 18px; height: 18px; margin-top: 4px; accent-color: #014CD8"><span class="i i-24 i-users blue" aria-hidden="true"></span><span class="stack"><span class="t-body w6 ink">Both</span><span class="t-sm muted">For example, a student who leads their own project and assists on another.</span></span></label>
+</fieldset>
+</section>
+</sc-if>
+
+<sc-if value="{{ is2 }}" hint-placeholder-val="{{ false }}">
+<section class="card stack g24">
+<div class="stack g8"><h1 class="t-h2">Your profile</h1><p class="t-sm muted">Owners see this when you apply. You can edit it later.</p></div>
+<div class="grid2" style="gap: 16px">
+<div class="field"><label class="label" for="ob1">Full name</label><input id="ob1" class="input" value="Nadia Putri"><span class="hint">From your Google account</span></div>
+<div class="field"><label class="label" for="ob2">Campus email</label><input id="ob2" class="input" disabled value="nadia.putri@student.demo.ac.id"></div>
+<div class="field"><label class="label" for="ob3">Study program</label><select id="ob3" class="input"><option>Information Systems</option><option>Computer Science</option></select></div>
+<div class="field"><label class="label" for="ob4">Semester</label><select id="ob4" class="input"><option>Semester 5</option></select></div>
+</div>
+<div class="field"><label class="label" for="ob5">Skills</label><div class="tagbox"><span class="tag">Python<button aria-label="Remove Python"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Survey design<button aria-label="Remove survey design"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Data cleaning<button aria-label="Remove data cleaning"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><span class="tag">Figma<button aria-label="Remove Figma"><span class="i i-16 i-x" aria-hidden="true"></span></button></span><input id="ob5" placeholder="Add a skill"></div><span class="hint">We use skills to match you with needs. Add up to 12.</span></div>
+<div class="field"><label class="label" for="ob6">Short bio (optional)</label><textarea id="ob6" class="input" style="min-height: 88px">Information Systems student interested in urban mobility data.</textarea><span class="counter">62 / 280</span></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ is3 }}" hint-placeholder-val="{{ false }}">
+<section class="card stack g24">
+<div class="stack g8"><h1 class="t-h2">Privacy</h1><p class="t-sm muted">Your portfolio is private by default. Nothing becomes public until you share a link.</p></div>
+<label class="row g16 between" style="border: 1px solid #DADCE0; border-radius: 12px; padding: 16px; cursor: pointer"><span class="stack"><span class="t-body w6 ink">Public portfolio</span><span class="t-sm muted">Off. You can turn it on from Portfolio when you have verified entries.</span></span><input type="checkbox" class="switch" aria-label="Public portfolio"></label>
+<div class="grid2" style="gap: 16px">
+<div class="stack g8 panel-info" style="background: #E6F4EA; border-color: #CEEAD6"><span class="row g8 t-sm w6" style="color: #0D652D"><span class="i i-globe" aria-hidden="true"></span>Public when you share</span><ul class="t-sm stack g4" style="margin: 0; padding-left: 18px"><li>Name, program and semester</li><li>Verified entries you choose</li><li>CRediT roles and hours</li><li>The verifying lecturer</li></ul></div>
+<div class="stack g8 panel-info" style="background: #F1F3F4; border-color: #DADCE0"><span class="row g8 t-sm w6"><span class="i i-lock" aria-hidden="true"></span>Never public</span><ul class="t-sm stack g4" style="margin: 0; padding-left: 18px"><li>Email and Google account</li><li>Motivation letters and CV</li><li>Pending or returned entries</li><li>Informant consent records</li></ul></div>
+</div>
+<label class="chk"><input type="checkbox" checked>I understand that verified entries are signed, and later edits show as a new version.</label>
+</section>
+</sc-if>
+
+<div class="row between">
+<sc-if value="{{ hasBack }}" hint-placeholder-val="{{ false }}"><button class="btn btn-tertiary" onClick="{{ back }}"><span class="i i-arrow-left" aria-hidden="true"></span>Back</button></sc-if>
+<sc-if value="{{ noBack }}" hint-placeholder-val="{{ true }}"><span></span></sc-if>
+<sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}"><button class="btn btn-primary" onClick="{{ next }}">Continue<span class="i i-arrow-right" aria-hidden="true"></span></button></sc-if>
+<sc-if value="{{ is3 }}" hint-placeholder-val="{{ false }}"><a class="btn btn-primary" href="C1_Home.dc.html"><span class="i i-check" aria-hidden="true"></span>Finish setup</a></sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["1","2","3"],"default":"1"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const step = st.step ?? Number(this.props.view ?? 1);
+    const role = st.role ?? 'student';
+    const go = (n) => () => this.setState({ step: n });
+    const sc = (n) => n < step ? 'step is-done' : n === step ? 'step is-cur' : 'step';
+    const card = (r) => role === r ? 'card-flat is-on' : 'card-flat';
+    const sel = 'border: 1px solid #014CD8';
+    return {
+      step, is1: step === 1, is2: step === 2, is3: step === 3,
+      s1: sc(1), s2: sc(2), s3: sc(3), l1: step > 1 ? 'step-line is-done' : 'step-line', l2: step > 2 ? 'step-line is-done' : 'step-line',
+      hasBack: step > 1, noBack: step === 1, notLast: step < 3,
+      next: go(Math.min(3, step + 1)), back: go(Math.max(1, step - 1)),
+      rStu: role === 'student', rOwn: role === 'owner', rBoth: role === 'both',
+      cStu: role === 'student' ? 'card-flat panel-info' : 'card-flat', cOwn: role === 'owner' ? 'card-flat panel-info' : 'card-flat', cBoth: role === 'both' ? 'card-flat panel-info' : 'card-flat',
+      pickStu: () => this.setState({ role: 'student' }), pickOwn: () => this.setState({ role: 'owner' }), pickBoth: () => this.setState({ role: 'both' })
+    };
+  }
+}
+</script>
+</body>
+</html>

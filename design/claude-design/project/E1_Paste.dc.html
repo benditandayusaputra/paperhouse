@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paste to post, Final Day</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="owner" active="projects" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="owner" title="Paste to post" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g8"><span class="tagfd" style="align-self: flex-start"><span class="i i-16 i-sparkles" aria-hidden="true"></span>Final Day · F7</span><h1 class="t-h1">Paste to post</h1><span class="muted">Turn a recruitment message into a need. You check every field before it goes live.</span></div><a class="btn btn-tertiary" href="D3_Post.dc.html"><span class="i i-arrow-left" aria-hidden="true"></span>Back to the form</a></div>
+<div class="split-even">
+<section class="card stack g16" aria-labelledby="src">
+<h2 id="src" class="t-h3">Your message</h2>
+<div class="field"><label class="label" for="wa">Paste the recruitment message you already sent on WhatsApp</label><textarea id="wa" class="input" style="min-height: 260px; white-space: pre-line">{{ msg }}</textarea><div class="row between"><span class="hint">We only send this text to Gemini to draft fields. Names of informants are removed first.</span><span class="counter">{{ chars }} / 2000</span></div></div>
+<button class="btn btn-primary" style="align-self: flex-start"><span class="i i-sparkles" aria-hidden="true"></span>Draft with AI</button>
+<div class="alert al-info"><span class="i i-info" aria-hidden="true"></span><span>AI-drafted fields are marked in purple. Nothing is published until you confirm each one.</span></div>
+</section>
+<section class="card stack g16" aria-labelledby="dr">
+<div class="row between wrap g8"><h2 id="dr" class="t-h3">Drafted need</h2><span class="badge b-ai"><span class="i i-sparkles" aria-hidden="true"></span>Drafted by Gemini</span></div>
+<sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><div class="alert al-bad"><span class="i i-triangle-alert" aria-hidden="true"></span><div class="stack g4"><span class="w6">The message has no hours</span><span>Add hours per week below, or add them to the message and draft again.</span></div></div></sc-if>
+<div class="field ai-ok"><div class="row between"><span class="label">Need type</span><span class="row g4 t-cap okc"><span class="i i-16 i-circle-check" aria-hidden="true"></span>Confirmed</span></div><select class="input" aria-label="Need type"><option>Assistant</option></select></div>
+<div class="field ai-ok"><div class="row between"><label class="label" for="e1t">Role title</label><span class="row g4 t-cap okc"><span class="i i-16 i-circle-check" aria-hidden="true"></span>Confirmed</span></div><input id="e1t" class="input" value="Research assistant, data collection"></div>
+<div class="field ai-field"><div class="row between"><span class="label">CRediT roles</span><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check this</span></div><div class="tagbox" style="border-color: #9334E6; background: #FCF8FF"><span class="tag">Investigation</span><span class="tag">Data curation</span></div><div class="row between"><span class="hint">From "survei dan wawancara" and "rapikan data".</span><button class="btn btn-tertiary btn-sm"><span class="i i-check" aria-hidden="true"></span>Confirm</button></div></div>
+<div class="field ai-field"><div class="row between"><label class="label" for="e1s">Skills</label><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check this</span></div><input id="e1s" class="input" value="Survey design, Google Sheets, Python basics"><div class="row" style="justify-content: flex-end"><button class="btn btn-tertiary btn-sm"><span class="i i-check" aria-hidden="true"></span>Confirm</button></div></div>
+<div class="grid3" style="gap: 12px">
+<div class="{{ hoursCls }}"><div class="row between"><label class="label" for="e1h">Hours/week</label><sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check</span></sc-if></div><input id="e1h" class="{{ hoursInput }}" value="{{ hours }}" placeholder="Hours"><sc-if value="{{ err }}" hint-placeholder-val="{{ false }}"><span class="err"><span class="i i-circle-x" aria-hidden="true"></span>Required</span></sc-if></div>
+<div class="field ai-field"><div class="row between"><label class="label" for="e1d">Duration</label><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check</span></div><input id="e1d" class="input" value="8 weeks"></div>
+<div class="field ai-field"><div class="row between"><label class="label" for="e1n">Slots</label><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check</span></div><input id="e1n" class="input" value="2"></div>
+</div>
+<div class="grid2" style="gap: 12px">
+<div class="field ai-field"><div class="row between"><label class="label" for="e1a">Apply by</label><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check</span></div><input id="e1a" class="input" value="29 Aug 2026"></div>
+<div class="field ai-field"><div class="row between"><label class="label" for="e1b">Starts</label><span class="ai-mark"><span class="i i-sparkles" aria-hidden="true"></span>Check</span></div><input id="e1b" class="input" value="1 Sep 2026"></div>
+</div>
+<div class="hr"></div>
+<div class="row between wrap g12"><span class="t-sm muted">2 of 9 fields confirmed</span><div class="row g8"><button class="btn btn-secondary">Confirm all I checked</button><button class="btn btn-primary" disabled>Publish</button></div></div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","error"],"default":"default"},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const e = (this.props.view ?? 'default') === 'error';
+    const msg = e
+      ? 'Dicari 2 asisten riset untuk proyek pemetaan pola komuter mahasiswa Jabodetabek.\nTugas: survei dan wawancara, rapikan data di Google Sheets. Lebih baik kalau bisa Python dasar.\n8 minggu, mulai 1 September. Daftar sebelum 29 Agustus.\nHubungi Bu Rina.'
+      : 'Dicari 2 asisten riset untuk proyek pemetaan pola komuter mahasiswa Jabodetabek.\nTugas: survei dan wawancara, rapikan data di Google Sheets. Lebih baik kalau bisa Python dasar.\n6 jam per minggu, 8 minggu, mulai 1 September. Daftar sebelum 29 Agustus.\nHubungi Bu Rina.';
+    return { msg, chars: msg.length, err: e, ok: !e, hours: e ? '' : '6 h', hoursCls: e ? 'field' : 'field ai-field', hoursInput: e ? 'input is-error' : 'input' };
+  }
+}
+</script>
+</body>
+</html>

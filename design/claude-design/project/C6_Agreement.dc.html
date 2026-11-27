@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review and approve your Research Agreement</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="agreements" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Agreement" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><h1 class="t-h1">Research Agreement</h1><span class="muted">Read it carefully. Your roles here are what your portfolio will show.</span></div><span class="{{ topBadge }}"><span class="{{ topIcon }}" aria-hidden="true"></span>{{ topText }}</span></div>
+<sc-if value="{{ approved }}" hint-placeholder-val="{{ false }}"><div class="alert al-ok"><span class="i i-circle-check" aria-hidden="true"></span><div class="grow">Both sides approved version 2. Your first weekly log is due Friday, 4 Sep 2026.</div><a class="btn btn-primary btn-sm" href="C7_Logbook.dc.html"><span class="i i-notebook-pen" aria-hidden="true"></span>Open logbook</a></div></sc-if>
+<div class="split" style="grid-template-columns: minmax(0, 1fr) 340px">
+<dc-import name="AgreementDoc" status="{{ docStatus }}" hint-size="100%,1200px"></dc-import>
+<aside class="stack g16">
+<section class="card stack g16" aria-labelledby="ap">
+<h2 id="ap" class="t-h3">Approval</h2>
+<div class="row between"><div class="row g8"><span class="avatar">RK</span><span class="t-sm">Dr. Rina Kartika</span></div><span class="badge b-verified"><span class="i i-circle-check" aria-hidden="true"></span>Approved</span></div>
+<div class="row between"><div class="row g8"><span class="avatar">NP</span><span class="t-sm">You</span></div><span class="{{ stuBadge }}"><span class="{{ stuIcon }}" aria-hidden="true"></span>{{ stuText }}</span></div>
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+<div class="stack g8">
+<button class="btn btn-primary btn-block" onClick="{{ approve }}"><span class="i i-signature" aria-hidden="true"></span>Approve version 2</button>
+<button class="btn btn-secondary btn-block"><span class="i i-message-square-text" aria-hidden="true"></span>Request change</button>
+<span class="t-cap muted">Approving records your name and the time. You can still request changes later; that creates version 3.</span>
+</div>
+</sc-if>
+</section>
+<section class="card-flat stack g12" aria-labelledby="wc">
+<div class="row between"><h2 id="wc" class="t-h3">What changed in v2</h2><span class="badge b-info">1 change</span></div>
+<div class="stack g4"><span class="t-cap muted">Weekly hours</span><span class="t-sm"><span class="hl">8 h/week</span> <span class="i i-16 i-arrow-right muted" aria-hidden="true" style="vertical-align: -3px"></span> <span class="hl-new w6">6 h/week</span></span></div>
+<span class="t-sm muted">"Lowered so it fits around midterms." Requested by Nadia Putri on 30 Aug 2026.</span>
+</section>
+<section class="card-flat stack g12" aria-labelledby="vh">
+<h2 id="vh" class="t-h3">Version history</h2>
+<div class="tl">
+<div class="tl-item"><span class="tl-dot is-on"></span><div class="stack"><span class="t-sm w6">Version 2 · 6 h/week</span><span class="t-cap muted">Sent 31 Aug 2026 by Dr. Rina Kartika</span></div></div>
+<div class="tl-item"><span class="tl-dot is-bad"></span><div class="stack"><span class="t-sm w5">Change requested</span><span class="t-cap muted">30 Aug 2026 by you</span></div></div>
+<div class="tl-item"><span class="tl-dot"></span><div class="stack"><span class="t-sm w5 muted">Version 1 · 8 h/week</span><span class="t-cap muted">Sent 30 Aug 2026</span></div></div>
+</div>
+</section>
+</aside>
+</div>
+</main>
+<dc-import name="TabBar" active="more" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["awaiting","approved"],"default":"awaiting"},"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ap = (this.state && this.state.ap) ?? ((this.props.view ?? 'awaiting') === 'approved');
+    return {
+      approved: ap, pending: !ap, docStatus: ap ? 'approved' : 'awaiting',
+      topBadge: ap ? 'badge b-active' : 'badge b-pending', topIcon: ap ? 'i i-handshake' : 'i i-clock', topText: ap ? 'Active' : 'Awaiting your approval',
+      stuBadge: ap ? 'badge b-verified' : 'badge b-pending', stuIcon: ap ? 'i i-circle-check' : 'i i-clock', stuText: ap ? 'Approved' : 'Your turn',
+      approve: () => this.setState({ ap: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

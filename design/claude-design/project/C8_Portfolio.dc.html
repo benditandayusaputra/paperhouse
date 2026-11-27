@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portfolio manager</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="{{ rootCls }}">
+<div class="app">
+<dc-import name="Sidebar" role="student" active="portfolio" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="student" title="Portfolio" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><h1 class="t-h1">Portfolio</h1><span class="muted">Choose what is public, then share one signed link.</span></div><a class="btn btn-secondary" href="A3_Portfolio.dc.html"><span class="i i-external-link" aria-hidden="true"></span>View public portfolio</a></div>
+<div class="split" style="grid-template-columns: minmax(0, 1fr) 400px">
+<div class="stack g24">
+<section class="card stack g16" aria-labelledby="sh">
+<div class="row between wrap g8"><h2 id="sh" class="t-h3">Share</h2><label class="row g8 t-sm w5" style="cursor: pointer"><input type="checkbox" class="switch" checked>Public link on</label></div>
+<div class="field"><label class="label" for="lnk">Your link</label><div class="row g8"><input id="lnk" class="input mono" readonly value="paperhouse.demo/p/nadia-putri-7f3k" style="font-size: 14px"><button class="btn btn-secondary" style="flex: none"><span class="i i-copy" aria-hidden="true"></span>Copy</button></div></div>
+<div class="row g16 top-a wrap">
+<div class="qr" style="width: 128px; height: 128px; flex: none"><img src="/_blob/d9388509f38f8581038e3cc4842bb381" alt="QR code for your portfolio link"></div>
+<div class="stack g8"><span class="t-sm w6">QR code</span><span class="t-sm muted">Add it to your CV or scholarship forms. Scanning it opens the verify page.</span><div class="row g8"><button class="btn btn-secondary btn-sm"><span class="i i-download" aria-hidden="true"></span>PNG</button><button class="btn btn-secondary btn-sm"><span class="i i-download" aria-hidden="true"></span>SVG</button></div></div>
+</div>
+<div class="hr"></div>
+<div class="row between wrap g12"><span class="t-sm muted">Revoking turns the link off. Anyone who opens it will see "Revoked".</span><button class="btn btn-danger btn-sm" onClick="{{ openModal }}"><span class="i i-ban" aria-hidden="true"></span>Revoke link</button></div>
+</section>
+<section class="card stack g16" aria-labelledby="sg">
+<div class="row between wrap g8"><h2 id="sg" class="t-h3">Signature</h2><span class="badge b-verified"><span class="i i-signature" aria-hidden="true"></span>Up to date</span></div>
+<dl class="dl" style="grid-template-columns: 120px minmax(0, 1fr)"><dt>Last signed</dt><dd>28 Oct 2026, 16:42 WIB</dd><dt>Hash</dt><dd class="mono">a3f9...c21e</dd><dt>Covers</dt><dd>6 entries · 36 h</dd></dl>
+<div class="row between wrap g12"><span class="t-sm muted">Re-sign after you change public entries or an entry gets a new version.</span><button class="btn btn-secondary btn-sm"><span class="i i-refresh-cw" aria-hidden="true"></span>Re-sign</button></div>
+</section>
+<section class="card stack g12" aria-labelledby="en">
+<div class="row between"><h2 id="en" class="t-h3">Public entries</h2><span class="t-sm muted">6 of 6 verified</span></div>
+<span class="t-sm muted">Only verified entries appear on your public portfolio.</span>
+<label class="chk" style="padding: 8px 0; border-bottom: 1px solid #DADCE0"><input type="checkbox" checked><span class="grow">Week 1 · Drafted survey questions and pilot-tested them</span><span class="t-sm w6">6 h</span></label>
+<label class="chk" style="padding: 8px 0; border-bottom: 1px solid #DADCE0"><input type="checkbox" checked><span class="grow">Week 2 · Set up GPS loggers and recruited 12 informants</span><span class="t-sm w6">6 h</span></label>
+<label class="chk" style="padding: 8px 0; border-bottom: 1px solid #DADCE0"><input type="checkbox" checked><span class="grow">Week 3 · Ran 6 commuter interviews in Depok and Bekasi</span><span class="t-sm w6">6 h</span></label>
+<label class="chk" style="padding: 8px 0; border-bottom: 1px solid #DADCE0"><input type="checkbox" checked><span class="grow">Week 4 · Ran 8 interviews and transcribed field notes</span><span class="t-sm w6">6 h</span></label>
+<label class="chk" style="padding: 8px 0; border-bottom: 1px solid #DADCE0"><input type="checkbox" checked><span class="grow">Week 5 · Cleaned survey wave 1 and wrote the codebook</span><span class="t-sm w6">6 h</span></label>
+<label class="chk" style="padding: 8px 0; border-bottom: 1px solid #DADCE0"><input type="checkbox" checked><span class="grow">Week 6 · Drew route maps for 3 commuting corridors</span><span class="t-sm w6">6 h</span></label>
+<div class="row g10 t-sm muted" style="gap: 10px; padding: 8px 0"><input type="checkbox" disabled aria-label="Week 7 not verified" style="width: 18px; height: 18px; margin: 0"><span class="grow">Week 7 · Returned, not verified yet</span><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span></div>
+<div class="row t-sm muted" style="gap: 10px; padding: 8px 0"><input type="checkbox" disabled aria-label="Week 8 not verified" style="width: 18px; height: 18px; margin: 0"><span class="grow">Week 8 · Pending verification</span><span class="badge b-pending"><span class="i i-clock" aria-hidden="true"></span>Pending</span></div>
+</section>
+</div>
+<aside class="stack g12">
+<span class="t-over">Live preview</span>
+<div class="rec stack g12" style="box-shadow: var(--sh-card)">
+<div class="row between top-a"><div class="stack"><span class="t-h3">Nadia Putri</span><span class="t-sm muted">Information Systems · Semester 5</span></div><div class="seal seal-sm"><div class="seal-paper"><span class="i i-signature" aria-hidden="true"></span></div></div></div>
+<div class="grid3" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><div class="kpi"><span class="t-h3 stat">1</span><span class="t-cap muted">Project</span></div><div class="kpi"><span class="t-h3 stat">36 h</span><span class="t-cap muted">Verified</span></div><div class="kpi"><span class="t-h3 stat">3</span><span class="t-cap muted">Roles</span></div></div>
+<div class="hr"></div>
+<span class="t-sm w6 ink">Mapping student commuting patterns in Greater Jakarta</span>
+<div class="row g8 wrap"><span class="chip"><span class="dot dot-lead"></span>Investigation</span><span class="chip"><span class="dot dot-equal"></span>Data curation</span><span class="chip"><span class="dot dot-sup"></span>Visualization</span></div>
+<span class="t-cap muted">6 entries · Verified by Dr. Rina Kartika</span>
+</div>
+<span class="t-sm muted">This is exactly what a verifier sees. Your email and pending entries never appear.</span>
+</aside>
+</div>
+</main>
+<dc-import name="TabBar" active="portfolio" hint-size="100%,64px"></dc-import>
+</div>
+</div>
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div class="backdrop"></div>
+<div class="modal-wrap"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="rv">
+<div class="row g12"><span class="empty-ic" style="width: 40px; height: 40px; border-radius: 10px; background: #FCE8E6; color: #C5221F"><span class="i i-ban" aria-hidden="true"></span></span><h2 id="rv" class="t-h3">Revoke your portfolio link?</h2></div>
+<p class="t-sm muted">Anyone who opens paperhouse.demo/p/nadia-putri-7f3k or scans its QR code will see "This link was revoked by the student". Your entries stay in your logbook. You can create a new link later; it gets a new QR code.</p>
+<div class="row g8" style="justify-content: flex-end"><button class="btn btn-tertiary" onClick="{{ closeModal }}">Cancel</button><a class="btn btn-danger" href="A5_Verify_revoked.dc.html"><span class="i i-ban" aria-hidden="true"></span>Revoke link</a></div>
+</div></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["default","revoke"],"default":"default"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const m = (this.state && this.state.m) ?? ((this.props.view ?? 'default') === 'revoke');
+    return { modal: m, rootCls: m ? 'vp' : '', openModal: () => this.setState({ m: true }), closeModal: () => this.setState({ m: false }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit log</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph">
+<div class="app">
+<dc-import name="Sidebar" role="admin" active="audit" hint-size="248px,100%"></dc-import>
+<div class="stack" style="min-width: 0">
+<dc-import name="TopBar" role="admin" title="Audit log" hint-size="100%,64px"></dc-import>
+<main class="content">
+<div class="row between wrap g12"><div class="stack g4"><h1 class="t-h1">Audit log</h1><span class="muted">Every verification event, append only. Hashes let you match events to signed records.</span></div><button class="btn btn-secondary"><span class="i i-download" aria-hidden="true"></span>Export CSV</button></div>
+<div class="filters">
+<div class="search" style="max-width: 280px"><span class="i i-search" aria-hidden="true"></span><label for="as" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search record or hash</label><input id="as" class="input" placeholder="Record ID or hash"></div>
+<span class="pill is-on"><span class="i i-16 i-circle-check" aria-hidden="true"></span>Verified</span><span class="pill is-on"><span class="i i-16 i-rotate-ccw" aria-hidden="true"></span>Returned</span><span class="pill is-on"><span class="i i-16 i-signature" aria-hidden="true"></span>Signed</span><span class="pill is-on"><span class="i i-16 i-ban" aria-hidden="true"></span>Revoked</span><span class="pill">Edited</span>
+<span class="pill">Actor: anyone <span class="i i-16 i-chevron-down" aria-hidden="true"></span></span><span class="pill"><span class="i i-16 i-calendar-days" aria-hidden="true"></span>1 Sep to 26 Nov 2026</span>
+</div>
+<div class="tbl-box"><table class="tbl"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Record</th><th>Hash</th></tr></thead><tbody>
+<tr><td class="mono">3 Nov 2026 09:31</td><td>Nadia Putri</td><td><span class="badge b-draft"><span class="i i-file-pen" aria-hidden="true"></span>Edited</span></td><td><span class="mono">PH-REC-0006</span> <span class="muted">week 6, now v2</span></td><td class="mono">71be...0d94</td></tr>
+<tr><td class="mono">28 Oct 2026 16:42</td><td>PaperHouse server</td><td><span class="badge b-active"><span class="i i-signature" aria-hidden="true"></span>Signed</span></td><td><span class="mono">nadia-putri-7f3k</span> <span class="muted">portfolio</span></td><td class="mono">a3f9...c21e</td></tr>
+<tr><td class="mono">21 Oct 2026 14:20</td><td>Dr. Rina Kartika</td><td><span class="badge b-returned"><span class="i i-rotate-ccw" aria-hidden="true"></span>Returned</span></td><td><span class="mono">PH-REC-0007</span> <span class="muted">Nadia Putri, week 7</span></td><td class="mono">9e01...4b6a</td></tr>
+<tr><td class="mono">20 Oct 2026 11:47</td><td>Fajar Pratama</td><td><span class="badge b-revoked"><span class="i i-ban" aria-hidden="true"></span>Revoked</span></td><td><span class="mono">fajar-pratama-2m8q</span> <span class="muted">portfolio link</span></td><td class="mono">3d77...a90f</td></tr>
+<tr><td class="mono">14 Oct 2026 08:12</td><td>Dr. Rina Kartika</td><td><span class="badge b-verified"><span class="i i-circle-check" aria-hidden="true"></span>Verified</span></td><td><span class="mono">PH-REC-0006</span> <span class="muted">Nadia Putri, week 6</span></td><td class="mono">0b4e...7c13</td></tr>
+<tr><td class="mono">7 Oct 2026 10:03</td><td>Dr. Rina Kartika</td><td><span class="badge b-verified"><span class="i i-circle-check" aria-hidden="true"></span>Verified</span></td><td><span class="mono">PH-REC-0005</span> <span class="muted">Nadia Putri, week 5</span></td><td class="mono">e6a2...19bd</td></tr>
+<tr><td class="mono">1 Sep 2026 09:00</td><td>PaperHouse server</td><td><span class="badge b-active"><span class="i i-signature" aria-hidden="true"></span>Signed</span></td><td><span class="mono">PH-AGR-0012</span> <span class="muted">agreement v2</span></td><td class="mono">c8f1...2e05</td></tr>
+</tbody></table></div>
+<div class="pager"><span>Showing 1 to 7 of 64 events</span><div class="pager-n"><a href="#" aria-label="Previous page"><span class="i i-chevron-left" aria-hidden="true"></span></a><span class="is-on">1</span><a href="#">2</a><a href="#">3</a><span>…</span><a href="#">10</a><a href="#" aria-label="Next page"><span class="i i-chevron-right" aria-hidden="true"></span></a></div></div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

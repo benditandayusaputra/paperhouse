@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research Agreement document</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/d7d95f78e330a4ef5163c487bd0155f2">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ph" style="container-type: normal; background: transparent; min-height: 0">
+<article class="doc stack g24" aria-label="Research Agreement">
+<header class="stack g8" style="border-bottom: 2px solid #021B57; padding-bottom: 16px">
+<div class="row between wrap g8"><span class="t-over">Research Agreement</span><span class="mono muted">PH-AGR-0012</span></div>
+<h2 class="t-h2">Mapping student commuting patterns in Greater Jakarta</h2>
+<div class="row g8 wrap"><span class="badge b-info"><span class="i i-history" aria-hidden="true"></span>Version 2</span><span class="t-sm muted">Faculty of Computing, Universitas Demo Nusantara</span></div>
+</header>
+<section class="grid2" style="gap: 16px" aria-label="Parties">
+<div class="stack g4"><span class="t-cap muted">Project owner</span><span class="t-sm w6">Dr. Rina Kartika</span><span class="t-sm muted">Lecturer in Information Systems</span></div>
+<div class="stack g4"><span class="t-cap muted">Student</span><span class="t-sm w6">Nadia Putri</span><span class="t-sm muted">Information Systems, semester 5</span></div>
+</section>
+<section class="stack g12" aria-labelledby="rl">
+<h3 id="rl" class="t-h3">1. Contributor roles (CRediT)</h3>
+<div class="tbl-box"><table class="tbl tbl-m"><thead><tr><th>CRediT role</th><th>Degree</th><th>What it covers</th></tr></thead><tbody>
+<tr><td class="w5">Investigation</td><td><span class="row g8"><span class="dot dot-lead"></span>Lead</span></td><td>Run 20 commuter interviews and hand out GPS loggers</td></tr>
+<tr><td class="w5">Data curation</td><td><span class="row g8"><span class="dot dot-equal"></span>Equal</span></td><td>Clean survey waves and keep the codebook with the owner</td></tr>
+<tr><td class="w5">Visualization</td><td><span class="row g8"><span class="dot dot-sup"></span>Supporting</span></td><td>Help draft route maps and commute time charts</td></tr>
+</tbody></table></div>
+</section>
+<section class="stack g12" aria-labelledby="tm">
+<h3 id="tm" class="t-h3">2. Time and period</h3>
+<dl class="dl"><dt>Weekly hours</dt><dd><span class="w6">6 h/week</span> <span class="hl-new t-cap">Changed in v2, was 8 h/week</span></dd><dt>Period</dt><dd>1 Sep to 27 Oct 2026 (8 weeks)</dd><dt>Logging</dt><dd>One entry per week, due Friday. The owner verifies within 7 days.</dd></dl>
+</section>
+<section class="stack g12" aria-labelledby="rc">
+<h3 id="rc" class="t-h3">3. Recognition</h3>
+<ul class="t-sm stack g4" style="margin: 0; padding-left: 18px"><li>Named in the acknowledgements of all outputs.</li><li>Co-author if the data chapter is published.</li></ul>
+</section>
+<section class="stack g12" aria-labelledby="pv">
+<h3 id="pv" class="t-h3">4. Records and privacy</h3>
+<p class="t-sm">Verified entries are signed by PaperHouse and may appear on the student's public portfolio only if the student chooses. Edits after verification create a new version. Informant data stays with the project owner.</p>
+</section>
+<footer class="grid2" style="gap: 16px; border-top: 1px solid #DADCE0; padding-top: 16px" aria-label="Approvals">
+<div class="stack g8"><span class="t-cap muted">Project owner</span><span class="{{ ownBadge }}"><span class="{{ ownIcon }}" aria-hidden="true"></span>{{ ownText }}</span></div>
+<div class="stack g8"><span class="t-cap muted">Student</span><span class="{{ stuBadge }}"><span class="{{ stuIcon }}" aria-hidden="true"></span>{{ stuText }}</span></div>
+</footer>
+</article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["draft","awaiting","approved"],"default":"awaiting"},"$preview":{"width":760,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.status ?? 'awaiting';
+    const ok = ['badge b-verified', 'i i-circle-check'], wait = ['badge b-pending', 'i i-clock'], dr = ['badge b-draft', 'i i-file-pen'];
+    const own = s === 'draft' ? dr : ok, stu = s === 'approved' ? ok : s === 'draft' ? dr : wait;
+    return {
+      ownBadge: own[0], ownIcon: own[1], ownText: s === 'draft' ? 'Draft, not sent' : 'Approved 31 Aug 2026',
+      stuBadge: stu[0], stuIcon: stu[1], stuText: s === 'approved' ? 'Approved 1 Sep 2026' : s === 'draft' ? 'Not sent yet' : 'Awaiting approval'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -35,7 +35,7 @@ export const consentMain = "mx-auto flex w-full max-w-[680px] flex-col gap-6 px-
 export function ConsentLoading({ label }: { label: string }) {
   const t = useT();
   return (
-    <div aria-busy="true" aria-label={t(label)} className="flex flex-col gap-4">
+    <div role="status" aria-busy="true" aria-label={t(label)} className="flex flex-col gap-4">
       <Skeleton className="h-4 w-64 max-w-full" />
       <Skeleton className="h-10 w-96 max-w-full" />
       <Skeleton className="h-80 w-full rounded-card" />

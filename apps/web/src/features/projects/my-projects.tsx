@@ -16,6 +16,7 @@ import { useT } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange } from "@/lib/format";
+import { publicPreviewHref } from "./owner-project";
 import { useOwnerProjects, type ProjectSummary } from "./queries";
 
 const statuses: { value: ProjectStatus; label: string }[] = [
@@ -57,7 +58,11 @@ function MoreActions({ project }: { project: ProjectSummary }) {
               href: `/owner/projects/${project.id}/edit?step=1`,
               icon: Pencil,
             },
-            { label: t("View public page"), href: `/projects/${project.slug}`, icon: ExternalLink },
+            {
+              label: t("Public preview"),
+              href: publicPreviewHref(project.slug),
+              icon: ExternalLink,
+            },
           ].map(({ label, href, icon: Icon }) => (
             <DropdownMenu.Item key={label} asChild>
               <Link
@@ -109,13 +114,9 @@ function ProjectsTable({ projects }: { projects: ProjectSummary[] }) {
           {projects.map((p) => (
             <tr key={p.id} className="border-t border-border hover:bg-canvas">
               <td className="px-4 py-3 font-medium">
-                {p.status === "draft" ? (
-                  p.title
-                ) : (
-                  <Link href={`/projects/${p.slug}`} className="text-paper-blue hover:underline">
-                    {p.title}
-                  </Link>
-                )}
+                <Link href={`/owner/projects/${p.id}`} className="text-paper-blue hover:underline">
+                  {p.title}
+                </Link>
               </td>
               <td className="px-4 py-3">
                 <ProjectStatusBadge status={p.status} />
@@ -162,13 +163,9 @@ function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
             <ProjectCover title={p.title} url={p.coverUrl} className="aspect-[3/1] w-full" />
             <ProjectStatusBadge status={p.status} />
             <h2 className="text-h3">
-              {p.status === "draft" ? (
-                p.title
-              ) : (
-                <Link href={`/projects/${p.slug}`} className="hover:underline">
-                  {p.title}
-                </Link>
-              )}
+              <Link href={`/owner/projects/${p.id}`} className="hover:underline">
+                {p.title}
+              </Link>
             </h2>
             <span className="text-body-sm text-text-muted">
               {[
@@ -295,7 +292,12 @@ export function MyProjects() {
       </div>
 
       {list.isPending ? (
-        <div aria-busy="true" aria-label={t("Loading projects")} className="flex flex-col gap-3">
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t("Loading projects")}
+          className="flex flex-col gap-3"
+        >
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-14 w-full rounded-card" />
           ))}

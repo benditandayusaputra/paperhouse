@@ -122,6 +122,7 @@ export function OnboardingWizard() {
     return (
       <Shell>
         <div
+          role="status"
           aria-busy="true"
           aria-label={t("Loading your profile")}
           className="flex flex-col gap-4"

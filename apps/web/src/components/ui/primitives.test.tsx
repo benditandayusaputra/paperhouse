@@ -29,7 +29,7 @@ describe("Button", () => {
   test("renders a link when asChild is set", () => {
     render(
       <Button asChild>
-        <a href="/owner/projects/new">Post a need</a>
+        <a href="#post-a-need">Post a need</a>
       </Button>,
     );
     expect(screen.getByRole("link", { name: "Post a need" })).toHaveClass("bg-paper-blue");

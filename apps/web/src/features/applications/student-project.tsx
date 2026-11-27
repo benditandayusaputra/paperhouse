@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronLeft, FileQuestion, Send } from "lucide-react";
+import { FileQuestion, Send } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { ProjectBody, type PublicNeed } from "@/components/domain/project-body";
+import { BackButton } from "@/components/layout/back-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -104,17 +105,7 @@ export function StudentProject() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Button
-        variant="tertiary"
-        size="sm"
-        className="self-start"
-        onClick={() =>
-          window.history.length > 1 ? router.back() : router.push("/student/explore")
-        }
-      >
-        <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
-        {t("Back")}
-      </Button>
+      <BackButton fallback="/student/explore" />
       <ProjectBody
         project={data}
         mode={mode}

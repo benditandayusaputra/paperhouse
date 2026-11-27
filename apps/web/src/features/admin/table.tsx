@@ -77,7 +77,7 @@ export function DataTable({
 
 export function TableLoading({ label }: { label: string }) {
   return (
-    <div aria-busy="true" aria-label={label} className="flex flex-col gap-3">
+    <div role="status" aria-busy="true" aria-label={label} className="flex flex-col gap-3">
       {[0, 1, 2].map((i) => (
         <Skeleton key={i} className="h-14 w-full rounded-card" />
       ))}

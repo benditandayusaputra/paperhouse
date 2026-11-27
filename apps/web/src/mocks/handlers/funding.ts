@@ -48,10 +48,34 @@ const pledges: Record<string, Pledge[]> = {
   [goalId]: [
     pledge(1, "Sari Dewi", "SD", "alumni", 150_000, "2026-10-22T03:00:00Z"),
     pledge(2, "Anonymous", "A", "other", 250_000, "2026-10-20T03:00:00Z"),
-    pledge(3, "Andi Rahman", "AR", "alumni", 300_000, "2026-10-18T03:00:00Z", "Good luck with the data"),
+    pledge(
+      3,
+      "Andi Rahman",
+      "AR",
+      "alumni",
+      300_000,
+      "2026-10-18T03:00:00Z",
+      "Good luck with the data",
+    ),
     pledge(4, "Koperasi Mahasiswa", "KM", "small_sponsor", 500_000, "2026-10-16T03:00:00Z"),
-    pledge(5, "Lab Sistem Informasi", "LS", "lab", 500_000, "2026-10-14T03:00:00Z", "Also lending 1 GPS logger"),
-    pledge(6, "Alumni IS 2019", "AI", "alumni", 1_000_000, "2026-10-12T03:00:00Z", "Semangat, Bu Rina's team"),
+    pledge(
+      5,
+      "Lab Sistem Informasi",
+      "LS",
+      "lab",
+      500_000,
+      "2026-10-14T03:00:00Z",
+      "Also lending 1 GPS logger",
+    ),
+    pledge(
+      6,
+      "Alumni IS 2019",
+      "AI",
+      "alumni",
+      1_000_000,
+      "2026-10-12T03:00:00Z",
+      "Semangat, Bu Rina's team",
+    ),
   ],
 };
 
@@ -109,7 +133,9 @@ export const handlers: HttpHandler[] = [
   http.patch(apiPath("/owner/funding-goals/:goalId"), async ({ params, request }) => {
     const goal = goals.find((g) => g.id === params.goalId);
     if (!goal) return apiError(404, "not_found", "We could not find that.");
-    const body = (await request.json()) as Schemas["FundingGoalInput"] & { status?: Goal["status"] };
+    const body = (await request.json()) as Schemas["FundingGoalInput"] & {
+      status?: Goal["status"];
+    };
     const fields = goalErrors(body);
     if (Object.keys(fields).length) return invalid(fields);
     Object.assign(goal, {

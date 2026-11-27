@@ -156,7 +156,12 @@ function PasteWorkspace({ projectId }: { projectId: string }) {
       </Card>
 
       {draft.isPending ? (
-        <Card aria-busy="true" aria-label={t("Drafting with AI")} className="flex flex-col gap-4">
+        <Card
+          role="status"
+          aria-busy="true"
+          aria-label={t("Drafting with AI")}
+          className="flex flex-col gap-4"
+        >
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-full" />

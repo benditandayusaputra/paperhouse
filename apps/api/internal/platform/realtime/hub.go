@@ -3,12 +3,22 @@ package realtime
 import "sync"
 
 type Hub struct {
-	mu   sync.Mutex
-	subs map[string]map[chan struct{}]struct{}
+	mu        sync.Mutex
+	subs      map[string]map[chan struct{}]struct{}
+	done      chan struct{}
+	closeOnce sync.Once
 }
 
 func NewHub() *Hub {
-	return &Hub{subs: map[string]map[chan struct{}]struct{}{}}
+	return &Hub{subs: map[string]map[chan struct{}]struct{}{}, done: make(chan struct{})}
+}
+
+func (h *Hub) Done() <-chan struct{} {
+	return h.done
+}
+
+func (h *Hub) Close() {
+	h.closeOnce.Do(func() { close(h.done) })
 }
 
 func (h *Hub) Subscribe(userID string) (<-chan struct{}, func()) {

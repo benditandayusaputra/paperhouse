@@ -39,6 +39,8 @@ func (h NotificationStream) Stream(c fiber.Ctx) error {
 		}
 		for {
 			select {
+			case <-h.Hub.Done():
+				return
 			case <-updates:
 				if !send("event: notifications\ndata: changed\n\n") {
 					return

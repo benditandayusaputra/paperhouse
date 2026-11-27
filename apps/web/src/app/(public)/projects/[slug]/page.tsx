@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ProjectBody } from "@/components/domain/project-body";
 import { ShareButton } from "@/features/projects/share-button";
-import { StudentRedirect } from "@/features/projects/student-redirect";
+import { PreviewBar, StudentRedirect } from "@/features/projects/student-redirect";
 import { serverApi } from "@/lib/api/server";
 import { ProjectLoading, PublicProjectBanner } from "./public-project-parts";
 
@@ -50,8 +50,11 @@ async function PublicProject({ params }: { params: Promise<{ slug: string }> }) 
   const project = await getProject(slug);
   return (
     <>
+      <Suspense>
+        <PreviewBar projectId={project.id} ownerId={project.owner.id} />
+        <StudentRedirect slug={project.slug} projectId={project.id} ownerId={project.owner.id} />
+      </Suspense>
       <PublicProjectBanner slug={project.slug} />
-      <StudentRedirect slug={project.slug} />
       <main id="main" className="mx-auto w-full max-w-content px-4 pt-10 pb-20 md:px-6">
         <ProjectBody project={project} mode="public" headerActions={<ShareButton />} />
       </main>

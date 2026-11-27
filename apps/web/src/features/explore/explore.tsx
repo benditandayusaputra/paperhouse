@@ -126,7 +126,12 @@ function CardActions({ card }: { card: NeedCardData }) {
 function LoadingCards() {
   const t = useT();
   return (
-    <div aria-busy="true" aria-label={t("Loading needs")} className="flex flex-col gap-4">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label={t("Loading needs")}
+      className="flex flex-col gap-4"
+    >
       {[55, 45, 50].map((w) => (
         <div key={w} className="flex flex-col gap-3 rounded-card bg-surface p-6 shadow-card">
           <Skeleton className="h-6 w-30 rounded-full" />

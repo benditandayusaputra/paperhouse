@@ -46,10 +46,24 @@ test("J1 owner publishes a project and the public page shows the need", async ({
     page.getByRole("status").filter({ hasText: "Your project is published" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "View public page" }).click();
-  await expect(page).toHaveURL(/\/projects\/campus-bike-parking-demand-/);
+  await page.getByRole("link", { name: "Open project" }).click();
+  await expect(page).toHaveURL(/\/owner\/projects\/[0-9a-f-]+$/);
+  const ownerPage = page.url();
+  await expect(page.getByRole("heading", { level: 1, name: projectTitle })).toBeVisible();
+  await expect(page.getByRole("link", { name: `View applicants: ${needTitle}` })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "D owner project");
+
+  await page.getByRole("link", { name: "Public preview" }).click();
+  await expect(page).toHaveURL(/\/projects\/campus-bike-parking-demand-[^/]+\?preview=1$/);
+  await expect(page.getByText("Public preview. This is what visitors see.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: projectTitle })).toBeVisible();
   await expect(page.getByRole("heading", { name: needTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in to apply" })).toBeVisible();
   await expectNoSeriousA11yViolations(page, "A2");
+
+  const publicPage = page.url().replace("?preview=1", "");
+  await page.getByRole("link", { name: "Back to the project" }).click();
+  await expect(page).toHaveURL(ownerPage);
+  await page.goto(publicPage);
+  await expect(page).toHaveURL(ownerPage);
 });

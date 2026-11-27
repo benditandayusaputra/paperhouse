@@ -291,4 +291,14 @@ export const projects: Record<string, string> = {
   "We could not upload the cover photo. Try again.":
     "Kami tidak bisa mengunggah foto sampul. Coba lagi.",
   "Upload a PNG, JPG or WebP image first.": "Unggah gambar PNG, JPG, atau WebP terlebih dahulu.",
+  "Public preview": "Pratinjau publik",
+  "Public preview. This is what visitors see.":
+    "Pratinjau publik. Seperti inilah yang dilihat pengunjung.",
+  "Open project": "Buka proyek",
+  "View applicants": "Lihat pelamar",
+  "No needs yet": "Belum ada kebutuhan",
+  "This project is a draft": "Proyek ini masih draf",
+  "Publish it to get a public page that students can find and you can share.":
+    "Terbitkan agar punya halaman publik yang bisa ditemukan mahasiswa dan bisa Anda bagikan.",
+  "Last updated {date}": "Terakhir diperbarui {date}",
 };

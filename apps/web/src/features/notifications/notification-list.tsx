@@ -92,7 +92,12 @@ export function NotificationList({
 
   if (list.isPending) {
     return (
-      <div aria-busy="true" aria-label={t("Loading notifications")} className="flex flex-col">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t("Loading notifications")}
+        className="flex flex-col"
+      >
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-start gap-3 border-b border-border px-5 py-3">
             <Skeleton className="size-9" />

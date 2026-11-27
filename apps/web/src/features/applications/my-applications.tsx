@@ -167,6 +167,7 @@ export function MyApplications() {
         <div className="flex min-w-0 flex-col gap-4">
           {list.isPending ? (
             <div
+              role="status"
               aria-busy="true"
               aria-label={t("Loading applications")}
               className="flex flex-col gap-4"

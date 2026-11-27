@@ -126,6 +126,7 @@ export function NotAllowed() {
     <AuthPage>
       {blocked.isPending ? (
         <Card
+          role="status"
           aria-busy="true"
           aria-label={t("Loading")}
           className="flex w-full max-w-[480px] flex-col gap-4 px-8 py-10 shadow-modal"

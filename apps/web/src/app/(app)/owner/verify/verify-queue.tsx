@@ -315,7 +315,12 @@ export function VerifyQueue() {
       )}
 
       {queue.isPending ? (
-        <div aria-busy="true" aria-label={t("Loading queue")} className="flex flex-col gap-4">
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t("Loading queue")}
+          className="flex flex-col gap-4"
+        >
           {[0, 1].map((i) => (
             <div key={i} className={cn(recordSurface, "flex flex-col gap-3 p-6")}>
               <div className="flex items-center gap-3">

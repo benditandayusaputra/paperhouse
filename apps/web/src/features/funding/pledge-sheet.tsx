@@ -51,6 +51,7 @@ export function PledgeSheet() {
   if (goal.isPending)
     body = (
       <div
+        role="status"
         aria-busy="true"
         aria-label={t("Loading the funding goal")}
         className="flex flex-col gap-4"

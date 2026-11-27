@@ -101,7 +101,7 @@ export function AppGuard({ children }: { children: ReactNode }) {
 export function ShellSkeleton() {
   const t = useT();
   return (
-    <div className="flex min-h-dvh" aria-busy="true" aria-label={t("Loading")}>
+    <div className="flex min-h-dvh" role="status" aria-busy="true" aria-label={t("Loading")}>
       <div className="hidden w-sidebar bg-nav lg:block" />
       <div className="flex grow flex-col gap-4 p-8">
         <Skeleton className="h-8 w-64" />

@@ -87,7 +87,12 @@ export function ProjectWizard() {
 
   if (id && project.isPending) {
     return (
-      <div aria-busy="true" aria-label={t("Loading project")} className="flex flex-col gap-6">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t("Loading project")}
+        className="flex flex-col gap-6"
+      >
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-96 w-full rounded-card" />
@@ -232,9 +237,9 @@ function PublishPanel({ project }: { project: OwnerProject }) {
           {t("Students can find it on Explore needs. Applicants are told about changes you make.")}
         </Alert>
         <Button asChild variant="secondary" className="w-full">
-          <Link href={`/projects/${project.slug}`}>
+          <Link href={`/owner/projects/${project.id}`}>
             <ExternalLink aria-hidden size={20} strokeWidth={1.75} />
-            {t("View public page")}
+            {t("Open project")}
           </Link>
         </Button>
       </div>

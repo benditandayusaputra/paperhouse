@@ -42,7 +42,12 @@ export function AgreementList({ as }: { as: "student" | "owner" }) {
         </p>
       </div>
       {agreements.isPending ? (
-        <div aria-busy="true" aria-label={t("Loading agreements")} className="flex flex-col gap-3">
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t("Loading agreements")}
+          className="flex flex-col gap-3"
+        >
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>

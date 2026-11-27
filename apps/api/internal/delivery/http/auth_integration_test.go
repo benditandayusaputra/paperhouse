@@ -68,6 +68,7 @@ type harness struct {
 	google  *fakeGoogle
 	clock   *clock.Fixed
 	drafter *fakeDrafter
+	hub     *realtime.Hub
 }
 
 func newHarness(t *testing.T) *harness {
@@ -134,7 +135,7 @@ func newHarnessWith(t *testing.T, features config.Features) *harness {
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,
 		},
 	})
-	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk, drafter: drafter}
+	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk, drafter: drafter, hub: hub}
 	for _, k := range testSigner(t).PublicKeys() {
 		h.exec(`INSERT INTO signing_keys (key_id, algorithm, public_key, fingerprint) VALUES ($1, $2, $3, $4)`, k.KeyID, k.Algorithm, k.Bytes, k.Fingerprint)
 	}

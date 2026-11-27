@@ -58,7 +58,12 @@ type EntryVersion = Schemas["EntryVersion"];
 function LoadingLogbook() {
   const t = useT();
   return (
-    <div aria-busy="true" aria-label={t("Loading logbook")} className="flex flex-col gap-3">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label={t("Loading logbook")}
+      className="flex flex-col gap-3"
+    >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div

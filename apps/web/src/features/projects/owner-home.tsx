@@ -282,7 +282,12 @@ export function OwnerHome() {
   const t = useT();
   if (dashboard.isPending) {
     return (
-      <div aria-busy="true" aria-label={t("Loading your home")} className="flex flex-col gap-6">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t("Loading your home")}
+        className="flex flex-col gap-6"
+      >
         <Skeleton className="h-10 w-80" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (

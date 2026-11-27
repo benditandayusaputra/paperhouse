@@ -125,6 +125,10 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 	}
 	notifier.Start(ctx, time.Hour, func(err error) { logger.Error("log due reminders failed", "error", err) })
 	hub := realtime.NewHub()
+	go func() {
+		<-ctx.Done()
+		hub.Close()
+	}()
 	go postgres.Listen(ctx, pool, "ph_notifications", hub.Publish, func(err error) { logger.Warn("notification listener restarting", "error", err) })
 
 	var drafter paste.Drafter

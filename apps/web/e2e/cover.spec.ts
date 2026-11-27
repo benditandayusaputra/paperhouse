@@ -44,7 +44,9 @@ test("owner adds an optional cover photo that shows on the public page and in li
     "POST",
     `/owner/projects/${project.id}/publish`,
   );
-  await page.goto(`/projects/${published.slug}`);
+  await page.goto(`/owner/projects/${project.id}`);
+  await expect(page.getByRole("img", { name: /^Cover photo of Campus garden/ })).toBeVisible();
+  await page.goto(`/projects/${published.slug}?preview=1`);
   await expect(page.getByRole("img", { name: /^Cover photo of Campus garden/ })).toBeVisible();
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",

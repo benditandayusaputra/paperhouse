@@ -215,7 +215,12 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
       footer={footer}
     >
       {detail.isPending ? (
-        <div aria-busy="true" aria-label={t("Loading applicant")} className="flex flex-col gap-3">
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label={t("Loading applicant")}
+          className="flex flex-col gap-3"
+        >
           <Skeleton className="h-6 w-2/3" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-16 w-full" />
@@ -466,6 +471,7 @@ export function Applicants() {
 
           {applicants.isPending ? (
             <div
+              role="status"
               aria-busy="true"
               aria-label={t("Loading applicants")}
               className="flex flex-col gap-2"

@@ -159,4 +159,14 @@ func TestNotifications_F10_StreamPushesNewNotificationsToTheirOwner(t *testing.T
 		t.Fatalf("anonymous stream: %d", anonymous.StatusCode)
 	}
 	anonymous.Body.Close()
+
+	h.hub.Close()
+	select {
+	case got, open := <-nadiaEvents:
+		if open {
+			t.Fatalf("event after shutdown: %q", got)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the stream stayed open after the hub closed")
+	}
 }

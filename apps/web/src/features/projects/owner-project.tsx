@@ -48,7 +48,7 @@ function NeedRow({ need }: { need: OwnerNeed }) {
   const link = need.status === "draft" ? null : needLink(need, t);
   const details = [needMeta(need, t), needAvailability(need, t)].filter(Boolean).join(" · ");
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-4">
+    <li className="flex flex-col items-start gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <NeedTypeChip type={need.type} />
@@ -150,10 +150,15 @@ export function OwnerProjectDetail() {
           {t("Publish it to get a public page that students can find and you can share.")}
         </Alert>
       )}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label={t("Needs")} value={p.needCount} />
         <StatCard label={t("Applicants")} value={p.applicantCount} />
-        <StatCard label={t("Period")} value={period ?? t("Not set")} size="md" />
+        <StatCard
+          label={t("Period")}
+          value={period ?? t("Not set")}
+          size="md"
+          className="col-span-2 sm:col-span-1"
+        />
       </div>
       <Card className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

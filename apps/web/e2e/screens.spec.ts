@@ -32,6 +32,7 @@ const screens: { persona?: Persona; paths: string[] }[] = [
     paths: [
       "/owner",
       "/owner/projects",
+      "/owner/projects/019a0000-0000-7000-8001-000000000101",
       "/owner/projects/new",
       "/owner/applicants",
       "/owner/agreements",

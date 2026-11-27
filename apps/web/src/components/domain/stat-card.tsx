@@ -31,9 +31,9 @@ export function Stat({ label, value, extra, size = "md", reverse, className }: S
   );
 }
 
-export function StatCard(props: StatProps) {
+export function StatCard({ className, ...props }: StatProps) {
   return (
-    <div className="rounded-card border border-border bg-surface p-4">
+    <div className={cn("rounded-card border border-border bg-surface p-4", className)}>
       <Stat size="lg" {...props} />
     </div>
   );

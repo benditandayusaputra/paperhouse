@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ink-navy: #021b57;
+  --color-paper-blue: #014cd8;
+  --color-blue-50: #eef4fe;
+  --color-blue-100: #dce8fd;
+  --color-mist: #859ac9;
+
+  --color-surface: #ffffff;
+  --color-canvas: #f7f8fa;
+  --color-border: #dadce0;
+  --color-text: #202124;
+  --color-text-muted: #5f6368;
+
+  --color-verified: #1e8e3e;
+  --color-verified-bg: #e6f4ea;
+  --color-pending: #b06000;
+  --color-pending-bg: #fef7e0;
+  --color-returned: #c5221f;
+  --color-returned-bg: #fce8e6;
+  --color-draft: #5f6368;
+  --color-draft-bg: #f1f3f4;
+  --color-ai: #9334e6;
+  --color-ai-bg: #f3e8fd;
+
+  --text-*: initial;
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+  --text-display--font-weight: 600;
+  --text-h1: 2rem;
+  --text-h1--line-height: 2.5rem;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.625rem;
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.25rem;
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1rem;
+  --text-overline--font-weight: 500;
+  --text-overline--letter-spacing: 0.06em;
+
+  --radius-*: initial;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(2 27 87 / 0.06), 0 1px 3px rgb(2 27 87 / 0.08);
+  --shadow-modal: 0 8px 24px rgb(2 27 87 / 0.14);
+
+  --spacing-sidebar: 248px;
+  --spacing-bar: 64px;
+  --container-content: 1200px;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-google-sans, "Google Sans"), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-google-sans-code, "Google Sans Code"), ui-monospace, monospace;
+}
+
+@utility dotgrid {
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@layer base {
+  html {
+    color: var(--color-text);
+    background-color: var(--color-canvas);
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink-navy);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-paper-blue);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

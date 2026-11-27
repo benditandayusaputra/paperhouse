@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
+import { BrandMark } from "./brand";
+
+const publicLinks = [
+  { label: "How it works", href: "/#how" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Verify a record", href: "/verify" },
+];
+
+export function PubBar({
+  showSignIn = true,
+  className,
+}: {
+  showSignIn?: boolean;
+  className?: string;
+}) {
+  return (
+    <header className={cn("h-bar border-b border-border bg-surface", className)}>
+      <div className="mx-auto flex h-full max-w-content items-center gap-8 px-4 md:px-6">
+        <Link href="/" className="flex h-11 items-center gap-2 text-h3 text-ink-navy">
+          <BrandMark />
+          PaperHouse
+        </Link>
+        <nav aria-label="Public" className="hidden md:block">
+          <ul className="flex items-center gap-6">
+            {publicLinks.map(({ label, href }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="flex h-11 items-center text-body-sm font-medium text-text-muted hover:text-ink-navy"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="grow" />
+        {showSignIn && (
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/signin">Sign in</Link>
+          </Button>
+        )}
+      </div>
+    </header>
+  );
+}

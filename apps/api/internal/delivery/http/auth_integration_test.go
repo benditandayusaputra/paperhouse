@@ -179,7 +179,7 @@ func (b *browser) do(method, path string, body any) response {
 		b.h.t.Fatal(err)
 	}
 	for _, c := range resp.Cookies() {
-		if c.Value == "" || (!c.Expires.IsZero() && c.Expires.Before(time.Now().Add(-time.Hour))) {
+		if c.Value == "" || (!c.Expires.IsZero() && c.Expires.Year() < 2000) {
 			delete(b.cookies, c.Name)
 		} else {
 			b.cookies[c.Name] = c.Value

@@ -1,3 +1,5 @@
+"use client";
+
 import { Bell, Megaphone, Search } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -6,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { NotificationsMenu, notificationsLabel } from "@/features/notifications/notifications-menu";
 import { cn } from "@/lib/cn";
 import { BrandMark } from "./brand";
+import { LocaleToggle } from "./locale-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { searchPlaceholders, type Role } from "./nav";
+import { useT } from "@/i18n/i18n";
 
 type TopBarProps = {
   role: Role;
@@ -17,8 +21,9 @@ type TopBarProps = {
 };
 
 function NotificationsLink({ unreadCount }: { unreadCount: number }) {
+  const t = useT();
   return (
-    <IconButton asChild aria-label={notificationsLabel(unreadCount)} count={unreadCount}>
+    <IconButton asChild aria-label={notificationsLabel(t, unreadCount)} count={unreadCount}>
       <Link href="/notifications">
         <Bell aria-hidden strokeWidth={1.75} />
       </Link>
@@ -27,6 +32,7 @@ function NotificationsLink({ unreadCount }: { unreadCount: number }) {
 }
 
 export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps) {
+  const t = useT();
   return (
     <>
       <header
@@ -38,7 +44,7 @@ export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps)
         {role === "student" && (
           <form role="search" action="/student/explore" className="relative w-full max-w-md">
             <label htmlFor="global-search" className="sr-only">
-              Search
+              {t("Search")}
             </label>
             <Search
               aria-hidden
@@ -50,19 +56,20 @@ export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps)
               id="global-search"
               name="q"
               type="search"
-              placeholder={searchPlaceholders[role]}
+              placeholder={t(searchPlaceholders[role])}
               className="bg-canvas pl-10"
             />
           </form>
         )}
         <div className="grow" />
+        <LocaleToggle />
         <ThemeToggle />
         <NotificationsMenu unreadCount={unreadCount} />
         {role === "owner" && (
           <Button asChild>
             <Link href="/owner/projects/new">
               <Megaphone aria-hidden size={20} strokeWidth={1.75} />
-              Post a need
+              {t("Post a need")}
             </Link>
           </Button>
         )}
@@ -74,7 +81,8 @@ export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps)
         )}
       >
         <BrandMark className="size-7" />
-        <span className="grow truncate text-h3 text-ink-navy">{title}</span>
+        <span className="grow truncate text-h3 text-ink-navy">{t(title)}</span>
+        <LocaleToggle />
         <ThemeToggle />
         <NotificationsLink unreadCount={unreadCount} />
       </header>

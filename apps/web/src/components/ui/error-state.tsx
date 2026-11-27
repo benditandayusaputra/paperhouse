@@ -1,7 +1,10 @@
+"use client";
+
 import { TriangleAlert, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Alert } from "./alert";
+import { useT } from "@/i18n/i18n";
 
 type ErrorStateProps = {
   title: ReactNode;
@@ -22,6 +25,7 @@ export function ErrorState({
   action,
   className,
 }: ErrorStateProps) {
+  const t = useT();
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <Alert tone="error" icon={icon} title={title} action={action}>
@@ -32,7 +36,7 @@ export function ErrorState({
           <TriangleAlert aria-hidden size={24} strokeWidth={1.75} />
         </span>
         <p className="text-body-sm text-text-muted">
-          Error code <span className="font-mono text-mono">{code}</span>
+          {t("Error code")} <span className="font-mono text-mono">{code}</span>
           {occurredAt && <> · {occurredAt}</>}
         </p>
       </div>

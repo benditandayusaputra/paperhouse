@@ -7,21 +7,25 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { IconButton } from "@/components/ui/icon-button";
 import { NotificationList } from "./notification-list";
+import { useT, type T } from "@/i18n/i18n";
 
 const footerLink =
   "inline-flex min-h-11 items-center text-body-sm font-medium text-paper-blue underline-offset-4 hover:underline";
 
-export function notificationsLabel(unreadCount: number) {
-  return unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications";
+export function notificationsLabel(t: T, unreadCount: number) {
+  return unreadCount > 0
+    ? t("Notifications, {count} unread", { count: unreadCount })
+    : t("Notifications");
 }
 
 export function NotificationsMenu({ unreadCount }: { unreadCount: number }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <IconButton aria-label={notificationsLabel(unreadCount)} count={unreadCount}>
+        <IconButton aria-label={notificationsLabel(t, unreadCount)} count={unreadCount}>
           <Bell aria-hidden strokeWidth={1.75} />
         </IconButton>
       </Popover.Trigger>
@@ -34,11 +38,11 @@ export function NotificationsMenu({ unreadCount }: { unreadCount: number }) {
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
             <h2 id="notifications-heading" className="text-h3">
-              Notifications
+              {t("Notifications")}
             </h2>
             {unreadCount > 0 && (
               <Badge status="active" icon={Bell}>
-                {unreadCount} new
+                {t("{count} new", { count: unreadCount })}
               </Badge>
             )}
           </div>
@@ -47,10 +51,10 @@ export function NotificationsMenu({ unreadCount }: { unreadCount: number }) {
           </div>
           <div className="flex justify-between border-t border-border px-5 py-1">
             <Link href="/profile" onClick={close} className={footerLink}>
-              Notification settings
+              {t("Notification settings")}
             </Link>
             <Link href="/notifications" onClick={close} className={footerLink}>
-              See all
+              {t("See all")}
             </Link>
           </div>
         </Popover.Content>

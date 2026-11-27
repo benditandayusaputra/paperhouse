@@ -1,9 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { demoProjectSlug } from "@/lib/demo";
 import { BrandMark } from "./brand";
+import { LocaleToggle } from "./locale-toggle";
 import { ThemeToggle } from "./theme-toggle";
+import { useT } from "@/i18n/i18n";
 
 const publicLinks = [
   { label: "How it works", href: "/#how" },
@@ -18,6 +22,7 @@ export function PubBar({
   showSignIn?: boolean;
   className?: string;
 }) {
+  const t = useT();
   return (
     <header className={cn("h-bar border-b border-border bg-surface", className)}>
       <div className="mx-auto flex h-full max-w-content items-center gap-8 px-4 md:px-6">
@@ -25,7 +30,7 @@ export function PubBar({
           <BrandMark />
           PaperHouse
         </Link>
-        <nav aria-label="Public" className="hidden md:block">
+        <nav aria-label={t("Public")} className="hidden md:block">
           <ul className="flex items-center gap-6">
             {publicLinks.map(({ label, href }) => (
               <li key={href}>
@@ -33,17 +38,18 @@ export function PubBar({
                   href={href}
                   className="flex h-11 items-center text-body-sm font-medium text-text-muted hover:text-ink-navy"
                 >
-                  {label}
+                  {t(label)}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
         <div className="grow" />
+        <LocaleToggle />
         <ThemeToggle />
         {showSignIn && (
           <Button asChild variant="secondary" size="sm">
-            <Link href="/signin">Sign in</Link>
+            <Link href="/signin">{t("Sign in")}</Link>
           </Button>
         )}
       </div>

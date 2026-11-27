@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { Avatar } from "@/components/ui/avatar";
 import { useSignOut } from "@/features/me/queries";
+import { useT } from "@/i18n/i18n";
 
 export type Person = { initials: string; name: string; sub: string; avatarUrl?: string };
 
@@ -12,6 +13,7 @@ export const menuItemClasses =
   "flex h-11 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-body-sm font-medium text-text outline-none data-highlighted:bg-blue-50";
 
 export function SignOutMenuItem() {
+  const t = useT();
   const signOut = useSignOut();
   return (
     <DropdownMenu.Item
@@ -20,12 +22,13 @@ export function SignOutMenuItem() {
       onSelect={() => signOut.mutate()}
     >
       <LogOut aria-hidden size={20} strokeWidth={1.75} />
-      Sign out
+      {t("Sign out")}
     </DropdownMenu.Item>
   );
 }
 
 export function AccountMenu({ person }: { person: Person }) {
+  const t = useT();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className="flex w-full cursor-pointer items-center gap-3 rounded-control bg-on-nav/5 p-2 text-left hover:bg-on-nav/10">
@@ -50,7 +53,7 @@ export function AccountMenu({ person }: { person: Person }) {
           <DropdownMenu.Item asChild>
             <Link href="/profile" className={menuItemClasses}>
               <User aria-hidden size={20} strokeWidth={1.75} />
-              Profile and settings
+              {t("Profile and settings")}
             </Link>
           </DropdownMenu.Item>
           <SignOutMenuItem />

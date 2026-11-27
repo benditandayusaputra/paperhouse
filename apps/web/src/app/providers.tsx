@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import { I18nProvider } from "@/i18n/i18n";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 const mockMode = process.env.NEXT_PUBLIC_API_MOCK === "1" && process.env.NODE_ENV !== "production";
@@ -23,7 +24,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={queryClient}>
-      {mockMode ? <MockMode>{children}</MockMode> : children}
+      <I18nProvider>{mockMode ? <MockMode>{children}</MockMode> : children}</I18nProvider>
     </QueryClientProvider>
   );
 }

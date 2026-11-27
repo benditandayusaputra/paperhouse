@@ -1,9 +1,12 @@
+"use client";
+
 import { BriefcaseBusiness, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { AccountMenu, type Person } from "./account-menu";
 import { BrandMark } from "./brand";
 import { sidebarItems, type Role } from "./nav";
+import { useT } from "@/i18n/i18n";
 
 type SidebarProps = {
   role: Role;
@@ -25,9 +28,10 @@ export function Sidebar({
   showRoleSwitch = role !== "admin",
   className,
 }: SidebarProps) {
+  const t = useT();
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("Main")}
       className={cn(
         "flex h-full w-sidebar shrink-0 flex-col gap-6 bg-nav px-4 py-5 text-on-nav",
         className,
@@ -61,7 +65,7 @@ export function Sidebar({
                   strokeWidth={1.75}
                   className={isActive ? "text-on-nav" : "text-mist"}
                 />
-                {label}
+                {t(label)}
               </Link>
             </li>
           );
@@ -70,7 +74,7 @@ export function Sidebar({
       <div className="mt-auto flex flex-col gap-4">
         {showRoleSwitch && (
           <div className="flex flex-col gap-2">
-            <span className="text-caption text-mist">Viewing as</span>
+            <span className="text-caption text-mist">{t("Viewing as")}</span>
             <div className="grid grid-cols-2 gap-1 rounded-control bg-on-nav/10 p-1">
               {roleLinks.map(({ role: linkRole, label, href, icon: Icon }) => (
                 <Link
@@ -83,7 +87,7 @@ export function Sidebar({
                   )}
                 >
                   <Icon aria-hidden size={16} strokeWidth={1.75} />
-                  {label}
+                  {t(label)}
                 </Link>
               ))}
             </div>

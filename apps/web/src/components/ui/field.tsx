@@ -1,7 +1,10 @@
+"use client";
+
 import { CircleX } from "lucide-react";
 import { Slot } from "radix-ui";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/i18n";
 
 type FieldProps = {
   label: ReactNode;
@@ -14,15 +17,17 @@ type FieldProps = {
 };
 
 export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
+  const t = useT();
   return (
     <p id={id} className="flex items-start gap-1.5 text-body-sm text-returned">
       <CircleX aria-hidden size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" />
-      <span>{children}</span>
+      <span>{typeof children === "string" ? t(children) : children}</span>
     </p>
   );
 }
 
 export function Field({ label, hint, error, counter, id, className, children }: FieldProps) {
+  const t = useT();
   const autoId = useId();
   const controlId = id ?? autoId;
   const hintId = hint ? `${controlId}-hint` : undefined;
@@ -44,7 +49,7 @@ export function Field({ label, hint, error, counter, id, className, children }: 
       {error && <FieldError id={errorId}>{error}</FieldError>}
       {(hint || counter) && (
         <div className="flex items-start justify-between gap-3 text-body-sm text-text-muted">
-          {hint ? <p id={hintId}>{hint}</p> : <span />}
+          {hint ? <p id={hintId}>{typeof hint === "string" ? t(hint) : hint}</p> : <span />}
           {counter && <span className="shrink-0 font-mono text-mono">{counter}</span>}
         </div>
       )}

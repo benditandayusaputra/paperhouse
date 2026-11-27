@@ -3,13 +3,15 @@
 import { Moon, Sun } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { setTheme, useTheme } from "@/lib/theme";
+import { useT } from "@/i18n/i18n";
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const t = useT();
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
   return (
     <IconButton
-      aria-label={next === "dark" ? "Switch to dark theme" : "Switch to light theme"}
+      aria-label={next === "dark" ? t("Switch to dark theme") : t("Switch to light theme")}
       onClick={() => setTheme(next)}
       className={className}
     >

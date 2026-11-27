@@ -27,3 +27,16 @@ test.describe("landing motion", () => {
     await expect(block).toHaveCSS("opacity", "1");
   });
 });
+
+test.describe("language", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("Indonesian is the default and English is one click away", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+    await expect(page.getByRole("link", { name: "Masuk", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Ganti ke bahasa Inggris" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  });
+});

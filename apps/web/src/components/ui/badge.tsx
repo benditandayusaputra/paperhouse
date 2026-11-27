@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Ban,
   BadgeCheck,
@@ -12,6 +14,7 @@ import {
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/i18n";
 
 const statuses = {
   verified: { label: "Verified", icon: BadgeCheck, className: "bg-verified-bg text-verified" },
@@ -37,6 +40,7 @@ type BadgeProps = ComponentProps<"span"> & { status: BadgeStatus; icon?: LucideI
 export function Badge({ status, icon, className, children, ...props }: BadgeProps) {
   const config = statuses[status];
   const Icon = icon ?? config.icon;
+  const t = useT();
   return (
     <span
       data-status={status}
@@ -48,7 +52,7 @@ export function Badge({ status, icon, className, children, ...props }: BadgeProp
       {...props}
     >
       <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
-      {children ?? config.label}
+      {children ?? t(config.label)}
     </span>
   );
 }

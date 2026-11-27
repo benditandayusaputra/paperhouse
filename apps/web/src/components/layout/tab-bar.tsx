@@ -6,6 +6,7 @@ import { DropdownMenu } from "radix-ui";
 import { cn } from "@/lib/cn";
 import { SignOutMenuItem } from "./account-menu";
 import { tabItems, type Role } from "./nav";
+import { useT } from "@/i18n/i18n";
 
 type TabBarProps = { role: Role; active: string; className?: string };
 
@@ -15,9 +16,10 @@ const tabClasses =
 export function TabBar({ role, active, className }: TabBarProps) {
   const { tabs, more } = tabItems(role);
   const moreActive = more.some((item) => item.key === active);
+  const t = useT();
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("Main")}
       className={cn("grid h-bar border-t border-border bg-surface", "grid-cols-5", className)}
     >
       {tabs.map(({ key, label, href, icon: Icon }) => (
@@ -31,7 +33,7 @@ export function TabBar({ role, active, className }: TabBarProps) {
           )}
         >
           <Icon aria-hidden size={20} strokeWidth={1.75} />
-          <span className="truncate">{label}</span>
+          <span className="truncate">{t(label)}</span>
         </Link>
       ))}
       <DropdownMenu.Root>
@@ -43,7 +45,7 @@ export function TabBar({ role, active, className }: TabBarProps) {
           )}
         >
           <Menu aria-hidden size={20} strokeWidth={1.75} />
-          More
+          {t("More")}
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content
@@ -63,7 +65,7 @@ export function TabBar({ role, active, className }: TabBarProps) {
                   )}
                 >
                   <Icon aria-hidden size={20} strokeWidth={1.75} />
-                  {label}
+                  {t(label)}
                 </Link>
               </DropdownMenu.Item>
             ))}

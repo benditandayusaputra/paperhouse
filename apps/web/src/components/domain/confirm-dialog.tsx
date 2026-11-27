@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { AlertDialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n/i18n";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   error,
   children,
 }: ConfirmDialogProps) {
+  const t = useT();
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
@@ -48,7 +50,7 @@ export function ConfirmDialog({
           {error}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild>
-              <Button variant="tertiary">Cancel</Button>
+              <Button variant="tertiary">{t("Cancel")}</Button>
             </AlertDialog.Cancel>
             <Button variant="destructive" loading={pending} onClick={onConfirm}>
               <Icon aria-hidden size={20} strokeWidth={1.75} />

@@ -102,4 +102,6 @@ export const funding: Record<string, string> = {
   "Enter a name or pledge anonymously.": "Masukkan nama atau berjanji secara anonim.",
   "Choose who you are pledging as.": "Pilih sebagai siapa Anda memberikan janji dukungan.",
   "Confirm that this pledge is a simulation.": "Pastikan bahwa janji dukungan ini adalah simulasi.",
+  "Pledged so far": "Terkumpul sejauh ini",
+  "{pledged} of {target} pledged (simulation)": "{pledged} dari {target} terkumpul (simulasi)",
 };

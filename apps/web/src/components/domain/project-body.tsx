@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
+import { useConfig } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -139,8 +140,17 @@ function AssistantNeed({ need, action }: { need: PublicNeed; action: ReactNode }
   );
 }
 
-function OtherNeed({ need, action }: { need: PublicNeed; action: ReactNode }) {
+function OtherNeed({
+  need,
+  action,
+  projectSlug,
+}: {
+  need: PublicNeed;
+  action: ReactNode;
+  projectSlug: string;
+}) {
   const t = useT();
+  const features = useConfig().data?.features;
   const availability = needAvailability(need, t);
   const isFunds = need.type === "funds";
   return (
@@ -170,6 +180,46 @@ function OtherNeed({ need, action }: { need: PublicNeed; action: ReactNode }) {
           )}
         </p>
       )}
+      {isFunds && need.fundsTarget ? (
+        <div className="flex flex-col gap-2">
+          <div
+            role="progressbar"
+            aria-label={t("Pledged so far")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(
+              100,
+              Math.floor((100 * (need.fundsPledged ?? 0)) / need.fundsTarget),
+            )}
+            className="h-2 overflow-hidden rounded-full bg-draft-bg"
+          >
+            <div
+              className="h-full bg-pending"
+              style={{
+                width: `${Math.min(100, Math.floor((100 * (need.fundsPledged ?? 0)) / need.fundsTarget))}%`,
+              }}
+            />
+          </div>
+          <span className="text-body-sm text-text-muted">
+            {t("{pledged} of {target} pledged (simulation)", {
+              pledged: formatRupiah(need.fundsPledged ?? 0),
+              target: formatRupiah(need.fundsTarget),
+            })}
+          </span>
+        </div>
+      ) : null}
+      {isFunds && need.fundingGoalId && features?.funding && (
+        <Button asChild variant="secondary" className="self-start">
+          <Link href={`/projects/${projectSlug}/pledge/${need.fundingGoalId}`}>
+            {t("Pledge (simulation)")}
+          </Link>
+        </Button>
+      )}
+      {need.type === "informant" && need.consentSessionSlug && features?.consent && (
+        <Button asChild variant="secondary" className="self-start">
+          <Link href={`/consent/${need.consentSessionSlug}`}>{t("Take part as an informant")}</Link>
+        </Button>
+      )}
       {action}
     </Card>
   );
@@ -187,10 +237,12 @@ function NeedSection({
   type,
   needs,
   needAction,
+  projectSlug,
 }: {
   type: NeedType;
   needs: PublicNeed[];
   needAction: (need: PublicNeed) => ReactNode;
+  projectSlug: string;
 }) {
   const t = useT();
   return (
@@ -212,7 +264,12 @@ function NeedSection({
         type === "assistant" ? (
           <AssistantNeed key={need.id} need={need} action={needAction(need)} />
         ) : (
-          <OtherNeed key={need.id} need={need} action={needAction(need)} />
+          <OtherNeed
+            key={need.id}
+            need={need}
+            action={needAction(need)}
+            projectSlug={projectSlug}
+          />
         ),
       )}
     </section>
@@ -369,7 +426,13 @@ export function ProjectBody({
           {sectionOrder.map((type) => {
             const needs = project.needs.filter((need) => need.type === type);
             return needs.length > 0 ? (
-              <NeedSection key={type} type={type} needs={needs} needAction={action} />
+              <NeedSection
+                key={type}
+                type={type}
+                needs={needs}
+                needAction={action}
+                projectSlug={project.slug}
+              />
             ) : null;
           })}
         </div>

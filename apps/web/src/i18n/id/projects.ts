@@ -277,4 +277,5 @@ export const projects: Record<string, string> = {
     "Kebutuhan ini sudah punya lamaran. Tutup saja, jangan dihapus.",
   "Unknown source.": "Sumber tidak dikenal.",
   "Unknown status.": "Status tidak dikenal.",
+  "Take part as an informant": "Ikut sebagai informan",
 };

@@ -1,6 +1,7 @@
 SHELL := /bin/sh
 API_DIR := apps/api
 ANCHOR ?= 2026-12-16
+export DATABASE_URL ?= postgres://paperhouse:paperhouse@localhost:54329/paperhouse?sslmode=disable
 LOAD_API_ENV := set -a; [ -f .env ] && . ./.env; set +a
 
 .PHONY: dev db api web migrate migrate-down seed keygen gen-api test test-integration e2e lint hooks up down

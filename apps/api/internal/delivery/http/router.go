@@ -20,6 +20,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -39,6 +40,7 @@ type Deps struct {
 	Applications    *applications.Service
 	Files           *files.Service
 	Agreements      *agreements.Service
+	Logbook         *logbook.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -102,6 +104,14 @@ func NewRouter(deps Deps) *fiber.App {
 	student := v1.Group("/student", signedIn, asStudent)
 	student.Post("/agreements/:agreementId/approve", agreementsH.Approve)
 	student.Post("/agreements/:agreementId/request-change", agreementsH.RequestChange)
+
+	logbookH := handler.Logbook{Service: deps.Logbook}
+	v1.Get("/entries/:entryId", signedIn, logbookH.Get)
+	student.Get("/agreements/:agreementId/entries", logbookH.List)
+	student.Post("/agreements/:agreementId/entries", logbookH.Create)
+	student.Patch("/entries/:entryId", logbookH.Update)
+	student.Delete("/entries/:entryId", logbookH.Delete)
+	student.Post("/entries/:entryId/submit", logbookH.Submit)
 	student.Get("/projects/:slug", appsH.StudentProject)
 	student.Get("/applications", appsH.Mine)
 	student.Post("/applications/:applicationId/withdraw", appsH.Withdraw)
@@ -114,6 +124,10 @@ func NewRouter(deps Deps) *fiber.App {
 	owner.Get("/dashboard", projectsH.Dashboard)
 	owner.Put("/agreements/:agreementId/draft", agreementsH.SaveDraft)
 	owner.Post("/agreements/:agreementId/send", agreementsH.Send)
+	owner.Get("/verify-queue", logbookH.Queue)
+	owner.Post("/entries/bulk-verify", logbookH.BulkVerify)
+	owner.Post("/entries/:entryId/verify", logbookH.Verify)
+	owner.Post("/entries/:entryId/return", logbookH.Return)
 	owner.Get("/projects", projectsH.List)
 	owner.Post("/projects", projectsH.Create)
 	owner.Get("/projects/:projectId", projectsH.Get)

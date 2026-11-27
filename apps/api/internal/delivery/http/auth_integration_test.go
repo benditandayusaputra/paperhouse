@@ -31,6 +31,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
@@ -94,6 +95,10 @@ func newHarness(t *testing.T) *harness {
 		Agreements: &agreements.Service{
 			Repo: postgres.NewAgreements(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool),
 			Signer: testSigner(t), Tx: tx, Clock: clk,
+		},
+		Logbook: &logbook.Service{
+			Repo: postgres.NewLogbook(pool), Agreements: postgres.NewAgreements(pool), Files: postgres.NewFiles(pool),
+			Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Signer: testSigner(t), Tx: tx, Clock: clk,
 		},
 		Files: &files.Service{
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,

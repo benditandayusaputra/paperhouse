@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ExternalLink, FolderOpen, Megaphone, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ClipboardPaste,
+  ExternalLink,
+  FolderOpen,
+  Megaphone,
+  Pencil,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -18,7 +26,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { useMe } from "@/features/me/queries";
+import { useConfig, useMe } from "@/features/me/queries";
 import { Stepper } from "@/features/onboarding/stepper";
 import { useT } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
@@ -307,6 +315,7 @@ function NeedsList({ project, onEdit }: { project: OwnerProject; onEdit: (id: st
 
 function NeedsStep({ project }: { project: OwnerProject }) {
   const me = useMe();
+  const pasteToPost = useConfig().data?.features.pasteToPost;
   const t = useT();
   const saveNeed = useSaveNeed(project.id);
   const [editingId, setEditingId] = useState<string | undefined>();
@@ -348,6 +357,14 @@ function NeedsStep({ project }: { project: OwnerProject }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="flex min-w-0 flex-col gap-6">
+        {pasteToPost && (
+          <Button asChild variant="secondary" className="self-start">
+            <Link href={`/owner/projects/${project.id}/paste`}>
+              <ClipboardPaste aria-hidden size={20} strokeWidth={1.75} />
+              {t("Paste a message")}
+            </Link>
+          </Button>
+        )}
         <NeedForm
           form={form}
           editing={Boolean(editingId)}

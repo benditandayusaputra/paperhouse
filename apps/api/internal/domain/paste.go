@@ -113,6 +113,9 @@ func dateIn(today time.Time) func(string) (any, bool) {
 		if err != nil {
 			return nil, false
 		}
+		if t.Before(today) {
+			t = t.AddDate(1, 0, 0)
+		}
 		return t.Format(DateLayout), true
 	}
 }

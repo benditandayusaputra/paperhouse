@@ -45,6 +45,10 @@ func TestNormalizeDraft_F7_3_InvalidFieldsBecomeEmptyWithReason(t *testing.T) {
 	if got["durationWeeks"].MissingReason != "The message has no duration" || got["applyBy"].Value != "2026-08-29" {
 		t.Fatalf("duration and date: %+v %+v", got["durationWeeks"], got["applyBy"])
 	}
+	late := NormalizeDraft(ModelDraft{ApplyBy: ModelField[string]{Value: str("07-15")}}, today)
+	if late["applyBy"].Value != "2027-07-15" {
+		t.Fatalf("past month-day should roll to next year: %+v", late["applyBy"])
+	}
 	if got["startDate"].Value != nil || got["title"].MissingReason == "" {
 		t.Fatalf("bad date and missing title: %+v %+v", got["startDate"], got["title"])
 	}

@@ -9,12 +9,13 @@ import { displayUrl } from "@/components/domain/qr-block";
 import { recordSurface } from "@/components/domain/record-card";
 import { Stat } from "@/components/domain/stat-card";
 import { VerificationSeal } from "@/components/domain/verification-seal";
-import { VerifyChecks } from "@/components/domain/verify-checks";
+import { apiText, VerifyChecks } from "@/components/domain/verify-checks";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { VerifyResult } from "@/features/verify/queries";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatHours, formatTime, shortHash } from "@/lib/format";
 
@@ -33,6 +34,7 @@ export function VerifyView({ slug, data }: { slug: string; data: VerifyResult })
 }
 
 function Result({ slug, data }: { slug: string; data: VerifyResult }) {
+  const t = useT();
   const valid = data.status === "valid";
   const revoked = data.status === "revoked";
   const signedAt = data.technical.signedAt;
@@ -49,13 +51,13 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
         <VerificationSeal size="lg" variant={valid ? "valid" : revoked ? "revoked" : "notValid"} />
         {valid ? (
           <Badge status="verified" icon={CircleCheck}>
-            Valid record
+            {t("Valid record")}
           </Badge>
         ) : (
           <Badge status="notValid" icon={CircleX} />
         )}
-        <h1 className="text-h2 md:text-h1">{data.headline}</h1>
-        {data.subline && <p className="max-w-md text-text-muted">{data.subline}</p>}
+        <h1 className="text-h2 md:text-h1">{data.headline && apiText(t, data.headline)}</h1>
+        {data.subline && <p className="max-w-md text-text-muted">{apiText(t, data.subline)}</p>}
       </section>
 
       {data.checks.length > 0 && <VerifyChecks checks={data.checks} />}
@@ -67,7 +69,7 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
         >
           {signedAt && (
             <span className="text-caption text-text-muted">
-              Snapshot signed {formatDate(signedAt)}
+              {t("Snapshot signed {date}", { date: formatDate(signedAt) })}
             </span>
           )}
           <div className="flex items-center gap-3">
@@ -86,11 +88,15 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
           <div className="grid grid-cols-3 gap-2">
             <Stat
               reverse
-              label={data.summary.totals?.projects === 1 ? "Project" : "Projects"}
+              label={data.summary.totals?.projects === 1 ? t("Project") : t("Projects")}
               value={data.summary.totals?.projects ?? 0}
             />
-            <Stat reverse label="Verified" value={formatHours(data.summary.totals?.minutes ?? 0)} />
-            <Stat reverse label="Entries" value={data.summary.totals?.entries ?? 0} />
+            <Stat
+              reverse
+              label={t("Verified")}
+              value={formatHours(data.summary.totals?.minutes ?? 0)}
+            />
+            <Stat reverse label={t("Entries")} value={data.summary.totals?.entries ?? 0} />
           </div>
           {data.summary.projects?.map((project) => (
             <div key={project.title} className="flex flex-col gap-3">
@@ -101,7 +107,7 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
                 ))}
               </div>
               <span className="text-body-sm text-text-muted">
-                Verified by {project.verifiedBy}
+                {t("Verified by {name}", { name: project.verifiedBy ?? "" })}
                 {project.startDate &&
                   project.endDate &&
                   ` · ${formatDateRange(project.startDate, project.endDate)}`}
@@ -109,7 +115,7 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
             </div>
           ))}
           <Button asChild variant="secondary" className="self-start">
-            <Link href={`/p/${slug}`}>View full portfolio</Link>
+            <Link href={`/p/${slug}`}>{t("View full portfolio")}</Link>
           </Button>
         </section>
       )}
@@ -117,11 +123,13 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
       {diffs.length > 0 && (
         <section aria-labelledby="diff" className={cn(recordSurface, "flex flex-col gap-3 p-6")}>
           <h2 id="diff" className="text-h3">
-            What changed
+            {t("What changed")}
           </h2>
           <ChangeDiffTable
             diffs={diffs}
-            beforeLabel={signedAt ? `Signed ${formatDate(signedAt)}` : "Signed"}
+            beforeLabel={
+              signedAt ? t("Signed {date}", { date: formatDate(signedAt) }) : t("Signed")
+            }
           />
         </section>
       )}
@@ -130,72 +138,75 @@ function Result({ slug, data }: { slug: string; data: VerifyResult }) {
         <section className="flex flex-col gap-2 rounded-card bg-blue-100 p-4">
           <span className="flex items-center gap-2 text-body-sm font-semibold text-ink-navy">
             <Info aria-hidden size={20} strokeWidth={1.75} className="text-paper-blue" />
-            What you can do
+            {t("What you can do")}
           </span>
-          <span className="text-body-sm text-ink-navy">{data.advice}</span>
+          <span className="text-body-sm text-ink-navy">{apiText(t, data.advice)}</span>
         </section>
       )}
 
       <Card variant="flat" className="flex flex-col gap-3">
-        <h2 className="text-h3">Technical details</h2>
+        <h2 className="text-h3">{t("Technical details")}</h2>
         <dl className="grid grid-cols-[minmax(0,8.75rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-body-sm">
           {!valid && data.technical.link && (
             <>
-              <dt className="text-text-muted">Link</dt>
+              <dt className="text-text-muted">{t("Link")}</dt>
               <dd className="font-mono text-mono break-all">{displayUrl(data.technical.link)}</dd>
             </>
           )}
           {data.technical.recordHash && (
             <>
-              <dt className="text-text-muted">{valid ? "Record hash" : "Signed hash"}</dt>
+              <dt className="text-text-muted">{valid ? t("Record hash") : t("Signed hash")}</dt>
               <dd className="font-mono text-mono">{shortHash(data.technical.recordHash)}</dd>
             </>
           )}
           {!valid && (
             <>
-              <dt className="text-text-muted">Current hash</dt>
+              <dt className="text-text-muted">{t("Current hash")}</dt>
               <dd className="font-mono text-mono">
                 {data.technical.currentHash
                   ? shortHash(data.technical.currentHash)
-                  : "Not available"}
+                  : t("Not available")}
               </dd>
             </>
           )}
           {data.technical.keys?.map((key) => (
             <div key={key.keyId} className="contents">
-              <dt className="text-text-muted">{algorithmLabels[key.algorithm]}</dt>
+              <dt className="text-text-muted">{t(algorithmLabels[key.algorithm])}</dt>
               <dd className="font-mono text-mono break-all">{key.fingerprint}</dd>
             </div>
           ))}
           {signedAt && (
             <>
-              <dt className="text-text-muted">Signed</dt>
+              <dt className="text-text-muted">{t("Signed")}</dt>
               <dd>{dateTime(signedAt)}</dd>
             </>
           )}
-          <dt className="text-text-muted">Checked</dt>
+          <dt className="text-text-muted">{t("Checked")}</dt>
           <dd>{dateTime(data.checkedAt)}</dd>
         </dl>
       </Card>
 
       <p className="text-center text-body-sm text-text-muted">
-        PaperHouse checks the signature on our server. No account is needed and nothing about you is
-        stored.
+        {t(
+          "PaperHouse checks the signature on our server. No account is needed and nothing about you is stored.",
+        )}
       </p>
 
       {valid ? (
         <PrototypeBar>
-          Prototype step: a verified entry is edited after signing.
-          <PrototypeLink href="/verify/nadia-putri-changed">Scan again</PrototypeLink>
+          {t("Prototype step: a verified entry is edited after signing.")}
+          <PrototypeLink href="/verify/nadia-putri-changed">{t("Scan again")}</PrototypeLink>
         </PrototypeBar>
       ) : (
         <PrototypeBar>
-          End of prototype.
+          {t("End of prototype.")}
           {!revoked && (
-            <PrototypeLink href="/verify/nadia-putri-revoked">See a revoked link</PrototypeLink>
+            <PrototypeLink href="/verify/nadia-putri-revoked">
+              {t("See a revoked link")}
+            </PrototypeLink>
           )}
           <PrototypeLink persona="owner" href="/owner/projects/new">
-            Start again from D3
+            {t("Start again from D3")}
           </PrototypeLink>
         </PrototypeBar>
       )}

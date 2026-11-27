@@ -210,6 +210,6 @@ export function toNeedInput(v: NeedFormValues): Schemas["NeedInput"] {
   }
 }
 
-export function previewNeed(v: NeedFormValues): NeedView {
-  return { ...toNeedInput(v), title: v.title.trim() || "Role title", filledSlots: 0 };
+export function previewNeed(v: NeedFormValues, placeholder = "Role title"): NeedView {
+  return { ...toNeedInput(v), title: v.title.trim() || placeholder, filledSlots: 0 };
 }

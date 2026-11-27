@@ -8,7 +8,6 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { AgreementDocument } from "@/components/domain/agreement-document";
 import { AgreementChangeList } from "@/components/domain/change-diff-table";
-import { plural } from "@/components/domain/portfolio-preview";
 import { MockDataLabel, PrototypeLink } from "@/components/domain/prototype";
 import { VersionHistory } from "@/components/domain/version-history";
 import { Alert } from "@/components/ui/alert";
@@ -29,6 +28,7 @@ import {
   type AgreementVersion,
 } from "@/features/agreements/queries";
 import { changeRequestSchema, type ChangeRequestValues } from "@/features/agreements/schema";
+import { useT } from "@/i18n/i18n";
 import { formatDate } from "@/lib/format";
 import { applyServerErrors, zodResolver } from "@/lib/forms";
 
@@ -42,6 +42,7 @@ export function AgreementReview() {
 }
 
 function Review({ agreement }: { agreement: Agreement }) {
+  const t = useT();
   const visible = agreement.versions.filter((v) => v.status !== "draft");
   const [version] = visible;
   const approve = useApproveAgreement(agreement.id);
@@ -51,8 +52,11 @@ function Review({ agreement }: { agreement: Agreement }) {
     return (
       <EmptyState
         icon={FilePen}
-        title="Your agreement is being drafted"
-        description={`${agreement.owner.name} is preparing the first version. You will get a notification when it is ready.`}
+        title={t("Your agreement is being drafted")}
+        description={t(
+          "{name} is preparing the first version. You will get a notification when it is ready.",
+          { name: agreement.owner.name },
+        )}
       />
     );
   }
@@ -70,17 +74,17 @@ function Review({ agreement }: { agreement: Agreement }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <MockDataLabel className="self-start" />
-          <h1 className="text-h1">Research Agreement</h1>
+          <h1 className="text-h1">{t("Research Agreement")}</h1>
           <p className="text-text-muted">
-            Read it carefully. Your roles here are what your portfolio will show.
+            {t("Read it carefully. Your roles here are what your portfolio will show.")}
           </p>
         </div>
         {awaiting ? (
-          <Badge status="pending">Awaiting your approval</Badge>
+          <Badge status="pending">{t("Awaiting your approval")}</Badge>
         ) : approved ? (
           <AgreementStatusBadge status={agreement.status} />
         ) : (
-          <Badge status="returned">Change requested</Badge>
+          <Badge status="returned">{t("Change requested")}</Badge>
         )}
       </div>
 
@@ -91,14 +95,14 @@ function Review({ agreement }: { agreement: Agreement }) {
             <Button asChild size="sm">
               <Link href={`/student/logbook?agreement=${agreement.id}`}>
                 <NotebookPen aria-hidden size={20} strokeWidth={1.75} />
-                Open logbook
+                {t("Open logbook")}
               </Link>
             </Button>
           }
         >
-          Both sides approved version {version.versionNo}.
+          {t("Both sides approved version {version}.", { version: version.versionNo })}
           {agreement.firstLogDue &&
-            ` Your first weekly log is due Friday, ${formatDate(agreement.firstLogDue)}.`}
+            ` ${t("Your first weekly log is due Friday, {date}.", { date: formatDate(agreement.firstLogDue) })}`}
         </Alert>
       )}
 
@@ -106,27 +110,27 @@ function Review({ agreement }: { agreement: Agreement }) {
         <AgreementDocument agreement={agreement} version={version} previous={visible[1]} />
         <aside className="flex flex-col gap-4">
           <Card className="flex flex-col gap-4">
-            <h2 className="text-h3">Approval</h2>
+            <h2 className="text-h3">{t("Approval")}</h2>
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-body-sm">
                 <Avatar initials={agreement.owner.initials} />
                 {agreement.owner.name}
               </span>
-              <Badge status="verified">Approved</Badge>
+              <Badge status="verified">{t("Approved")}</Badge>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-body-sm">
                 <Avatar initials={agreement.student.initials} />
-                You
+                {t("You")}
               </span>
               {approved || version.status === "superseded" ? (
-                <Badge status="verified">Approved</Badge>
+                <Badge status="verified">{t("Approved")}</Badge>
               ) : awaiting ? (
                 <Badge status="pending" icon={Clock}>
-                  Your turn
+                  {t("Your turn")}
                 </Badge>
               ) : (
-                <Badge status="returned">Change requested</Badge>
+                <Badge status="returned">{t("Change requested")}</Badge>
               )}
             </div>
             {awaiting && (
@@ -137,27 +141,31 @@ function Review({ agreement }: { agreement: Agreement }) {
                   className="w-full"
                 >
                   <Signature aria-hidden size={20} strokeWidth={1.75} />
-                  Approve version {version.versionNo}
+                  {t("Approve version {version}", { version: version.versionNo })}
                 </Button>
                 <Button variant="secondary" className="w-full" onClick={() => setAsking(true)}>
                   <MessageSquareText aria-hidden size={20} strokeWidth={1.75} />
-                  Request change
+                  {t("Request change")}
                 </Button>
                 {approve.error && <FieldError>{approve.error.message}</FieldError>}
                 <span className="text-caption text-text-muted">
-                  Approving records your name and the time. You can still request changes later;
-                  that creates version {version.versionNo + 1}.
+                  {t(
+                    "Approving records your name and the time. You can still request changes later; that creates version {version}.",
+                    { version: version.versionNo + 1 },
+                  )}
                 </span>
               </div>
             )}
             {version.status === "change_requested" && (
               <p className="text-body-sm text-text-muted">
-                {agreement.owner.name} will send a new version. You will get a notification.
+                {t("{name} will send a new version. You will get a notification.", {
+                  name: agreement.owner.name,
+                })}
               </p>
             )}
             {agreement.status === "change_requested" && (
               <PrototypeLink persona="owner" href={`/owner/agreements/${agreement.id}`}>
-                Prototype: continue as owner
+                {t("Prototype: continue as owner")}
               </PrototypeLink>
             )}
           </Card>
@@ -165,23 +173,30 @@ function Review({ agreement }: { agreement: Agreement }) {
           {changes.length > 0 && (
             <Card variant="flat" className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-h3">What changed in v{version.versionNo}</h2>
+                <h2 className="text-h3">
+                  {t("What changed in v{version}", { version: version.versionNo })}
+                </h2>
                 <Badge status="active" icon={FilePen}>
-                  {plural(changes.length, "change")}
+                  {changes.length === 1
+                    ? t("{count} change", { count: changes.length })
+                    : t("{count} changes", { count: changes.length })}
                 </Badge>
               </div>
               <AgreementChangeList changes={changes} />
               {requested?.changeNote && (
                 <p className="text-body-sm text-text-muted">
-                  &ldquo;{requested.changeNote}&rdquo; Requested by {agreement.student.name} on{" "}
-                  {formatDate(requested.changeRequestedAt ?? requested.createdAt)}.
+                  &ldquo;{requested.changeNote}&rdquo;{" "}
+                  {t("Requested by {name} on {date}.", {
+                    name: agreement.student.name,
+                    date: formatDate(requested.changeRequestedAt ?? requested.createdAt),
+                  })}
                 </p>
               )}
             </Card>
           )}
 
           <Card variant="flat" className="flex flex-col gap-3">
-            <h2 className="text-h3">Version history</h2>
+            <h2 className="text-h3">{t("Version history")}</h2>
             <VersionHistory
               versions={visible}
               viewer="student"
@@ -211,6 +226,7 @@ function RequestChangeDialog({
   agreementId: string;
   version: AgreementVersion;
 }) {
+  const t = useT();
   const requestChange = useRequestChange(agreementId);
   const { register, handleSubmit, control, setError, formState, reset } =
     useForm<ChangeRequestValues>({
@@ -233,26 +249,28 @@ function RequestChangeDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/40" />
         <Dialog.Content className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-col gap-4 rounded-sheet bg-surface p-6 shadow-modal md:top-1/2 md:bottom-auto md:-translate-y-1/2">
           <div className="flex items-start justify-between gap-3">
-            <Dialog.Title className="text-h3 text-ink-navy">Request a change</Dialog.Title>
+            <Dialog.Title className="text-h3 text-ink-navy">{t("Request a change")}</Dialog.Title>
             <Dialog.Close asChild>
-              <IconButton aria-label="Close">
+              <IconButton aria-label={t("Close")}>
                 <X aria-hidden strokeWidth={1.75} />
               </IconButton>
             </Dialog.Close>
           </div>
           <Dialog.Description className="text-body-sm text-text-muted">
-            The owner sees your note and drafts version {version.versionNo + 1}. Version{" "}
-            {version.versionNo} stays unapproved until then.
+            {t(
+              "The owner sees your note and drafts version {next}. Version {version} stays unapproved until then.",
+              { next: version.versionNo + 1, version: version.versionNo },
+            )}
           </Dialog.Description>
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
             <Field
-              label="What should change?"
+              label={t("What should change?")}
               error={formState.errors.note?.message}
               counter={`${note.length} / 500`}
             >
               <Textarea
                 maxLength={500}
-                placeholder="For example: can we lower it to 6 h during midterms?"
+                placeholder={t("For example: can we lower it to 6 h during midterms?")}
                 {...register("note")}
               />
             </Field>
@@ -261,11 +279,11 @@ function RequestChangeDialog({
             )}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Dialog.Close asChild>
-                <Button variant="tertiary">Cancel</Button>
+                <Button variant="tertiary">{t("Cancel")}</Button>
               </Dialog.Close>
               <Button type="submit" loading={requestChange.isPending}>
                 <MessageSquareText aria-hidden size={20} strokeWidth={1.75} />
-                Send request
+                {t("Send request")}
               </Button>
             </div>
           </form>

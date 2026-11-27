@@ -103,7 +103,7 @@ func Load() (Config, error) {
 		RateLimitPublicPerMin: intEnv("RATE_LIMIT_PUBLIC_PER_MIN", 60),
 		IPHashSalt:            os.Getenv("IP_HASH_SALT"),
 		GeminiAPIKey:          os.Getenv("GEMINI_API_KEY"),
-		GeminiModel:           stringEnv("GEMINI_MODEL", "gemini-flash-latest"),
+		GeminiModel:           stringEnv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
 		UploadDir:             stringEnv("UPLOAD_DIR", "./.uploads"),
 		MaxUploadMB:           intEnv("MAX_UPLOAD_MB", 10),
 	}

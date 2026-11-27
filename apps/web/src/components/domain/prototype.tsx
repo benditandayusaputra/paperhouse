@@ -4,16 +4,18 @@ import { ArrowRight, Database, Info } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { mockPersonaKey } from "@/mocks/fixtures/persona-key";
 
 export const mockMode = process.env.NEXT_PUBLIC_API_MOCK === "1";
 
 export function MockDataLabel({ className }: { className?: string }) {
+  const t = useT();
   if (!mockMode) return null;
   return (
     <Badge status="draft" icon={Database} className={className}>
-      Mock data
+      {t("Mock data")}
     </Badge>
   );
 }

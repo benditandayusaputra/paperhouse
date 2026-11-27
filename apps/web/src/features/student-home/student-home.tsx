@@ -23,9 +23,10 @@ import { todayInJakarta } from "@/features/logbook/schema";
 import { useMe } from "@/features/me/queries";
 import { usePortfolio } from "@/features/portfolio/queries";
 import { greeting } from "@/features/projects/owner-home";
+import { useT } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
-import { formatDate, formatDateRange, formatHours } from "@/lib/format";
+import { formatDate, formatDateRange, formatHours, formatWeeklyHours } from "@/lib/format";
 
 type Agreement = Schemas["AgreementSummary"];
 
@@ -103,6 +104,7 @@ function Progress({
 }
 
 function ThisWeek({ agreement }: { agreement: Agreement }) {
+  const t = useT();
   const entries = useEntries(agreement.id);
   const weekNo = agreement.weekNo ?? 1;
   const weekCount = agreement.weekCount ?? weekNo;
@@ -116,11 +118,14 @@ function ThisWeek({ agreement }: { agreement: Agreement }) {
   return (
     <Section
       id="this-week"
-      title="This week"
+      title={t("This week")}
       aside={
         window && (!current || current.status === "draft") ? (
           <Badge status="pending" icon={Clock}>
-            Log due {weekdays[weekdayOf(window.due)]}, {formatDate(window.due)}
+            {t("Log due {day}, {date}", {
+              day: t(weekdays[weekdayOf(window.due)]),
+              date: formatDate(window.due),
+            })}
           </Badge>
         ) : undefined
       }
@@ -129,22 +134,22 @@ function ThisWeek({ agreement }: { agreement: Agreement }) {
         <Skeleton className="h-24 w-full" />
       ) : entries.isError ? (
         <ErrorState
-          title="We could not load your logbook"
-          description="Check your connection and try again."
+          title={t("We could not load your logbook")}
+          description={t("Check your connection and try again.")}
           code={errorCode("HOM", entries.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => entries.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Stat label="Agreed" value={formatHours(meta?.agreedMinutesPerWeek ?? 0)} />
-            <Stat label="Logged" value={formatHours(current?.current.minutes ?? 0)} />
+            <Stat label={t("Agreed")} value={formatHours(meta?.agreedMinutesPerWeek ?? 0)} />
+            <Stat label={t("Logged")} value={formatHours(current?.current.minutes ?? 0)} />
             <Stat
-              label="Week"
+              label={t("Week")}
               value={window ? formatDateRange(window.start, window.end) : `${weekNo}`}
               className="col-span-2 sm:col-span-1"
             />
@@ -153,14 +158,17 @@ function ThisWeek({ agreement }: { agreement: Agreement }) {
             <div className={`${recordSurface} flex flex-col gap-2 p-4`}>
               <div className="flex items-center justify-between gap-2 pr-4">
                 <span className="text-body-sm font-semibold">
-                  Week {current.weekNo} · {current.current.description.split("\n")[0]}
+                  {t("Week {week}", { week: current.weekNo })} ·{" "}
+                  {current.current.description.split("\n")[0]}
                 </span>
                 <Badge status={current.status} />
               </div>
               {current.status === "pending" && current.current.submittedAt && (
                 <span className="text-body-sm text-text-muted">
-                  Submitted {formatDate(current.current.submittedAt)}. Waiting for{" "}
-                  {agreement.owner.name} to verify.
+                  {t("Submitted {date}. Waiting for {owner} to verify.", {
+                    date: formatDate(current.current.submittedAt),
+                    owner: agreement.owner.name,
+                  })}
                 </span>
               )}
             </div>
@@ -169,10 +177,10 @@ function ThisWeek({ agreement }: { agreement: Agreement }) {
             <Alert
               tone="error"
               icon={RotateCcw}
-              title={`Week ${returned.weekNo} was returned`}
+              title={t("Week {week} was returned", { week: returned.weekNo })}
               action={
                 <Button asChild variant="secondary" size="sm">
-                  <Link href={`${logbookHref}&entry=${returned.id}`}>Resubmit</Link>
+                  <Link href={`${logbookHref}&entry=${returned.id}`}>{t("Resubmit")}</Link>
                 </Button>
               }
             >
@@ -180,7 +188,7 @@ function ThisWeek({ agreement }: { agreement: Agreement }) {
             </Alert>
           )}
           <span className="sr-only">
-            Week {weekNo} of {weekCount}
+            {t("Week {week} of {count}", { week: weekNo, count: weekCount })}
           </span>
         </>
       )}
@@ -189,16 +197,18 @@ function ThisWeek({ agreement }: { agreement: Agreement }) {
 }
 
 function ActiveAgreement({ agreement }: { agreement: Agreement }) {
+  const t = useT();
   const version = agreement.activeVersion;
   const weekNo = agreement.weekNo ?? 1;
   const weekCount = agreement.weekCount ?? weekNo;
   return (
     <Section
       id="active-agreement"
-      title="Active agreement"
+      title={t("Active agreement")}
       aside={
         <Badge status="active" icon={Handshake}>
-          Active{agreement.activeVersionNo ? ` · v${agreement.activeVersionNo}` : ""}
+          {t("Active")}
+          {agreement.activeVersionNo ? ` · v${agreement.activeVersionNo}` : ""}
         </Badge>
       }
     >
@@ -214,20 +224,20 @@ function ActiveAgreement({ agreement }: { agreement: Agreement }) {
         <div className="flex flex-wrap justify-between gap-2 text-body-sm">
           <span className="text-text-muted">
             {version
-              ? `${version.hoursPerWeek} h/week · ${formatDateRange(version.startDate, version.endDate)}`
+              ? `${formatWeeklyHours(version.hoursPerWeek)} · ${formatDateRange(version.startDate, version.endDate)}`
               : agreement.needTitle}
           </span>
           <span className="font-semibold">
-            Week {weekNo} of {weekCount}
+            {t("Week {week} of {count}", { week: weekNo, count: weekCount })}
           </span>
         </div>
-        <Progress value={weekNo / Math.max(weekCount, 1)} label="Agreement progress" />
+        <Progress value={weekNo / Math.max(weekCount, 1)} label={t("Agreement progress")} />
       </div>
       <Link
         href={`/student/agreements/${agreement.id}`}
         className="flex min-h-11 items-center gap-1.5 self-start text-body-sm font-medium text-paper-blue hover:underline"
       >
-        Open agreement
+        {t("Open agreement")}
         <ArrowRight aria-hidden size={16} strokeWidth={1.75} />
       </Link>
     </Section>
@@ -235,6 +245,7 @@ function ActiveAgreement({ agreement }: { agreement: Agreement }) {
 }
 
 function Recommended() {
+  const t = useT();
   const explore = useExplore({
     q: "",
     types: ["assistant"],
@@ -248,13 +259,13 @@ function Recommended() {
     <section aria-labelledby="recommended" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h2 id="recommended" className="text-h3">
-          Recommended for your skills
+          {t("Recommended for your skills")}
         </h2>
         <Link
           href="/student/explore"
           className="flex min-h-11 items-center text-body-sm font-medium text-paper-blue hover:underline"
         >
-          Explore all
+          {t("Explore all")}
         </Link>
       </div>
       {explore.isPending ? (
@@ -264,18 +275,18 @@ function Recommended() {
         </div>
       ) : explore.isError ? (
         <ErrorState
-          title="We could not load recommendations"
-          description="Check your connection and try again."
+          title={t("We could not load recommendations")}
+          description={t("Check your connection and try again.")}
           code={errorCode("HOM", explore.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => explore.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : cards.length === 0 ? (
         <p className="text-body-sm text-text-muted">
-          No new roles match your skills right now. Add skills on your profile to see more.
+          {t("No new roles match your skills right now. Add skills on your profile to see more.")}
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -297,6 +308,7 @@ function Recommended() {
 }
 
 function PortfolioSummary() {
+  const t = useT();
   const portfolio = usePortfolio();
   const data = portfolio.data;
   const verified = data?.entries.filter((e) => e.status === "verified") ?? [];
@@ -305,10 +317,12 @@ function PortfolioSummary() {
   return (
     <Section
       id="portfolio-summary"
-      title="Portfolio"
+      title={t("Portfolio")}
       aside={
         data && (
-          <Badge status={signed ? "verified" : "draft"}>{signed ? "Signed" : "Not signed"}</Badge>
+          <Badge status={signed ? "verified" : "draft"}>
+            {signed ? t("Signed") : t("Not signed")}
+          </Badge>
         )
       }
     >
@@ -316,28 +330,28 @@ function PortfolioSummary() {
         <Skeleton className="h-24 w-full" />
       ) : portfolio.isError ? (
         <ErrorState
-          title="We could not load your portfolio"
-          description="Check your connection and try again."
+          title={t("We could not load your portfolio")}
+          description={t("Check your connection and try again.")}
           code={errorCode("HOM", portfolio.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => portfolio.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4">
-            <Stat label="Verified entries" value={verified.length} reverse />
-            <Stat label="Verified hours" value={formatHours(minutes)} reverse />
+            <Stat label={t("Verified entries")} value={verified.length} reverse />
+            <Stat label={t("Verified hours")} value={formatHours(minutes)} reverse />
           </div>
           <p className="text-body-sm text-text-muted">
-            Only verified entries appear on your public portfolio.
+            {t("Only verified entries appear on your public portfolio.")}
           </p>
           <Button asChild variant="secondary" className="w-full">
             <Link href="/student/portfolio">
               <Share2 aria-hidden size={20} strokeWidth={1.75} />
-              Manage and share
+              {t("Manage and share")}
             </Link>
           </Button>
         </>
@@ -347,18 +361,19 @@ function PortfolioSummary() {
 }
 
 function ApplicationsSummary() {
+  const t = useT();
   const applications = useMyApplications("all");
   const items = (applications.data?.data ?? []).slice(0, 3);
   return (
     <Section
       id="applications-summary"
-      title="Applications"
+      title={t("Applications")}
       aside={
         <Link
           href="/student/applications"
           className="flex min-h-11 items-center text-body-sm font-medium text-paper-blue hover:underline"
         >
-          View all
+          {t("View all")}
         </Link>
       }
     >
@@ -366,17 +381,17 @@ function ApplicationsSummary() {
         <Skeleton className="h-20 w-full" />
       ) : applications.isError ? (
         <ErrorState
-          title="We could not load your applications"
-          description="Check your connection and try again."
+          title={t("We could not load your applications")}
+          description={t("Check your connection and try again.")}
           code={errorCode("HOM", applications.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => applications.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : items.length === 0 ? (
-        <p className="text-body-sm text-text-muted">You have not applied yet.</p>
+        <p className="text-body-sm text-text-muted">{t("You have not applied yet.")}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((a) => (
@@ -395,6 +410,7 @@ function ApplicationsSummary() {
 }
 
 export function StudentHome() {
+  const t = useT();
   const me = useMe();
   const agreements = useAgreements("student");
   const active = agreements.data?.find((a) => a.status === "active");
@@ -406,13 +422,13 @@ export function StudentHome() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="text-h2 md:text-h1">
-            {greeting(new Date())}
+            {t(greeting(new Date()))}
             {firstName && `, ${firstName}`}
           </h1>
           <span className="text-text-muted">
-            {weekdays[weekdayOf(today)]}, {formatDate(today)}
+            {t(weekdays[weekdayOf(today)])}, {formatDate(today)}
             {active?.weekNo && active.weekCount
-              ? ` · Week ${active.weekNo} of ${active.weekCount}`
+              ? ` · ${t("Week {week} of {count}", { week: active.weekNo, count: active.weekCount })}`
               : ""}
           </span>
         </div>
@@ -420,7 +436,7 @@ export function StudentHome() {
           <Button asChild>
             <Link href={`/student/logbook?agreement=${active.id}`}>
               <NotebookPen aria-hidden size={20} strokeWidth={1.75} />
-              Log this week
+              {t("Log this week")}
             </Link>
           </Button>
         )}
@@ -432,12 +448,12 @@ export function StudentHome() {
             <Skeleton className="h-48 w-full rounded-card" />
           ) : agreements.isError ? (
             <ErrorState
-              title="We could not load your agreements"
-              description="Check your connection and try again."
+              title={t("We could not load your agreements")}
+              description={t("Check your connection and try again.")}
               code={errorCode("HOM", agreements.error)}
               action={
                 <Button variant="secondary" size="sm" onClick={() => agreements.refetch()}>
-                  Try again
+                  {t("Try again")}
                 </Button>
               }
             />
@@ -450,11 +466,13 @@ export function StudentHome() {
             <Card>
               <EmptyState
                 icon={Handshake}
-                title="No active agreement yet"
-                description="When an owner accepts your application and you approve the agreement, your weekly log starts here."
+                title={t("No active agreement yet")}
+                description={t(
+                  "When an owner accepts your application and you approve the agreement, your weekly log starts here.",
+                )}
                 action={
                   <Button asChild>
-                    <Link href="/student/explore">Explore needs</Link>
+                    <Link href="/student/explore">{t("Explore needs")}</Link>
                   </Button>
                 }
               />

@@ -3,8 +3,10 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n/i18n";
 
 export function ShareButton() {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const share = async () => {
     try {
@@ -21,7 +23,7 @@ export function ShareButton() {
       ) : (
         <Share2 aria-hidden size={20} strokeWidth={1.75} />
       )}
-      {copied ? "Link copied" : "Share"}
+      {copied ? t("Link copied") : t("Share")}
     </Button>
   );
 }

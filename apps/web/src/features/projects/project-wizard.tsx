@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useMe } from "@/features/me/queries";
 import { Stepper } from "@/features/onboarding/stepper";
+import { useT } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import { applyServerErrors, zodResolver } from "@/lib/forms";
 import { toPublicPreview } from "./preview";
@@ -55,13 +56,14 @@ function parseStep(value: string | null): 1 | 2 | 3 {
 }
 
 function Header({ project, step }: { project?: OwnerProject; step: number }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         {project && <span className="text-body-sm text-text-muted">{project.title}</span>}
-        <h1 className="text-h2 md:text-h1">Post what your project needs</h1>
+        <h1 className="text-h2 md:text-h1">{t("Post what your project needs")}</h1>
       </div>
-      <Stepper steps={steps} current={step} />
+      <Stepper steps={steps.map((label) => t(label))} current={step} />
     </div>
   );
 }
@@ -72,10 +74,11 @@ export function ProjectWizard() {
   const search = useSearchParams();
   const step = id ? parseStep(search.get("step")) : 1;
   const project = useOwnerProject(id);
+  const t = useT();
 
   if (id && project.isPending) {
     return (
-      <div aria-busy="true" aria-label="Loading project" className="flex flex-col gap-6">
+      <div aria-busy="true" aria-label={t("Loading project")} className="flex flex-col gap-6">
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-96 w-full rounded-card" />
@@ -88,11 +91,11 @@ export function ProjectWizard() {
       return (
         <EmptyState
           icon={FolderOpen}
-          title="Project not found"
-          description="It may have been deleted, or it belongs to another owner."
+          title={t("Project not found")}
+          description={t("It may have been deleted, or it belongs to another owner.")}
           action={
             <Button asChild variant="secondary">
-              <Link href="/owner/projects">Back to my projects</Link>
+              <Link href="/owner/projects">{t("Back to my projects")}</Link>
             </Button>
           }
         />
@@ -100,12 +103,12 @@ export function ProjectWizard() {
     }
     return (
       <ErrorState
-        title="We could not load this project"
-        description="Check your connection and try again."
+        title={t("We could not load this project")}
+        description={t("Check your connection and try again.")}
         code={errorCode("PRJ", project.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => project.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -125,6 +128,7 @@ export function ProjectWizard() {
 
 function ProjectInfoStep({ project }: { project?: OwnerProject }) {
   const router = useRouter();
+  const t = useT();
   const save = useSaveProject(project?.id);
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, watch, setError, formState } = useForm<ProjectValues>({
@@ -155,43 +159,43 @@ function ProjectInfoStep({ project }: { project?: OwnerProject }) {
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
       <Card className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <h2 className="text-h3">Project info</h2>
+          <h2 className="text-h3">{t("Project info")}</h2>
           <span className="text-body-sm text-text-muted">
-            Students see this on the public page and on Explore needs.
+            {t("Students see this on the public page and on Explore needs.")}
           </span>
         </div>
-        <Field label="Project title" error={errors.title?.message}>
+        <Field label={t("Project title")} error={errors.title?.message}>
           <Input {...register("title")} />
         </Field>
         <Field
-          label="Abstract"
+          label={t("Abstract")}
           error={errors.abstract?.message}
           counter={`${abstract.length} / 1500`}
         >
           <Textarea rows={6} {...register("abstract")} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Faculty" error={errors.faculty?.message}>
+          <Field label={t("Faculty")} error={errors.faculty?.message}>
             <Input {...register("faculty")} />
           </Field>
-          <Field label="Study program" error={errors.program?.message}>
+          <Field label={t("Study program")} error={errors.program?.message}>
             <Input {...register("program")} />
           </Field>
-          <Field label="Start date" error={errors.startDate?.message}>
+          <Field label={t("Start date")} error={errors.startDate?.message}>
             <Input type="date" {...register("startDate")} />
           </Field>
-          <Field label="End date" error={errors.endDate?.message}>
+          <Field label={t("End date")} error={errors.endDate?.message}>
             <Input type="date" {...register("endDate")} />
           </Field>
         </div>
       </Card>
-      {formError && <Alert tone="error">{formError}</Alert>}
+      {formError && <Alert tone="error">{t(formError)}</Alert>}
       <div className="flex items-center justify-between gap-3">
         <Button asChild variant="tertiary">
-          <Link href="/owner/projects">Cancel</Link>
+          <Link href="/owner/projects">{t("Cancel")}</Link>
         </Button>
         <Button type="submit" loading={save.isPending}>
-          Continue
+          {t("Continue")}
           <ArrowRight aria-hidden size={20} strokeWidth={1.75} />
         </Button>
       </div>
@@ -202,18 +206,19 @@ function ProjectInfoStep({ project }: { project?: OwnerProject }) {
 function PublishPanel({ project }: { project: OwnerProject }) {
   const router = useRouter();
   const publish = usePublishProject(project.id);
+  const t = useT();
   const count = project.needs.length;
 
   if (project.status !== "draft") {
     return (
       <div className="flex flex-col gap-3">
-        <Alert tone="success" title="Your project is published">
-          Students can find it on Explore needs. Applicants are told about changes you make.
+        <Alert tone="success" title={t("Your project is published")}>
+          {t("Students can find it on Explore needs. Applicants are told about changes you make.")}
         </Alert>
         <Button asChild variant="secondary" className="w-full">
           <Link href={`/projects/${project.slug}`}>
             <ExternalLink aria-hidden size={20} strokeWidth={1.75} />
-            View public page
+            {t("View public page")}
           </Link>
         </Button>
       </div>
@@ -224,16 +229,23 @@ function PublishPanel({ project }: { project: OwnerProject }) {
     <div className="flex flex-col gap-3">
       {count > 0 ? (
         <div className="flex flex-col gap-2 rounded-card border border-blue-100 bg-blue-50 p-4">
-          <span className="text-body-sm font-semibold text-ink-navy">Ready to publish</span>
+          <span className="text-body-sm font-semibold text-ink-navy">{t("Ready to publish")}</span>
           <span className="text-body-sm text-ink-navy">
-            {count} {count === 1 ? "need" : "needs"} · public page and Explore. You can edit after
-            publishing; applicants are told about changes.
+            {count === 1
+              ? t(
+                  "{count} need · public page and Explore. You can edit after publishing; applicants are told about changes.",
+                  { count },
+                )
+              : t(
+                  "{count} needs · public page and Explore. You can edit after publishing; applicants are told about changes.",
+                  { count },
+                )}
           </span>
         </div>
       ) : (
-        <Alert tone="warning">Add at least one need before you publish.</Alert>
+        <Alert tone="warning">{t("Add at least one need before you publish.")}</Alert>
       )}
-      {publish.isError && <Alert tone="error">{messageOf(publish.error)}</Alert>}
+      {publish.isError && <Alert tone="error">{t(messageOf(publish.error))}</Alert>}
       <Button
         className="w-full"
         disabled={count === 0}
@@ -245,22 +257,23 @@ function PublishPanel({ project }: { project: OwnerProject }) {
         }
       >
         {!publish.isPending && <Megaphone aria-hidden size={20} strokeWidth={1.75} />}
-        Publish project
+        {t("Publish project")}
       </Button>
       <Button asChild variant="tertiary" className="w-full">
-        <Link href="/owner/projects">Save draft</Link>
+        <Link href="/owner/projects">{t("Save draft")}</Link>
       </Button>
     </div>
   );
 }
 
 function NeedsList({ project, onEdit }: { project: OwnerProject; onEdit: (id: string) => void }) {
+  const t = useT();
   return (
     <Card variant="flat" className="flex flex-col gap-1">
-      <h2 className="mb-2 text-h3">Needs on this project</h2>
+      <h2 className="mb-2 text-h3">{t("Needs on this project")}</h2>
       {project.needs.length === 0 ? (
         <p className="text-body-sm text-text-muted">
-          No needs yet. Add at least one need before you publish.
+          {t("No needs yet. Add at least one need before you publish.")}
         </p>
       ) : (
         <ul className="flex flex-col">
@@ -272,17 +285,17 @@ function NeedsList({ project, onEdit }: { project: OwnerProject; onEdit: (id: st
               <NeedTypeChip type={need.type} />
               <span className="min-w-0 grow text-body-sm">
                 {need.title}
-                <span className="text-text-muted"> · {needMeta(need)}</span>
+                <span className="text-text-muted"> · {needMeta(need, t)}</span>
               </span>
-              {need.type === "funds" && <Chip variant="simulation">Simulation</Chip>}
+              {need.type === "funds" && <Chip variant="simulation">{t("Simulation")}</Chip>}
               <Button
                 variant="tertiary"
                 size="sm"
                 onClick={() => onEdit(need.id)}
-                aria-label={`Edit ${need.title}`}
+                aria-label={t("Edit {title}", { title: need.title })}
               >
                 <Pencil aria-hidden size={16} strokeWidth={1.75} />
-                Edit
+                {t("Edit")}
               </Button>
             </li>
           ))}
@@ -294,6 +307,7 @@ function NeedsList({ project, onEdit }: { project: OwnerProject; onEdit: (id: st
 
 function NeedsStep({ project }: { project: OwnerProject }) {
   const me = useMe();
+  const t = useT();
   const saveNeed = useSaveNeed(project.id);
   const [editingId, setEditingId] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
@@ -347,32 +361,32 @@ function NeedsStep({ project }: { project: OwnerProject }) {
           <Button asChild variant="tertiary">
             <Link href={`/owner/projects/${project.id}/edit?step=1`}>
               <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
-              Back
+              {t("Back")}
             </Link>
           </Button>
           <Button asChild variant="secondary">
             <Link href={`/owner/projects/${project.id}/edit?step=3`}>
-              Review
+              {t("Review")}
               <ArrowRight aria-hidden size={20} strokeWidth={1.75} />
             </Link>
           </Button>
         </div>
       </div>
-      <aside aria-label="Live preview" className="flex flex-col gap-3">
-        <span className="text-overline text-text-muted uppercase">Live preview</span>
+      <aside aria-label={t("Live preview")} className="flex flex-col gap-3">
+        <span className="text-overline text-text-muted uppercase">{t("Live preview")}</span>
         <NeedCard
-          need={previewNeed(values)}
+          need={previewNeed(values, t("Role title"))}
           project={project}
           owner={{ name: me.data?.name ?? project.owner.name }}
           headingLevel="h3"
           actions={
             <span aria-hidden className={buttonVariants({ size: "sm" })}>
-              Apply
+              {t("Apply")}
             </span>
           }
         />
         <span className="text-body-sm text-text-muted">
-          This is how students see it on Explore needs.
+          {t("This is how students see it on Explore needs.")}
         </span>
         <PublishPanel project={project} />
       </aside>
@@ -382,20 +396,22 @@ function NeedsStep({ project }: { project: OwnerProject }) {
 
 function ReviewStep({ project }: { project: OwnerProject }) {
   const me = useMe();
+  const t = useT();
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card variant="flat" className="flex flex-col gap-4">
-          <h2 className="text-h3">Review and publish</h2>
+          <h2 className="text-h3">{t("Review and publish")}</h2>
           <p className="text-body-sm text-text-muted">
-            This is the public page students and visitors see. Check the abstract and each need
-            before you publish.
+            {t(
+              "This is the public page students and visitors see. Check the abstract and each need before you publish.",
+            )}
           </p>
           <div>
             <Button asChild variant="tertiary" size="sm">
               <Link href={`/owner/projects/${project.id}/edit?step=2`}>
                 <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
-                Back to needs
+                {t("Back to needs")}
               </Link>
             </Button>
           </div>

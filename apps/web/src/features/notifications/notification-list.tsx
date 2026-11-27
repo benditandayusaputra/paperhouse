@@ -21,6 +21,7 @@ import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { useMarkRead, useNotifications, type Notification } from "./queries";
+import { useT } from "@/i18n/i18n";
 
 const kindIcons: Record<string, LucideIcon> = {
   application_submitted: UserPlus,
@@ -42,6 +43,7 @@ const toneClasses: Record<Notification["tone"], string> = {
 };
 
 function Item({ item, onOpen }: { item: Notification; onOpen: (item: Notification) => void }) {
+  const t = useT();
   const Icon = kindIcons[item.kind] ?? Bell;
   const unread = !item.readAt;
   return (
@@ -69,7 +71,7 @@ function Item({ item, onOpen }: { item: Notification; onOpen: (item: Notificatio
         </span>
         {unread && (
           <span className="mt-1.5 size-2 shrink-0 rounded-full bg-paper-blue">
-            <span className="sr-only">Unread</span>
+            <span className="sr-only">{t("Unread")}</span>
           </span>
         )}
       </Link>
@@ -84,12 +86,13 @@ export function NotificationList({
   pageSize?: number;
   onNavigate?: () => void;
 }) {
+  const t = useT();
   const list = useNotifications(pageSize);
   const markRead = useMarkRead();
 
   if (list.isPending) {
     return (
-      <div aria-busy="true" aria-label="Loading notifications" className="flex flex-col">
+      <div aria-busy="true" aria-label={t("Loading notifications")} className="flex flex-col">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-start gap-3 border-b border-border px-5 py-3">
             <Skeleton className="size-9" />
@@ -106,16 +109,16 @@ export function NotificationList({
     return (
       <Alert
         tone="error"
-        title="We could not load notifications"
+        title={t("We could not load notifications")}
         className="m-4"
         action={
           <Button variant="secondary" size="sm" onClick={() => list.refetch()}>
             <RefreshCw aria-hidden size={16} strokeWidth={1.75} />
-            Try again
+            {t("Try again")}
           </Button>
         }
       >
-        Check your connection and try again.{" "}
+        {t("Check your connection and try again.")}{" "}
         <span className="font-mono text-mono">{errorCode("NTF", list.error)}</span>
       </Alert>
     );
@@ -126,8 +129,8 @@ export function NotificationList({
     return (
       <EmptyState
         icon={Bell}
-        title="No notifications yet"
-        description="We will tell you here when something needs your attention."
+        title={t("No notifications yet")}
+        description={t("We will tell you here when something needs your attention.")}
         className="m-4"
       />
     );
@@ -145,14 +148,14 @@ export function NotificationList({
       {fresh.length > 0 && (
         <>
           <div className="flex items-center justify-between gap-2 px-5 pt-4 pb-2">
-            <h3 className="text-overline text-text-muted">New</h3>
+            <h3 className="text-overline text-text-muted">{t("New")}</h3>
             <Button
               variant="tertiary"
               size="sm"
               loading={markRead.isPending && markRead.variables && "all" in markRead.variables}
               onClick={() => markRead.mutate({ all: true })}
             >
-              Mark all as read
+              {t("Mark all as read")}
             </Button>
           </div>
           <ul>
@@ -164,12 +167,12 @@ export function NotificationList({
       )}
       {markRead.isError && (
         <div className="px-5 py-2">
-          <FieldError>We could not mark that as read. Try again.</FieldError>
+          <FieldError>{t("We could not mark that as read. Try again.")}</FieldError>
         </div>
       )}
       {old.length > 0 && (
         <>
-          <h3 className="px-5 pt-4 pb-2 text-overline text-text-muted">Earlier</h3>
+          <h3 className="px-5 pt-4 pb-2 text-overline text-text-muted">{t("Earlier")}</h3>
           <ul>
             {old.map((item) => (
               <Item key={item.id} item={item} onOpen={open} />

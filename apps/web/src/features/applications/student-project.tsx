@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { useT } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
 import { ApplySheet } from "./apply-sheet";
@@ -17,6 +18,7 @@ import { useStudentProject } from "./queries";
 import { ApplicationStatusBadge } from "./status";
 
 export function NeedApplyAction({ need }: { need: PublicNeed }) {
+  const t = useT();
   if (need.type !== "assistant") return null;
   const mine = need.myApplication;
   if (mine?.status && mine.status !== "withdrawn") {
@@ -24,25 +26,29 @@ export function NeedApplyAction({ need }: { need: PublicNeed }) {
       <div className="flex flex-wrap items-center gap-3">
         <ApplicationStatusBadge status={mine.status}>
           {mine.status === "submitted" && mine.submittedAt
-            ? `Applied ${formatDate(mine.submittedAt)}`
+            ? t("Applied {date}", { date: formatDate(mine.submittedAt) })
             : undefined}
         </ApplicationStatusBadge>
         <Button asChild variant="secondary">
-          <Link href="/student/applications">View application</Link>
+          <Link href="/student/applications">{t("View application")}</Link>
         </Button>
       </div>
     );
   }
-  if (need.status !== "open") return <Badge status="ended">Filled</Badge>;
+  if (need.status !== "open") return <Badge status="ended">{t("Filled")}</Badge>;
   return (
     <div className="flex flex-wrap items-center gap-3">
       {need.matchPercent !== undefined && (
-        <Chip variant="match">{need.matchPercent}% skill match</Chip>
+        <Chip variant="match">{t("{percent}% skill match", { percent: need.matchPercent })}</Chip>
       )}
       <Button asChild>
-        <Link href={`?apply=${need.id}`} scroll={false} aria-label={`Apply: ${need.title}`}>
+        <Link
+          href={`?apply=${need.id}`}
+          scroll={false}
+          aria-label={t("Apply: {title}", { title: need.title })}
+        >
           <Send aria-hidden size={20} strokeWidth={1.75} />
-          Apply
+          {t("Apply")}
         </Link>
       </Button>
     </div>
@@ -55,18 +61,19 @@ export function StudentProject() {
   const router = useRouter();
   const pathname = usePathname();
   const project = useStudentProject(slug);
+  const t = useT();
 
-  if (project.isPending) return <PageSkeleton label="Loading project" />;
+  if (project.isPending) return <PageSkeleton label={t("Loading project")} />;
   if (project.isError) {
     if (project.error instanceof ApiError && project.error.status === 404) {
       return (
         <EmptyState
           icon={FileQuestion}
-          title="We could not find this project"
-          description="It may be a draft or the link may be wrong."
+          title={t("We could not find this project")}
+          description={t("It may be a draft or the link may be wrong.")}
           action={
             <Button asChild>
-              <Link href="/student/explore">Explore needs</Link>
+              <Link href="/student/explore">{t("Explore needs")}</Link>
             </Button>
           }
         />
@@ -74,12 +81,12 @@ export function StudentProject() {
     }
     return (
       <ErrorState
-        title="We could not load this project"
-        description="Check your connection and try again."
+        title={t("We could not load this project")}
+        description={t("Check your connection and try again.")}
         code={errorCode("PRJ", project.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => project.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />

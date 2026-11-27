@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/features/me/queries";
 import { ApplicationStatusBadge } from "@/features/applications/status";
+import { useT } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime } from "@/lib/format";
@@ -82,11 +83,8 @@ function FilterMenu<T extends string | number>({
   );
 }
 
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
 function CardActions({ card }: { card: NeedCardData }) {
+  const t = useT();
   const details = `/student/projects/${card.project.slug}`;
   const mine = card.myApplication;
   if (mine?.status && mine.status !== "withdrawn") {
@@ -94,11 +92,11 @@ function CardActions({ card }: { card: NeedCardData }) {
       <>
         <ApplicationStatusBadge status={mine.status}>
           {mine.status === "submitted" && mine.submittedAt
-            ? `Applied ${formatDate(mine.submittedAt)}`
+            ? t("Applied {date}", { date: formatDate(mine.submittedAt) })
             : undefined}
         </ApplicationStatusBadge>
         <Button asChild variant="secondary" size="sm">
-          <Link href="/student/applications">View application</Link>
+          <Link href="/student/applications">{t("View application")}</Link>
         </Button>
       </>
     );
@@ -106,15 +104,18 @@ function CardActions({ card }: { card: NeedCardData }) {
   return (
     <>
       <Button asChild variant="secondary" size="sm">
-        <Link href={details} aria-label={`Details: ${card.need.title}`}>
-          Details
+        <Link href={details} aria-label={t("Details: {title}", { title: card.need.title })}>
+          {t("Details")}
         </Link>
       </Button>
       {card.need.type === "assistant" && (
         <Button asChild size="sm">
-          <Link href={`${details}?apply=${card.need.id}`} aria-label={`Apply: ${card.need.title}`}>
+          <Link
+            href={`${details}?apply=${card.need.id}`}
+            aria-label={t("Apply: {title}", { title: card.need.title })}
+          >
             <Send aria-hidden size={16} strokeWidth={1.75} />
-            Apply
+            {t("Apply")}
           </Link>
         </Button>
       )}
@@ -123,8 +124,9 @@ function CardActions({ card }: { card: NeedCardData }) {
 }
 
 function LoadingCards() {
+  const t = useT();
   return (
-    <div aria-busy="true" aria-label="Loading needs" className="flex flex-col gap-4">
+    <div aria-busy="true" aria-label={t("Loading needs")} className="flex flex-col gap-4">
       {[55, 45, 50].map((w) => (
         <div key={w} className="flex flex-col gap-3 rounded-card bg-surface p-6 shadow-card">
           <Skeleton className="h-6 w-30 rounded-full" />
@@ -149,21 +151,20 @@ function Pager({
   total: number;
   href: (page: number) => string;
 }) {
+  const t = useT();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-text-muted">
-      <span>
-        Showing {from} to {to} of {total}
-      </span>
-      <nav aria-label="Pages" className="flex gap-1">
+      <span>{t("Showing {from} to {to} of {total}", { from, to, total })}</span>
+      <nav aria-label={t("Pages")} className="flex gap-1">
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
           <Link
             key={n}
             href={href(n)}
             aria-current={n === page ? "page" : undefined}
-            aria-label={`Page ${n}`}
+            aria-label={t("Page {page}", { page: n })}
             className={cn(
               "flex size-11 items-center justify-center rounded-control md:size-10",
               n === page ? "bg-blue-50 font-semibold text-paper-blue" : "text-text hover:bg-canvas",
@@ -178,6 +179,7 @@ function Pager({
 }
 
 function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) => void }) {
+  const t = useT();
   const [text, setText] = useState(value);
   const [synced, setSynced] = useState(value);
   if (synced !== value) {
@@ -200,7 +202,7 @@ function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) =
         className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-muted"
       />
       <label htmlFor="explore-search" className="sr-only">
-        Search needs
+        {t("Search needs")}
       </label>
       <Input
         id="explore-search"
@@ -208,7 +210,7 @@ function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) =
         maxLength={80}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Search by project, role or skill"
+        placeholder={t("Search by project, role or skill")}
         className="h-12 pl-10 md:h-12"
       />
     </form>
@@ -216,6 +218,7 @@ function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) =
 }
 
 export function Explore() {
+  const t = useT();
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -235,7 +238,7 @@ export function Explore() {
   const toggleType = (type: ExploreFilters["types"][number]) =>
     go({
       types: filters.types.includes(type)
-        ? filters.types.filter((t) => t !== type)
+        ? filters.types.filter((item) => item !== type)
         : [...filters.types, type],
     });
 
@@ -247,16 +250,17 @@ export function Explore() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-h2 md:text-h1">Explore needs</h1>
+        <h1 className="text-h2 md:text-h1">{t("Explore needs")}</h1>
         <p className="text-text-muted">
-          Research roles across the {me?.faculty ?? "Faculty of Computing"} pilot. Sorted by skill
-          match.
+          {t("Research roles across the {faculty} pilot. Sorted by skill match.", {
+            faculty: me?.faculty ?? t("Faculty of Computing"),
+          })}
         </p>
       </div>
 
       <SearchBox value={filters.q} onSearch={onSearch} />
 
-      <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label={t("Filters")} className="flex flex-wrap items-center gap-2">
         {needTypes.map(({ type, label, icon: Icon }) => {
           const on = filters.types.includes(type);
           return (
@@ -268,43 +272,52 @@ export function Explore() {
               className={cn(pill, on ? pillOn : pillOff)}
             >
               <Icon aria-hidden size={16} strokeWidth={1.75} />
-              {label}
+              {t(label)}
             </button>
           );
         })}
         <span aria-hidden className="mx-1 hidden h-6 w-px bg-border md:block" />
         <FilterMenu
-          label="Skill"
+          label={t("Skill")}
           value={filters.skill || undefined}
           options={[
-            { value: undefined, label: "Skill: any" },
-            ...(me?.skills ?? []).map((s) => ({ value: s, label: `Skill: ${s}` })),
+            { value: undefined, label: t("Skill: any") },
+            ...(me?.skills ?? []).map((s) => ({
+              value: s,
+              label: t("Skill: {skill}", { skill: s }),
+            })),
           ]}
           onChange={(skill) => go({ skill: skill ?? "" })}
         />
         <FilterMenu
-          label="Hours per week"
+          label={t("Hours per week")}
           value={filters.maxHours}
           options={[
-            { value: undefined, label: "Any hours" },
-            ...[4, 6, 8, 12].map((h) => ({ value: h, label: `Up to ${h} h/week` })),
+            { value: undefined, label: t("Any hours") },
+            ...[4, 6, 8, 12].map((h) => ({
+              value: h,
+              label: t("Up to {hours} h/week", { hours: h }),
+            })),
           ]}
           onChange={(maxHours) => go({ maxHours })}
         />
         <FilterMenu
-          label="Duration"
+          label={t("Duration")}
           value={filters.maxWeeks}
           options={[
-            { value: undefined, label: "Duration" },
-            ...[4, 8, 12, 16].map((w) => ({ value: w, label: `Up to ${w} weeks` })),
+            { value: undefined, label: t("Duration") },
+            ...[4, 8, 12, 16].map((w) => ({
+              value: w,
+              label: t("Up to {weeks} weeks", { weeks: w }),
+            })),
           ]}
           onChange={(maxWeeks) => go({ maxWeeks })}
         />
         <FilterMenu
-          label="Faculty"
+          label={t("Faculty")}
           value={filters.faculty || undefined}
           options={[
-            { value: undefined, label: "Any faculty" },
+            { value: undefined, label: t("Any faculty") },
             ...(me?.faculty ? [{ value: me.faculty, label: me.faculty }] : []),
             ...(filters.faculty && filters.faculty !== me?.faculty
               ? [{ value: filters.faculty, label: filters.faculty }]
@@ -313,17 +326,17 @@ export function Explore() {
           onChange={(faculty) => go({ faculty: faculty ?? "" })}
         />
         <FilterMenu
-          label="Work mode"
+          label={t("Work mode")}
           value={filters.workMode}
           options={[
-            { value: undefined, label: "Onsite or remote" },
-            { value: "onsite" as const, label: "Onsite" },
-            { value: "remote" as const, label: "Remote" },
+            { value: undefined, label: t("Onsite or remote") },
+            { value: "onsite" as const, label: t("Onsite") },
+            { value: "remote" as const, label: t("Remote") },
           ]}
           onChange={(workMode) => go({ workMode })}
         />
         <Button variant="tertiary" size="sm" onClick={clearAll} disabled={!hasFilters(filters)}>
-          Clear all
+          {t("Clear all")}
         </Button>
       </div>
 
@@ -332,41 +345,55 @@ export function Explore() {
       ) : result.isError ? (
         <ErrorState
           icon={WifiOff}
-          title="We could not load needs"
-          description="Check your connection and try again. Your filters are kept."
+          title={t("We could not load needs")}
+          description={t("Check your connection and try again. Your filters are kept.")}
           code={errorCode("EXP", result.error)}
           occurredAt={`${formatDate(new Date(result.errorUpdatedAt))}, ${formatTime(new Date(result.errorUpdatedAt))}`}
           action={
             <Button variant="secondary" size="sm" onClick={() => result.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : total === 0 && hasFilters(filters) ? (
         <EmptyState
           icon={FileSearch}
-          title={filters.q ? `No needs match "${filters.q}"` : "No needs match these filters"}
-          description="Try fewer filters or a broader skill. Owners post new needs every week during the pilot."
-          action={<Button onClick={clearAll}>Clear filters</Button>}
+          title={
+            filters.q
+              ? t('No needs match "{query}"', { query: filters.q })
+              : t("No needs match these filters")
+          }
+          description={t(
+            "Try fewer filters or a broader skill. Owners post new needs every week during the pilot.",
+          )}
+          action={<Button onClick={clearAll}>{t("Clear filters")}</Button>}
         />
       ) : total === 0 ? (
         <EmptyState
           icon={Megaphone}
-          title="No open needs yet"
-          description="The pilot starts with five projects in the Faculty of Computing. We will notify you when the first need is posted."
+          title={t("No open needs yet")}
+          description={t(
+            "The pilot starts with five projects in the Faculty of Computing. We will notify you when the first need is posted.",
+          )}
         />
       ) : (
-        <section aria-label="Results" className="flex flex-col gap-4">
+        <section aria-label={t("Results")} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-body-sm text-text-muted" aria-live="polite">
-              {plural(total, "need", "needs")} · {plural(projectCount, "project", "projects")}
+              {total === 1
+                ? t("{count} need", { count: total })
+                : t("{count} needs", { count: total })}{" "}
+              ·{" "}
+              {projectCount === 1
+                ? t("{count} project", { count: projectCount })
+                : t("{count} projects", { count: projectCount })}
             </p>
             <FilterMenu
-              label="Sort"
+              label={t("Sort")}
               value={filters.sort === "newest" ? "newest" : undefined}
               options={[
-                { value: undefined, label: "Sort: Best match" },
-                { value: "newest" as const, label: "Sort: Newest" },
+                { value: undefined, label: t("Sort: Best match") },
+                { value: "newest" as const, label: t("Sort: Newest") },
               ]}
               onChange={(sort) => go({ sort: sort ?? "match" })}
             />

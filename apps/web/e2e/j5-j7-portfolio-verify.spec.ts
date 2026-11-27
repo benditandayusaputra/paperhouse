@@ -56,6 +56,7 @@ test("J5 student selects public entries, signs, copies link; /verify/{slug} show
   await expectNoSeriousA11yViolations(page, "A3 print");
 
   await page.context().clearCookies();
+  await page.context().addCookies([{ name: "ph_locale", value: "en", url: new URL("/", page.url()).toString() }]);
   await page.goto(`/verify/${slug}`);
   await expect(
     page.getByRole("heading", { level: 1, name: "This record is genuine" }),

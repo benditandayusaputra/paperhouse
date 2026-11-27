@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n/i18n";
 
 const slugPattern = /^[a-z0-9-]{3,80}$/;
 
@@ -20,6 +21,7 @@ export function slugFrom(input: string) {
 }
 
 export function VerifyLookup() {
+  const t = useT();
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function VerifyLookup() {
       onSubmit={submit}
       className="flex w-full flex-col gap-3 text-left sm:flex-row sm:items-start"
     >
-      <Field label="Portfolio link" error={error ?? undefined} className="grow">
+      <Field label={t("Portfolio link")} error={error ?? undefined} className="grow">
         <Input
           value={value}
           onChange={(e) => {
@@ -57,7 +59,7 @@ export function VerifyLookup() {
       </Field>
       <Button type="submit" className="sm:mt-7">
         <Search aria-hidden size={20} strokeWidth={1.75} />
-        Verify
+        {t("Verify")}
       </Button>
     </form>
   );

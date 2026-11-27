@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, readCookie } from "@/lib/api/client";
 import { ApiError, unwrap } from "@/lib/api/errors";
+import type { T } from "@/i18n/i18n";
+import { translate } from "@/i18n/translate";
 import type { Schemas } from "@/lib/api/types";
 
 export type Entry = Schemas["Entry"];
@@ -121,9 +123,17 @@ const bulkReasons: Record<string, string> = {
   invalid_transition: "it is no longer waiting for verification",
 };
 
-export function bulkFailureText(item: QueueItem, errorCode?: string) {
-  const reason = bulkReasons[errorCode ?? ""] ?? "something went wrong, try again";
-  return `Week ${item.entry.weekNo} for ${item.student.name} was not verified: ${reason}.`;
+export function bulkFailureText(
+  item: QueueItem,
+  errorCode?: string,
+  t: T = (key, vars) => translate("en", key, vars),
+) {
+  const reason = t(bulkReasons[errorCode ?? ""] ?? "something went wrong, try again");
+  return t("Week {week} for {name} was not verified: {reason}.", {
+    week: item.entry.weekNo,
+    name: item.student.name,
+    reason,
+  });
 }
 
 export function verifyOnPageHide(entryId: string) {

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { publicLink, publicQrSrc } from "@/features/portfolio/links";
 import type { PublicPortfolio } from "@/features/portfolio/queries";
+import { useT } from "@/i18n/i18n";
 import {
   formatDate,
   formatDateRange,
@@ -26,13 +27,14 @@ const printCss =
 const cell = "border border-border px-3 py-2 text-left";
 
 export function PrintView({ data }: { data: PublicPortfolio }) {
+  const t = useT();
   if (data.status === "revoked") {
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-10">
         <EmptyState
           icon={Ban}
-          title="This link was revoked by the student"
-          description="There is nothing to print while the link is revoked."
+          title={t("This link was revoked by the student")}
+          description={t("There is nothing to print while the link is revoked.")}
         />
       </main>
     );
@@ -46,14 +48,14 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
         <Button asChild variant="tertiary" size="sm">
           <Link href={`/p/${data.slug}`}>
             <ChevronLeft aria-hidden size={16} strokeWidth={1.75} />
-            Back to portfolio
+            {t("Back to portfolio")}
           </Link>
         </Button>
         <div className="flex items-center gap-2">
           <MockDataLabel />
           <Button size="sm" onClick={() => window.print()}>
             <Printer aria-hidden size={16} strokeWidth={1.75} />
-            Print
+            {t("Print")}
           </Button>
         </div>
       </div>
@@ -65,7 +67,7 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
             PaperHouse
           </span>
           <span className="text-caption text-text-muted">
-            Verified research portfolio · printed copy
+            {t("Verified research portfolio · printed copy")}
           </span>
         </div>
         <div className="flex items-start justify-between gap-6">
@@ -78,10 +80,10 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
         <table className="w-full border-collapse text-body-sm">
           <thead className="bg-canvas text-caption text-text-muted">
             <tr>
-              <th className={cell}>Projects</th>
-              <th className={cell}>Verified hours</th>
-              <th className={cell}>CRediT roles</th>
-              <th className={cell}>Signed</th>
+              <th className={cell}>{t("Projects")}</th>
+              <th className={cell}>{t("Verified hours")}</th>
+              <th className={cell}>{t("CRediT roles")}</th>
+              <th className={cell}>{t("Signed")}</th>
             </tr>
           </thead>
           <tbody className="font-semibold">
@@ -89,36 +91,49 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
               <td className={cell}>{data.totals.projects}</td>
               <td className={cell}>{formatHours(data.totals.minutes)}</td>
               <td className={cell}>{data.totals.roles}</td>
-              <td className={cell}>{signedAt ? formatDate(signedAt) : "Not signed"}</td>
+              <td className={cell}>{signedAt ? formatDate(signedAt) : t("Not signed")}</td>
             </tr>
           </tbody>
         </table>
         {data.projects.map((project) => {
           const minutes = project.entries.reduce((sum, e) => sum + e.minutes, 0);
+          const { version, hoursPerWeek } = project.agreement;
+          const agreed = version
+            ? [
+                t("Agreement version {version}", { version }),
+                hoursPerWeek && formatWeeklyHours(hoursPerWeek),
+              ]
+                .filter(Boolean)
+                .join(", ")
+            : "";
           return (
             <section key={project.title} className="flex flex-col gap-4 break-inside-avoid-page">
               <div className="flex flex-col gap-1">
                 <h2 className="text-h2">{project.title}</h2>
                 <p className="text-body-sm">
-                  {formatDateRange(project.startDate, project.endDate)}
-                  {project.agreement.version &&
-                    ` · Agreement version ${project.agreement.version}${project.agreement.hoursPerWeek ? `, ${formatWeeklyHours(project.agreement.hoursPerWeek)}` : ""}`}{" "}
-                  · Verified by {project.owner.name}
-                  {project.owner.title && `, ${project.owner.title}`}
+                  {[
+                    formatDateRange(project.startDate, project.endDate),
+                    agreed,
+                    t("Verified by {name}", {
+                      name: [project.owner.name, project.owner.title].filter(Boolean).join(", "),
+                    }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
               <table className="w-full border-collapse text-body-sm">
                 <thead className="bg-canvas text-caption text-text-muted">
                   <tr>
-                    <th className={cell}>CRediT role</th>
-                    <th className={cell}>Degree</th>
+                    <th className={cell}>{t("CRediT role")}</th>
+                    <th className={cell}>{t("Degree")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {project.agreement.roles?.map((r) => (
                     <tr key={r.role}>
-                      <td className={cell}>{roleLabel(r.role)}</td>
-                      <td className={cell}>{degreeLabels[r.degree]}</td>
+                      <td className={cell}>{t(roleLabel(r.role))}</td>
+                      <td className={cell}>{t(degreeLabels[r.degree])}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -126,9 +141,9 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
               <table className="w-full border-collapse text-body-sm">
                 <thead className="bg-canvas text-caption text-text-muted">
                   <tr>
-                    <th className={cell}>Week</th>
-                    <th className={cell}>Verified work</th>
-                    <th className={`${cell} text-right`}>Hours</th>
+                    <th className={cell}>{t("Week")}</th>
+                    <th className={cell}>{t("Verified work")}</th>
+                    <th className={`${cell} text-right`}>{t("Hours")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -145,15 +160,19 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
                   ))}
                   <tr className="font-semibold">
                     <td className={cell} />
-                    <td className={cell}>Total verified</td>
+                    <td className={cell}>{t("Total verified")}</td>
                     <td className={`${cell} text-right tabular-nums`}>{formatHours(minutes)}</td>
                   </tr>
                 </tbody>
               </table>
               {project.agreement.recognition && (
                 <p className="text-body-sm">
-                  Recognition: {project.agreement.recognition.charAt(0).toLowerCase()}
-                  {project.agreement.recognition.slice(1)} Only verified entries are listed.
+                  {t("Recognition: {text}", {
+                    text:
+                      project.agreement.recognition.charAt(0).toLowerCase() +
+                      project.agreement.recognition.slice(1),
+                  })}{" "}
+                  {t("Only verified entries are listed.")}
                 </p>
               )}
             </section>
@@ -162,26 +181,29 @@ export function PrintView({ data }: { data: PublicPortfolio }) {
         <div className="flex items-center gap-6 rounded-card border border-border p-5 break-inside-avoid">
           <QrImage
             src={publicQrSrc(data.slug)}
-            alt="QR code for the verify page"
+            alt={t("QR code for the verify page")}
             className="size-28"
           />
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="text-h3 text-ink-navy">Scan to verify</span>
+            <span className="text-h3 text-ink-navy">{t("Scan to verify")}</span>
             <span className="text-body-sm">
-              Scan the code or open the link to check that this record is genuine and unchanged
-              since signing.
+              {t(
+                "Scan the code or open the link to check that this record is genuine and unchanged since signing.",
+              )}
             </span>
             <span className="font-mono text-mono break-all">{displayUrl(link)}</span>
             {data.signature && signedAt && (
               <span className="font-mono text-mono">
-                Signature hash {shortHash(data.signature.contentHash)} · signed{" "}
-                {formatDate(signedAt)}
+                {t("Signature hash {hash} · signed {date}", {
+                  hash: shortHash(data.signature.contentHash),
+                  date: formatDate(signedAt),
+                })}
               </span>
             )}
           </div>
         </div>
         <p className="text-caption text-text-muted">
-          Printed from PaperHouse, STACK 2026 prototype. Demo uses synthetic data.
+          {t("Printed from PaperHouse, STACK 2026 prototype. Demo uses synthetic data.")}
         </p>
       </article>
     </main>

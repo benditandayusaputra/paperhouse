@@ -11,6 +11,7 @@ import { controlClasses, Input } from "@/components/ui/input";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime, shortHash } from "@/lib/format";
+import { useT } from "@/i18n/i18n";
 import {
   auditCsvHref,
   useAdminUsers,
@@ -90,6 +91,7 @@ function Record({ event }: { event: AuditEvent }) {
 }
 
 export function AuditLog() {
+  const t = useT();
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -116,16 +118,16 @@ export function AuditLog() {
   );
 
   let body: ReactNode;
-  if (log.isPending) body = <TableLoading label="Loading audit events" />;
+  if (log.isPending) body = <TableLoading label={t("Loading audit events")} />;
   else if (log.isError)
     body = (
       <ErrorState
-        title="We could not load the audit log"
-        description="Check the filters and your connection, then try again."
+        title={t("We could not load the audit log")}
+        description={t("Check the filters and your connection, then try again.")}
         code={errorCode("AUD", log.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => log.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -134,16 +136,16 @@ export function AuditLog() {
     body = (
       <EmptyState
         icon={History}
-        title={filtered ? "No events match these filters" : "No events yet"}
+        title={filtered ? t("No events match these filters") : t("No events yet")}
         description={
           filtered
-            ? "Clear a filter to see more events."
-            : "Events appear here as people verify, sign and revoke."
+            ? t("Clear a filter to see more events.")
+            : t("Events appear here as people verify, sign and revoke.")
         }
         action={
           filtered ? (
             <Button asChild variant="secondary">
-              <Link href={pathname}>Clear all</Link>
+              <Link href={pathname}>{t("Clear all")}</Link>
             </Button>
           ) : undefined
         }
@@ -154,8 +156,8 @@ export function AuditLog() {
       <>
         <DataTable
           className="min-w-[860px]"
-          caption="Audit events"
-          columns={["Time", "Actor", "Action", "Record", "Hash"]}
+          caption={t("Audit events")}
+          columns={[t("Time"), t("Actor"), t("Action"), t("Record"), t("Hash")]}
           rows={log.data.data.map((e) => ({
             key: e.id,
             cells: [
@@ -164,7 +166,7 @@ export function AuditLog() {
               </span>,
               e.actorLabel,
               <span key="a" className="font-medium">
-                {actionLabels[e.action]}
+                {t(actionLabels[e.action])}
               </span>,
               <Record key="r" event={e} />,
               e.hash ? (
@@ -174,7 +176,7 @@ export function AuditLog() {
               ) : (
                 <span key="h" className="text-text-muted">
                   <span aria-hidden>-</span>
-                  <span className="sr-only">No hash</span>
+                  <span className="sr-only">{t("No hash")}</span>
                 </span>
               ),
             ],
@@ -184,7 +186,7 @@ export function AuditLog() {
           page={page}
           pageSize={pageSize}
           total={log.data.meta.total}
-          noun="events"
+          noun={t("events")}
           href={(p) => {
             const qs = toSearch({ ...query, page: p });
             return `${pathname}${qs ? `?${qs}` : ""}`;
@@ -197,15 +199,17 @@ export function AuditLog() {
     <div className="flex max-w-content flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-h2 md:text-h1">Audit log</h1>
+          <h1 className="text-h2 md:text-h1">{t("Audit log")}</h1>
           <span className="text-text-muted">
-            Every verification event, append only. Hashes let you match events to signed records.
+            {t(
+              "Every verification event, append only. Hashes let you match events to signed records.",
+            )}
           </span>
         </div>
         <Button asChild variant="secondary">
           <a href={auditCsvHref(query)} download>
             <Download aria-hidden size={20} strokeWidth={1.75} />
-            Export CSV
+            {t("Export CSV")}
           </a>
         </Button>
       </div>
@@ -222,22 +226,22 @@ export function AuditLog() {
           className="flex items-center gap-2"
         >
           <label htmlFor="audit-search" className="sr-only">
-            Search record or hash
+            {t("Search record or hash")}
           </label>
           <Input
             id="audit-search"
             name="q"
             type="search"
             defaultValue={query.q}
-            placeholder="Search record or hash"
+            placeholder={t("Search record or hash")}
             className="max-w-md"
           />
-          <Button type="submit" variant="secondary" aria-label="Search">
+          <Button type="submit" variant="secondary" aria-label={t("Search")}>
             <Search aria-hidden size={20} strokeWidth={1.75} />
           </Button>
         </form>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Actions" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t("Actions")} className="flex flex-wrap gap-2">
             {chipActions.map((a) => {
               const on = query.action?.includes(a) ?? false;
               return (
@@ -253,19 +257,19 @@ export function AuditLog() {
                       : "border-border bg-surface hover:bg-canvas",
                   )}
                 >
-                  {actionLabels[a]}
+                  {t(actionLabels[a])}
                 </button>
               );
             })}
           </div>
           <label className="flex items-center gap-2 text-body-sm">
-            <span className="sr-only">Actor</span>
+            <span className="sr-only">{t("Actor")}</span>
             <select
               value={query.actorId ?? ""}
               onChange={(e) => go({ actorId: e.target.value || undefined })}
               className={cn(controlClasses, "h-11 w-auto md:h-8")}
             >
-              <option value="">Actor: anyone</option>
+              <option value="">{t("Actor: anyone")}</option>
               {actors.data?.data.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name}
@@ -274,7 +278,7 @@ export function AuditLog() {
             </select>
           </label>
           <label className="flex items-center gap-2 text-body-sm">
-            <span className="text-text-muted">From</span>
+            <span className="text-text-muted">{t("From")}</span>
             <Input
               type="date"
               value={query.from ?? ""}
@@ -284,7 +288,7 @@ export function AuditLog() {
             />
           </label>
           <label className="flex items-center gap-2 text-body-sm">
-            <span className="text-text-muted">to</span>
+            <span className="text-text-muted">{t("to")}</span>
             <Input
               type="date"
               value={query.to ?? ""}
@@ -295,13 +299,13 @@ export function AuditLog() {
           </label>
           {filtered && (
             <Button asChild variant="tertiary" size="sm">
-              <Link href={pathname}>Clear all</Link>
+              <Link href={pathname}>{t("Clear all")}</Link>
             </Button>
           )}
         </div>
       </div>
       <div aria-live="polite" className="sr-only">
-        {log.data && `${log.data.meta.total} events`}
+        {log.data && t("{count} events", { count: log.data.meta.total })}
       </div>
       {body}
     </div>

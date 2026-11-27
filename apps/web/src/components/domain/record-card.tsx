@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatHours } from "@/lib/format";
+import { useT, type T } from "@/i18n/i18n";
 import { roleLabel } from "./credit";
 
 type Entry = Schemas["Entry"];
@@ -12,23 +13,26 @@ type Entry = Schemas["Entry"];
 export const recordSurface =
   "relative rounded-card border border-border bg-surface shadow-card before:pointer-events-none before:absolute before:top-0 before:right-0 before:size-5 before:rounded-tr-card before:rounded-bl-control before:bg-[linear-gradient(225deg,var(--color-canvas)_50%,var(--color-border)_50%)] before:content-['']";
 
-export function statusCaption(entry: Entry) {
+export function statusCaption(entry: Entry, t: T) {
   const { current } = entry;
-  const role = roleLabel(current.role);
+  const role = t(roleLabel(current.role));
   if (entry.status === "verified" && current.verifiedAt) {
-    return `${role} · verified ${formatDate(current.verifiedAt)}`;
+    return t("{role} · verified {date}", { role, date: formatDate(current.verifiedAt) });
   }
   if (entry.status === "returned" && current.returnedAt) {
-    return `${role} · returned ${formatDate(current.returnedAt)}`;
+    return t("{role} · returned {date}", { role, date: formatDate(current.returnedAt) });
   }
   if (entry.status === "pending" && current.submittedAt) {
-    return `${role} · submitted ${formatDate(current.submittedAt)}`;
+    return t("{role} · submitted {date}", { role, date: formatDate(current.submittedAt) });
   }
-  return `${role} · draft, not submitted`;
+  return t("{role} · draft, not submitted", { role });
 }
 
-export function weekLabel(entry: Pick<Entry, "weekNo" | "weekStart" | "weekEnd">) {
-  return `Week ${entry.weekNo} · ${formatDateRange(entry.weekStart, entry.weekEnd)}`;
+export function weekLabel(entry: Pick<Entry, "weekNo" | "weekStart" | "weekEnd">, t: T) {
+  return t("Week {week} · {range}", {
+    week: entry.weekNo,
+    range: formatDateRange(entry.weekStart, entry.weekEnd),
+  });
 }
 
 type RecordCardProps = {
@@ -48,11 +52,12 @@ export function RecordCard({
   footer,
   className,
 }: RecordCardProps) {
+  const t = useT();
   const title = entry.current.description.split("\n")[0];
   const body = (
     <>
       <div className="flex items-center justify-between gap-2 pr-4">
-        <span className="text-caption text-text-muted">{weekLabel(entry)}</span>
+        <span className="text-caption text-text-muted">{weekLabel(entry, t)}</span>
         <Badge status={entry.status} />
       </div>
       <div className="flex items-center justify-between gap-3">
@@ -61,7 +66,7 @@ export function RecordCard({
           {formatHours(entry.current.minutes)}
         </span>
       </div>
-      <span className="text-caption text-text-muted">{statusCaption(entry)}</span>
+      <span className="text-caption text-text-muted">{statusCaption(entry, t)}</span>
       {showNote && entry.status === "returned" && entry.current.returnNote && (
         <p className="flex items-start gap-2 rounded-control bg-returned-bg p-3 text-body-sm text-text">
           <MessageSquareText

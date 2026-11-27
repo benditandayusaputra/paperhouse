@@ -1,6 +1,7 @@
 import { Bookmark, CircleCheck, CircleX, Send, UserRoundX, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, type BadgeStatus } from "@/components/ui/badge";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import type { ApplicationStatus } from "./queries";
 
@@ -32,10 +33,11 @@ export function ApplicationStatusBadge({
   status: ApplicationStatus;
   children?: ReactNode;
 }) {
+  const t = useT();
   const config = applicationStatuses[status];
   return (
     <Badge status={config.tone} icon={config.icon}>
-      {children ?? config.label}
+      {children ?? t(config.label)}
     </Badge>
   );
 }
@@ -55,6 +57,7 @@ const dotClass: Record<TimelineItem["state"], string> = {
 };
 
 export function ApplicationTimeline({ items }: { items: TimelineItem[] }) {
+  const t = useT();
   return (
     <ol className="flex flex-col">
       {items.map((item, i) => (
@@ -79,11 +82,11 @@ export function ApplicationTimeline({ items }: { items: TimelineItem[] }) {
                   item.state === "bad" && "text-returned",
                 )}
               >
-                {item.label}
+                {t(item.label)}
               </span>
               {item.at && <span className="text-caption text-text-muted">{item.at}</span>}
             </div>
-            {item.hint && <span className="text-body-sm text-text-muted">{item.hint}</span>}
+            {item.hint && <span className="text-body-sm text-text-muted">{t(item.hint)}</span>}
           </div>
         </li>
       ))}

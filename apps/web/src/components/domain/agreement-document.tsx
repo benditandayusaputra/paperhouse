@@ -1,62 +1,71 @@
+"use client";
+
 import { History } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatWeeklyHours } from "@/lib/format";
-import { DegreeLabel } from "./credit-role-chip";
-import { roleLabel } from "./credit";
+import { useT, type T } from "@/i18n/i18n";
+import { DegreeDot } from "./credit-role-chip";
+import { degreeLabels, roleLabel } from "./credit";
 
 type Agreement = Schemas["AgreementSummary"];
 type AgreementVersion = Schemas["AgreementVersion"];
 
-export function recognitionLines(recognition: Schemas["Recognition"]) {
+export function recognitionLines(recognition: Schemas["Recognition"], t: T) {
   return [
-    recognition.acknowledgement && "Named in the acknowledgements of all outputs.",
-    recognition.coauthorCondition && `Co-author ${recognition.coauthorCondition}.`,
-    recognition.certificate && "Certificate from the faculty.",
+    recognition.acknowledgement && t("Named in the acknowledgements of all outputs."),
+    recognition.coauthorCondition &&
+      t("Co-author {condition}.", { condition: recognition.coauthorCondition }),
+    recognition.certificate && t("Certificate from the faculty."),
   ].filter((line): line is string => Boolean(line));
 }
 
-function personLine(person: Schemas["PersonRef"]) {
+function personLine(person: Schemas["PersonRef"], t: T) {
   if (person.title) return person.title;
   if (person.program)
-    return person.semester ? `${person.program}, semester ${person.semester}` : person.program;
+    return person.semester
+      ? t("{program}, semester {semester}", { program: person.program, semester: person.semester })
+      : person.program;
   return undefined;
 }
 
 function Approvals({ version }: { version: AgreementVersion }) {
+  const t = useT();
   const owner =
     version.status === "draft" ? (
-      <Badge status="draft">Draft, not sent</Badge>
+      <Badge status="draft">{t("Draft, not sent")}</Badge>
     ) : (
       <Badge status="verified">
-        Approved {formatDate(version.ownerApprovedAt ?? version.createdAt)}
+        {t("Approved {date}", { date: formatDate(version.ownerApprovedAt ?? version.createdAt) })}
       </Badge>
     );
   const student =
     version.status === "draft" ? (
-      <Badge status="draft">Not sent yet</Badge>
+      <Badge status="draft">{t("Not sent yet")}</Badge>
     ) : version.status === "sent" ? (
-      <Badge status="pending">Awaiting approval</Badge>
+      <Badge status="pending">{t("Awaiting approval")}</Badge>
     ) : version.status === "change_requested" ? (
-      <Badge status="returned">Change requested</Badge>
+      <Badge status="returned">{t("Change requested")}</Badge>
     ) : (
       <Badge status="verified">
-        Approved {formatDate(version.studentApprovedAt ?? version.createdAt)}
+        {t("Approved {date}", {
+          date: formatDate(version.studentApprovedAt ?? version.createdAt),
+        })}
       </Badge>
     );
   return (
     <footer
-      aria-label="Approvals"
+      aria-label={t("Approvals")}
       className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2"
     >
       <div className="flex flex-col items-start gap-2">
-        <span className="text-caption text-text-muted">Project owner</span>
+        <span className="text-caption text-text-muted">{t("Project owner")}</span>
         {owner}
       </div>
       <div className="flex flex-col items-start gap-2">
-        <span className="text-caption text-text-muted">Student</span>
+        <span className="text-caption text-text-muted">{t("Student")}</span>
         {student}
       </div>
     </footer>
@@ -87,12 +96,13 @@ export function AgreementDocument({
   previous,
   className,
 }: AgreementDocumentProps) {
+  const t = useT();
   const id = `agr-${version.versionNo}`;
   const hoursChanged = previous && previous.hoursPerWeek !== version.hoursPerWeek;
-  const lines = recognitionLines(version.recognition);
+  const lines = recognitionLines(version.recognition, t);
   return (
     <article
-      aria-label="Research Agreement"
+      aria-label={t("Research Agreement")}
       className={cn(
         "flex flex-col gap-6 rounded-card border border-border bg-surface p-6 shadow-card md:p-8",
         className,
@@ -100,13 +110,13 @@ export function AgreementDocument({
     >
       <header className="flex flex-col gap-2 border-b-2 border-ink-navy pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-overline text-text-muted">Research Agreement</span>
+          <span className="text-overline text-text-muted">{t("Research Agreement")}</span>
           <span className="font-mono text-mono text-text-muted">{agreement.code}</span>
         </div>
         <h2 className="text-h2">{agreement.project.title}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <Badge status="active" icon={History}>
-            Version {version.versionNo}
+            {t("Version {version}", { version: version.versionNo })}
           </Badge>
           {agreement.needTitle && (
             <span className="text-body-sm text-text-muted">{agreement.needTitle}</span>
@@ -114,7 +124,7 @@ export function AgreementDocument({
         </div>
       </header>
 
-      <section aria-label="Parties" className="grid gap-4 sm:grid-cols-2">
+      <section aria-label={t("Parties")} className="grid gap-4 sm:grid-cols-2">
         {(
           [
             ["Project owner", agreement.owner],
@@ -122,25 +132,25 @@ export function AgreementDocument({
           ] as const
         ).map(([label, person]) => (
           <div key={label} className="flex flex-col gap-1">
-            <span className="text-caption text-text-muted">{label}</span>
+            <span className="text-caption text-text-muted">{t(label)}</span>
             <span className="text-body-sm font-semibold">{person.name}</span>
-            {personLine(person) && (
-              <span className="text-body-sm text-text-muted">{personLine(person)}</span>
+            {personLine(person, t) && (
+              <span className="text-body-sm text-text-muted">{personLine(person, t)}</span>
             )}
           </div>
         ))}
       </section>
 
-      <Section id={`${id}-roles`} title="1. Contributor roles (CRediT)">
+      <Section id={`${id}-roles`} title={t("1. Contributor roles (CRediT)")}>
         <div className="overflow-x-auto rounded-control border border-border">
           <table className="w-full border-collapse text-left text-body-sm">
             <thead className="bg-canvas text-caption text-text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">
-                  CRediT role
+                  {t("CRediT role")}
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
-                  Degree
+                  {t("Degree")}
                 </th>
               </tr>
             </thead>
@@ -148,10 +158,13 @@ export function AgreementDocument({
               {version.roles.map(({ role, degree }) => (
                 <tr key={role} className="border-t border-border">
                   <th scope="row" className="px-4 py-3 font-medium">
-                    {roleLabel(role)}
+                    {t(roleLabel(role))}
                   </th>
                   <td className="px-4 py-3">
-                    <DegreeLabel degree={degree} />
+                    <span className="inline-flex items-center gap-2">
+                      <DegreeDot degree={degree} />
+                      {t(degreeLabels[degree])}
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -160,27 +173,33 @@ export function AgreementDocument({
         </div>
       </Section>
 
-      <Section id={`${id}-time`} title="2. Time and period">
+      <Section id={`${id}-time`} title={t("2. Time and period")}>
         <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-3 text-body-sm">
-          <dt className="text-text-muted">Weekly hours</dt>
+          <dt className="text-text-muted">{t("Weekly hours")}</dt>
           <dd className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">{formatWeeklyHours(version.hoursPerWeek)}</span>
             {hoursChanged && (
               <span className="rounded-control bg-verified-bg px-1.5 py-0.5 text-caption text-verified">
-                Changed in v{version.versionNo}, was {formatWeeklyHours(previous.hoursPerWeek)}
+                {t("Changed in v{version}, was {hours}", {
+                  version: version.versionNo,
+                  hours: formatWeeklyHours(previous.hoursPerWeek),
+                })}
               </span>
             )}
           </dd>
-          <dt className="text-text-muted">Period</dt>
+          <dt className="text-text-muted">{t("Period")}</dt>
           <dd>
-            {formatDateRange(version.startDate, version.endDate)} ({version.weekCount} weeks)
+            {t("{range} ({count} weeks)", {
+              range: formatDateRange(version.startDate, version.endDate),
+              count: version.weekCount,
+            })}
           </dd>
-          <dt className="text-text-muted">Logging</dt>
-          <dd>One entry per week, due Friday. The owner verifies within 7 days.</dd>
+          <dt className="text-text-muted">{t("Logging")}</dt>
+          <dd>{t("One entry per week, due Friday. The owner verifies within 7 days.")}</dd>
         </dl>
       </Section>
 
-      <Section id={`${id}-recognition`} title="3. Recognition">
+      <Section id={`${id}-recognition`} title={t("3. Recognition")}>
         {lines.length ? (
           <ul className="flex list-disc flex-col gap-1 pl-5 text-body-sm">
             {lines.map((line) => (
@@ -188,15 +207,15 @@ export function AgreementDocument({
             ))}
           </ul>
         ) : (
-          <p className="text-body-sm text-text-muted">No recognition agreed yet.</p>
+          <p className="text-body-sm text-text-muted">{t("No recognition agreed yet.")}</p>
         )}
       </Section>
 
-      <Section id={`${id}-privacy`} title="4. Records and privacy">
+      <Section id={`${id}-privacy`} title={t("4. Records and privacy")}>
         <p className="text-body-sm">
-          Verified entries are signed by PaperHouse and may appear on the student&apos;s public
-          portfolio only if the student chooses. Edits after verification create a new version.
-          Informant data stays with the project owner.
+          {t(
+            "Verified entries are signed by PaperHouse and may appear on the student's public portfolio only if the student chooses. Edits after verification create a new version. Informant data stays with the project owner.",
+          )}
         </p>
       </Section>
 

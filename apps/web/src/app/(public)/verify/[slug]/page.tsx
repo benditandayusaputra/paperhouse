@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/domain/page-skeleton";
+import { PublicSkeleton } from "@/features/portfolio/public-states";
 import { getVerifyResult } from "@/features/portfolio/public-api";
 import { VerifyView } from "./verify-view";
 
@@ -18,9 +18,10 @@ export default function VerifyPage({ params }: PageProps<"/verify/[slug]">) {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-10 pb-16">
-          <PageSkeleton label="Checking the record" />
-        </main>
+        <PublicSkeleton
+          label="Checking the record"
+          className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-10 pb-16"
+        />
       }
     >
       <Verify params={params} />

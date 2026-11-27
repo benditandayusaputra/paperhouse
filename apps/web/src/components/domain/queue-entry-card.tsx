@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { useT, type T } from "@/i18n/i18n";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatHours, formatWeeklyHours } from "@/lib/format";
@@ -16,9 +17,11 @@ import { recordSurface } from "./record-card";
 
 type QueueItem = Schemas["QueueItem"];
 
-export function waitingText(days: number) {
-  if (days <= 0) return "today";
-  return `waiting ${days} ${days === 1 ? "day" : "days"}`;
+export function waitingText(days: number, t: T) {
+  if (days <= 0) return t("today");
+  return days === 1
+    ? t("waiting {count} day", { count: days })
+    : t("waiting {count} days", { count: days });
 }
 
 type QueueEntryCardProps = {
@@ -52,6 +55,7 @@ export function QueueEntryCard({
   onCheckedChange,
   ref,
 }: QueueEntryCardProps) {
+  const t = useT();
   const { entry, student, agreementRole } = item;
   const [note, setNote] = useState("");
   const firstName = student.name.split(" ")[0];
@@ -61,7 +65,7 @@ export function QueueEntryCard({
       ref={ref}
       tabIndex={-1}
       aria-current={selected ? "true" : undefined}
-      aria-label={`${student.name}, week ${entry.weekNo}`}
+      aria-label={t("{name}, week {week}", { name: student.name, week: entry.weekNo })}
       onFocus={onSelect}
       onClick={onSelect}
       className={cn(
@@ -76,7 +80,10 @@ export function QueueEntryCard({
             <label className="-m-3 flex size-11 shrink-0 cursor-pointer items-center justify-center">
               <input
                 type="checkbox"
-                aria-label={`Select ${student.name}, week ${entry.weekNo}`}
+                aria-label={t("Select {name}, week {week}", {
+                  name: student.name,
+                  week: entry.weekNo,
+                })}
                 checked={Boolean(checked)}
                 onChange={(e) => onCheckedChange(e.target.checked)}
                 className="size-5 accent-paper-blue"
@@ -86,12 +93,15 @@ export function QueueEntryCard({
           <Avatar initials={student.initials} />
           <div className="flex flex-col">
             <span className="text-body-sm font-semibold">
-              {student.name} · Week {entry.weekNo},{" "}
-              {formatDateRange(entry.weekStart, entry.weekEnd)}
+              {t("{name} · Week {week}, {range}", {
+                name: student.name,
+                week: entry.weekNo,
+                range: formatDateRange(entry.weekStart, entry.weekEnd),
+              })}
             </span>
             <span className="text-caption text-text-muted">
-              {submittedAt && `Submitted ${formatDate(submittedAt)} · `}
-              {waitingText(item.waitingDays)}
+              {submittedAt && t("Submitted {date} · ", { date: formatDate(submittedAt) })}
+              {waitingText(item.waitingDays, t)}
             </span>
           </div>
         </div>
@@ -104,23 +114,26 @@ export function QueueEntryCard({
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <span className="text-caption text-text-muted">Description</span>
+          <span className="text-caption text-text-muted">{t("Description")}</span>
           <p className="text-body-sm whitespace-pre-line">{entry.current.description}</p>
           {item.agreedHoursPerWeek !== undefined && (
             <span className="text-caption text-text-muted">
-              Agreement: {formatWeeklyHours(item.agreedHoursPerWeek)} ·{" "}
-              {roleLabel(agreementRole.role)} ({degreeLabels[agreementRole.degree]})
+              {t("Agreement: {hours} · {role} ({degree})", {
+                hours: formatWeeklyHours(item.agreedHoursPerWeek),
+                role: t(roleLabel(agreementRole.role)),
+                degree: t(degreeLabels[agreementRole.degree]),
+              })}
             </span>
           )}
         </div>
         {entry.current.file && (
           <div className="flex flex-col gap-2">
-            <span className="text-caption text-text-muted">Attachment</span>
+            <span className="text-caption text-text-muted">{t("Attachment")}</span>
             <FileRow file={entry.current.file} />
             <Button asChild variant="tertiary" size="sm" className="self-start">
               <a href={`/api/v1/files/${entry.current.file.id}`} target="_blank" rel="noreferrer">
                 <Eye aria-hidden size={16} strokeWidth={1.75} />
-                Open
+                {t("Open")}
               </a>
             </Button>
           </div>
@@ -138,39 +151,42 @@ export function QueueEntryCard({
             if (e.key === "Escape") onCancelReturn();
           }}
         >
-          <Field label={`Note to ${firstName} (required to return)`} error={returnError}>
+          <Field
+            label={t("Note to {name} (required to return)", { name: firstName })}
+            error={returnError}
+          >
             <Textarea
               autoFocus
               rows={3}
               maxLength={500}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder={`What should ${firstName} fix or add?`}
+              placeholder={t("What should {name} fix or add?", { name: firstName })}
             />
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="tertiary" onClick={onCancelReturn}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button type="submit" variant="destructive" loading={busy}>
               <RotateCcw aria-hidden size={20} strokeWidth={1.75} />
-              Return with note
+              {t("Return with note")}
             </Button>
           </div>
         </form>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-caption text-text-muted">
-            Verifying signs this entry with your name and today&apos;s date.
+            {t("Verifying signs this entry with your name and today's date.")}
           </span>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={onStartReturn}>
               <RotateCcw aria-hidden size={20} strokeWidth={1.75} />
-              Return
+              {t("Return")}
             </Button>
             <Button onClick={onVerify}>
               <CircleCheck aria-hidden size={20} strokeWidth={1.75} />
-              Verify
+              {t("Verify")}
             </Button>
           </div>
         </div>

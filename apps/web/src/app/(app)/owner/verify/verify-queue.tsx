@@ -20,6 +20,7 @@ import {
   type QueueItem,
 } from "@/features/logbook/queries";
 import { returnNoteSchema } from "@/features/logbook/schema";
+import { useT } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 
@@ -43,6 +44,7 @@ function isTyping(target: EventTarget | null) {
 type Pending = { item: QueueItem; timer: ReturnType<typeof setTimeout> };
 
 export function VerifyQueue() {
+  const t = useT();
   const queue = useVerifyQueue();
   const { mutateAsync: verifyAsync } = useVerifyEntry();
   const returnEntry = useReturnEntry();
@@ -53,7 +55,7 @@ export function VerifyQueue() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [returningId, setReturningId] = useState<string | null>(null);
   const [returnError, setReturnError] = useState<string>();
-  const [verifyError, setVerifyError] = useState<string>();
+  const [verifyError, setVerifyError] = useState<{ week: number; name: string; reason: string }>();
   const [toast, setToast] = useState<Pending | null>(null);
   const pendingRef = useRef<Pending | null>(null);
   const cards = useRef(new Map<string, HTMLElement>());
@@ -80,7 +82,7 @@ export function VerifyQueue() {
     const { entry, student } = pending.item;
     await verifyAsync(entry.id).catch((error: Error) => {
       setHidden((ids) => ids.filter((id) => id !== entry.id));
-      setVerifyError(`Week ${entry.weekNo} for ${student.name} was not verified. ${error.message}`);
+      setVerifyError({ week: entry.weekNo, name: student.name, reason: error.message });
     });
   }, [verifyAsync]);
 
@@ -132,14 +134,14 @@ export function VerifyQueue() {
           verified: results.filter((r) => r.ok).length,
           failures: results
             .filter((r) => !r.ok)
-            .map((r) => bulkFailureText(byId.get(r.id)!, r.errorCode)),
+            .map((r) => bulkFailureText(byId.get(r.id)!, r.errorCode, t)),
         });
       },
     });
   };
 
   const submitReturn = async (item: QueueItem, note: string) => {
-    const parsed = returnNoteSchema(item.student.name.split(" ")[0]).safeParse(note);
+    const parsed = returnNoteSchema(item.student.name.split(" ")[0], t).safeParse(note);
     if (!parsed.success) {
       setReturnError(parsed.error.issues[0].message);
       return;
@@ -149,25 +151,22 @@ export function VerifyQueue() {
       await returnEntry.mutateAsync({ entryId: item.entry.id, note: parsed.data });
       setReturningId(null);
     } catch (error) {
-      setReturnError(error instanceof Error ? error.message : "Could not return. Try again.");
+      setReturnError(error instanceof Error ? t(error.message) : t("Could not return. Try again."));
     }
   };
 
-  const move = useCallback(
-    (step: number) => {
-      if (!items.length) return;
-      const index = Math.max(
-        0,
-        items.findIndex((i) => i.entry.id === selected?.entry.id),
-      );
-      const next = items[Math.min(items.length - 1, Math.max(0, index + step))];
-      setSelectedId(next.entry.id);
-      const card = cards.current.get(next.entry.id);
-      card?.focus({ preventScroll: true });
-      card?.scrollIntoView({ block: "nearest" });
-    },
-    [items, selected],
-  );
+  const move = (step: number) => {
+    if (!items.length) return;
+    const index = Math.max(
+      0,
+      items.findIndex((i) => i.entry.id === selected?.entry.id),
+    );
+    const next = items[Math.min(items.length - 1, Math.max(0, index + step))];
+    setSelectedId(next.entry.id);
+    const card = cards.current.get(next.entry.id);
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: "nearest" });
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -196,19 +195,24 @@ export function VerifyQueue() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <MockDataLabel className="self-start" />
-          <h1 className="text-h1">Verify logs</h1>
+          <h1 className="text-h1">{t("Verify logs")}</h1>
           <p className="text-text-muted">
-            Verified entries are signed and can appear on the student&apos;s portfolio.
+            {t("Verified entries are signed and can appear on the student's portfolio.")}
           </p>
         </div>
         <p className="hidden flex-wrap items-center gap-2 text-body-sm text-text-muted md:flex">
           <Keyboard aria-hidden size={20} strokeWidth={1.75} />
-          <Kbd>V</Kbd>verify<Kbd>R</Kbd>return<Kbd>J</Kbd>
-          <Kbd>K</Kbd>next and previous
+          <Kbd>V</Kbd>
+          {t("verify")}
+          <Kbd>R</Kbd>
+          {t("return")}
+          <Kbd>J</Kbd>
+          <Kbd>K</Kbd>
+          {t("next and previous")}
         </p>
       </div>
 
-      <div className="flex gap-1 border-b border-border" aria-label="Queue counts">
+      <div className="flex gap-1 border-b border-border" aria-label={t("Queue counts")}>
         {counts.map(({ label, value, current }) => (
           <span
             key={label}
@@ -218,7 +222,7 @@ export function VerifyQueue() {
               current ? "border-paper-blue text-paper-blue" : "border-transparent text-text-muted",
             )}
           >
-            {label}
+            {t(label)}
             {value !== undefined && (
               <span className="rounded-full bg-canvas px-2 text-caption tabular-nums">{value}</span>
             )}
@@ -234,7 +238,10 @@ export function VerifyQueue() {
           >
             <CircleCheck aria-hidden size={20} strokeWidth={1.75} className="text-on-nav" />
             <span>
-              Week {toast.item.entry.weekNo} verified and signed for {toast.item.student.name}
+              {t("Week {week} verified and signed for {name}", {
+                week: toast.item.entry.weekNo,
+                name: toast.item.student.name,
+              })}
             </span>
             <Button
               variant="tertiary"
@@ -242,7 +249,7 @@ export function VerifyQueue() {
               onClick={undo}
               className="text-on-nav hover:bg-on-nav/10"
             >
-              Undo
+              {t("Undo")}
             </Button>
             <PrototypeLink
               persona="student"
@@ -250,7 +257,7 @@ export function VerifyQueue() {
               onBeforeNavigate={commit}
               className="text-blue-100"
             >
-              Prototype: continue as student
+              {t("Prototype: continue as student")}
             </PrototypeLink>
           </div>
         )}
@@ -259,15 +266,15 @@ export function VerifyQueue() {
       {checkedItems.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-blue-100 bg-blue-50 px-3 py-2">
           <span className="text-body-sm font-medium text-ink-navy">
-            {checkedItems.length} selected
+            {t("{count} selected", { count: checkedItems.length })}
           </span>
           <div className="flex gap-2">
             <Button variant="tertiary" size="sm" onClick={() => setChecked(new Set())}>
-              Clear
+              {t("Clear")}
             </Button>
             <Button size="sm" loading={bulk.isPending} onClick={verifySelected}>
               <CircleCheck aria-hidden size={16} strokeWidth={1.75} />
-              Verify selected
+              {t("Verify selected")}
             </Button>
           </div>
         </div>
@@ -276,12 +283,13 @@ export function VerifyQueue() {
       <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
         {bulkReport && bulkReport.verified > 0 && (
           <Alert tone="success">
-            {bulkReport.verified} {bulkReport.verified === 1 ? "entry" : "entries"} verified and
-            signed.
+            {bulkReport.verified === 1
+              ? t("{count} entry verified and signed.", { count: bulkReport.verified })
+              : t("{count} entries verified and signed.", { count: bulkReport.verified })}
           </Alert>
         )}
         {bulkReport && bulkReport.failures.length > 0 && (
-          <Alert tone="error" title="Some entries were not verified">
+          <Alert tone="error" title={t("Some entries were not verified")}>
             <ul className="flex flex-col gap-1">
               {bulkReport.failures.map((text) => (
                 <li key={text}>{text}</li>
@@ -290,20 +298,24 @@ export function VerifyQueue() {
           </Alert>
         )}
         {bulk.isError && (
-          <Alert tone="error" title="Nothing was verified">
-            {bulk.error.message}
+          <Alert tone="error" title={t("Nothing was verified")}>
+            {t(bulk.error.message)}
           </Alert>
         )}
       </div>
 
       {verifyError && (
-        <Alert tone="error" title="Not verified">
-          {verifyError}
+        <Alert tone="error" title={t("Not verified")}>
+          {t("Week {week} for {name} was not verified.", {
+            week: verifyError.week,
+            name: verifyError.name,
+          })}{" "}
+          {t(verifyError.reason)}
         </Alert>
       )}
 
       {queue.isPending ? (
-        <div aria-busy="true" aria-label="Loading queue" className="flex flex-col gap-4">
+        <div aria-busy="true" aria-label={t("Loading queue")} className="flex flex-col gap-4">
           {[0, 1].map((i) => (
             <div key={i} className={cn(recordSurface, "flex flex-col gap-3 p-6")}>
               <div className="flex items-center gap-3">
@@ -318,25 +330,27 @@ export function VerifyQueue() {
       ) : queue.isError ? (
         <Alert
           tone="error"
-          title="We could not load the queue"
+          title={t("We could not load the queue")}
           action={
             <Button variant="secondary" size="sm" onClick={() => queue.refetch()}>
               <RefreshCw aria-hidden size={16} strokeWidth={1.75} />
-              Try again
+              {t("Try again")}
             </Button>
           }
         >
-          Nothing was verified or returned. Check your connection and try again.{" "}
+          {t("Nothing was verified or returned. Check your connection and try again.")}{" "}
           <span className="font-mono text-mono">{errorCode("VER", queue.error)}</span>
         </Alert>
       ) : items.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="All caught up"
-          description="No entries are waiting. New logs usually arrive on Fridays. We will notify you."
+          title={t("All caught up")}
+          description={t(
+            "No entries are waiting. New logs usually arrive on Fridays. We will notify you.",
+          )}
           action={
             <Button asChild variant="secondary">
-              <Link href="/owner">Back to home</Link>
+              <Link href="/owner">{t("Back to home")}</Link>
             </Button>
           }
         />

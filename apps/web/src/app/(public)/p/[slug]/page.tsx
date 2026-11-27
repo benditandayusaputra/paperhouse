@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/domain/page-skeleton";
+import { PublicSkeleton } from "@/features/portfolio/public-states";
 import { getPublicPortfolio } from "@/features/portfolio/public-api";
 import { PortfolioView } from "./portfolio-view";
 
@@ -18,9 +18,10 @@ export default function PublicPortfolioPage({ params }: PageProps<"/p/[slug]">) 
   return (
     <Suspense
       fallback={
-        <main className="mx-auto w-full max-w-content px-4 py-10 md:px-6">
-          <PageSkeleton label="Loading portfolio" />
-        </main>
+        <PublicSkeleton
+          label="Loading portfolio"
+          className="mx-auto w-full max-w-content px-4 py-10 md:px-6"
+        />
       }
     >
       <PublicPortfolio params={params} />

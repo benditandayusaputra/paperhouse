@@ -12,6 +12,7 @@ import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT, type T } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime, formatWeeklyHours } from "@/lib/format";
@@ -31,8 +32,11 @@ import { ApplicationStatusBadge, ApplicationTimeline, type TimelineItem } from "
 const decidable = (status: ApplicantSummary["status"]) =>
   status === "submitted" || status === "shortlisted";
 
-function personLine(person: ApplicantSummary["student"]) {
-  return [person.program, person.semester ? `Semester ${person.semester}` : null]
+function personLine(person: ApplicantSummary["student"], t: T) {
+  return [
+    person.program,
+    person.semester ? t("Semester {semester}", { semester: person.semester }) : null,
+  ]
     .filter(Boolean)
     .join(" · ");
 }
@@ -50,6 +54,7 @@ function ApplicantsTable({
   onOpen: (id: string) => void;
   openId?: string;
 }) {
+  const t = useT();
   const selectable = applicants.filter((a) => decidable(a.status)).map((a) => a.id);
   const allOn = selectable.length > 0 && selectable.every((id) => selected.has(id));
   const th = "px-4 py-3 font-medium";
@@ -61,7 +66,7 @@ function ApplicantsTable({
             <th scope="col" className="w-12 px-4 py-3">
               <input
                 type="checkbox"
-                aria-label="Select all"
+                aria-label={t("Select all")}
                 checked={allOn}
                 disabled={selectable.length === 0}
                 onChange={(e) => onSelect(selectable, e.target.checked)}
@@ -69,22 +74,22 @@ function ApplicantsTable({
               />
             </th>
             <th scope="col" className={th}>
-              Name
+              {t("Name")}
             </th>
             <th scope="col" className={th}>
-              Program
+              {t("Program")}
             </th>
             <th scope="col" className={cn(th, "text-right")}>
-              Skill match
+              {t("Skill match")}
             </th>
             <th scope="col" className={th}>
-              Motivation
+              {t("Motivation")}
             </th>
             <th scope="col" className={th}>
-              Applied
+              {t("Applied")}
             </th>
             <th scope="col" className={th}>
-              Status
+              {t("Status")}
             </th>
           </tr>
         </thead>
@@ -101,7 +106,7 @@ function ApplicantsTable({
                 <label className="flex size-11 items-center justify-center">
                   <input
                     type="checkbox"
-                    aria-label={`Select ${a.student.name}`}
+                    aria-label={t("Select {name}", { name: a.student.name })}
                     checked={selected.has(a.id)}
                     disabled={!decidable(a.status)}
                     onChange={(e) => onSelect([a.id], e.target.checked)}
@@ -163,6 +168,7 @@ function detailTimeline(a: ApplicantDetail): TimelineItem[] {
 }
 
 function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
+  const t = useT();
   const detail = useApplicant(id);
   const decide = useDecide(id);
   const a = detail.data;
@@ -176,7 +182,7 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
           loading={decide.isPending && decide.variables === "decline"}
           onClick={() => decide.mutate("decline")}
         >
-          Decline
+          {t("Decline")}
         </Button>
         <div className="grow" />
         {a.status === "submitted" && (
@@ -186,7 +192,7 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
             onClick={() => decide.mutate("shortlist")}
           >
             <Bookmark aria-hidden size={20} strokeWidth={1.75} />
-            Shortlist
+            {t("Shortlist")}
           </Button>
         )}
         <Button
@@ -194,7 +200,7 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
           onClick={() => decide.mutate("accept")}
         >
           <UserCheck aria-hidden size={20} strokeWidth={1.75} />
-          Accept and draft agreement
+          {t("Accept and draft agreement")}
         </Button>
       </>
     ) : undefined;
@@ -203,56 +209,56 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
     <Sheet
       open
       onClose={onClose}
-      title={a?.student.name ?? "Applicant"}
-      description={a ? personLine(a.student) || undefined : undefined}
+      title={a?.student.name ?? t("Applicant")}
+      description={a ? personLine(a.student, t) || undefined : undefined}
       leading={a && <Avatar initials={a.student.initials} size="lg" />}
       footer={footer}
     >
       {detail.isPending ? (
-        <div aria-busy="true" aria-label="Loading applicant" className="flex flex-col gap-3">
+        <div aria-busy="true" aria-label={t("Loading applicant")} className="flex flex-col gap-3">
           <Skeleton className="h-6 w-2/3" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
       ) : detail.isError ? (
         <ErrorState
-          title="We could not load this applicant"
-          description="Check your connection and try again."
+          title={t("We could not load this applicant")}
+          description={t("Check your connection and try again.")}
           code={errorCode("APL", detail.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => detail.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : a ? (
         <>
           {agreementId && a.status === "accepted" && (
-            <Alert tone="success" title="Applicant accepted">
-              <p>A Research Agreement draft is ready for you to complete.</p>
+            <Alert tone="success" title={t("Applicant accepted")}>
+              <p>{t("A Research Agreement draft is ready for you to complete.")}</p>
               <Link
                 href={`/owner/agreements/${agreementId}`}
                 className="font-medium text-paper-blue hover:underline"
               >
-                Open agreement draft
+                {t("Open agreement draft")}
               </Link>
             </Alert>
           )}
           {decide.isError && (
-            <Alert tone="error" title="Could not submit">
-              {decide.error.message}
+            <Alert tone="error" title={t("Could not submit")}>
+              {t(decide.error.message)}
             </Alert>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <ApplicationStatusBadge status={a.status} />
-            <Chip variant="match">{a.matchPercent}% skill match</Chip>
+            <Chip variant="match">{t("{percent}% skill match", { percent: a.matchPercent })}</Chip>
             <span className="text-caption text-text-muted">
-              Applied {formatDate(a.submittedAt)}
+              {t("Applied {date}", { date: formatDate(a.submittedAt) })}
             </span>
           </div>
           {a.skillsAgainstNeed.length > 0 && (
             <div className="flex flex-col gap-2">
-              <span className="text-caption text-text-muted">Skills against this need</span>
+              <span className="text-caption text-text-muted">{t("Skills against this need")}</span>
               <ul className="flex flex-wrap gap-2">
                 {a.skillsAgainstNeed.map((s) => (
                   <li key={s.skill}>
@@ -261,7 +267,9 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
                         {s.skill}
                       </Chip>
                     ) : (
-                      <Chip className="text-text-muted">{s.skill}, not listed</Chip>
+                      <Chip className="text-text-muted">
+                        {t("{skill}, not listed", { skill: s.skill })}
+                      </Chip>
                     )}
                   </li>
                 ))}
@@ -269,17 +277,20 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
             </div>
           )}
           <div className="flex flex-col gap-2">
-            <span className="text-caption text-text-muted">Motivation</span>
+            <span className="text-caption text-text-muted">{t("Motivation")}</span>
             <p className="text-body-sm whitespace-pre-line">{a.motivation}</p>
           </div>
           <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 text-body-sm">
-            <dt className="text-text-muted">Availability</dt>
+            <dt className="text-text-muted">{t("Availability")}</dt>
             <dd>
-              {formatWeeklyHours(a.hoursPerWeek)} from {formatDate(a.availableFrom)}
+              {t("{hours} from {date}", {
+                hours: formatWeeklyHours(a.hoursPerWeek),
+                date: formatDate(a.availableFrom),
+              })}
             </dd>
-            <dt className="text-text-muted">Days</dt>
-            <dd>{daysLabel(a.preferredDays)}</dd>
-            <dt className="text-text-muted">Email</dt>
+            <dt className="text-text-muted">{t("Days")}</dt>
+            <dd>{daysLabel(a.preferredDays, t)}</dd>
+            <dt className="text-text-muted">{t("Email")}</dt>
             {a.email ? (
               <dd>
                 <a href={`mailto:${a.email}`} className="text-paper-blue hover:underline">
@@ -287,7 +298,7 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
                 </a>
               </dd>
             ) : (
-              <dd className="text-text-muted">Shown after you accept</dd>
+              <dd className="text-text-muted">{t("Shown after you accept")}</dd>
             )}
           </dl>
           {a.cv && (
@@ -295,9 +306,12 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
               <Paperclip aria-hidden size={20} strokeWidth={1.75} className="text-text-muted" />
               <span className="min-w-0 grow truncate text-body-sm">{a.cv.name}</span>
               <Button asChild variant="tertiary" size="sm">
-                <a href={`/api/v1/files/${a.cv.id}`} aria-label={`Download ${a.cv.name}`}>
+                <a
+                  href={`/api/v1/files/${a.cv.id}`}
+                  aria-label={t("Download {name}", { name: a.cv.name })}
+                >
                   <Download aria-hidden size={16} strokeWidth={1.75} />
-                  Download
+                  {t("Download")}
                 </a>
               </Button>
             </div>
@@ -313,6 +327,7 @@ export function Applicants() {
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const t = useT();
   const owned = useOwnerAssistantNeeds();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const bulk = useBulkDecide();
@@ -345,16 +360,16 @@ export function Applicants() {
     bulk.mutate({ ids: [...selected], action }, { onSuccess: () => setSelected(new Set()) });
   const failed = bulk.data?.filter((r) => !r.ok).length ?? 0;
 
-  if (owned.isPending) return <PageSkeleton label="Loading applicants" />;
+  if (owned.isPending) return <PageSkeleton label={t("Loading applicants")} />;
   if (owned.isError) {
     return (
       <ErrorState
-        title="We could not load your needs"
-        description="Check your connection and try again."
+        title={t("We could not load your needs")}
+        description={t("Check your connection and try again.")}
         code={errorCode("APL", owned.error)}
         action={
           <Button variant="secondary" size="sm" onClick={owned.refetch}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -367,17 +382,19 @@ export function Applicants() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         {current && <span className="text-body-sm text-text-muted">{current.project.title}</span>}
-        <h1 className="text-h2 md:text-h1">Applicants</h1>
+        <h1 className="text-h2 md:text-h1">{t("Applicants")}</h1>
       </div>
 
       {owned.needs.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No assistant needs yet"
-          description="Publish a project with an assistant need to start receiving applications."
+          title={t("No assistant needs yet")}
+          description={t(
+            "Publish a project with an assistant need to start receiving applications.",
+          )}
           action={
             <Button asChild>
-              <Link href="/owner/projects/new">New project</Link>
+              <Link href="/owner/projects/new">{t("New project")}</Link>
             </Button>
           }
         />
@@ -385,7 +402,7 @@ export function Applicants() {
         <>
           <div className="flex max-w-xl flex-col gap-1.5">
             <label htmlFor="need-picker" className="text-body-sm font-medium">
-              Need
+              {t("Need")}
             </label>
             <select
               id="need-picker"
@@ -413,7 +430,7 @@ export function Applicants() {
           {selected.size > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-blue-100 bg-blue-50 px-3 py-2">
               <span className="text-body-sm font-medium text-ink-navy" aria-live="polite">
-                {selected.size} selected
+                {t("{count} selected", { count: selected.size })}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -423,7 +440,7 @@ export function Applicants() {
                   onClick={() => runBulk("shortlist")}
                 >
                   <Bookmark aria-hidden size={16} strokeWidth={1.75} />
-                  Shortlist
+                  {t("Shortlist")}
                 </Button>
                 <Button
                   variant="destructive"
@@ -432,41 +449,47 @@ export function Applicants() {
                   onClick={() => runBulk("decline")}
                 >
                   <CircleX aria-hidden size={16} strokeWidth={1.75} />
-                  Decline
+                  {t("Decline")}
                 </Button>
               </div>
             </div>
           )}
           {(bulk.isError || failed > 0) && (
-            <Alert tone="error" title="Could not submit">
+            <Alert tone="error" title={t("Could not submit")}>
               {bulk.isError
-                ? bulk.error.message
-                : `${failed} ${failed === 1 ? "applicant" : "applicants"} could not be updated.`}
+                ? t(bulk.error.message)
+                : failed === 1
+                  ? t("{count} applicant could not be updated.", { count: failed })
+                  : t("{count} applicants could not be updated.", { count: failed })}
             </Alert>
           )}
 
           {applicants.isPending ? (
-            <div aria-busy="true" aria-label="Loading applicants" className="flex flex-col gap-2">
+            <div
+              aria-busy="true"
+              aria-label={t("Loading applicants")}
+              className="flex flex-col gap-2"
+            >
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="h-14 w-full rounded-card" />
               ))}
             </div>
           ) : applicants.isError ? (
             <ErrorState
-              title="We could not load applicants"
-              description="Check your connection and try again."
+              title={t("We could not load applicants")}
+              description={t("Check your connection and try again.")}
               code={errorCode("APL", applicants.error)}
               action={
                 <Button variant="secondary" size="sm" onClick={() => applicants.refetch()}>
-                  Try again
+                  {t("Try again")}
                 </Button>
               }
             />
           ) : applicants.data.length === 0 ? (
             <EmptyState
               icon={Users}
-              title="No applicants yet"
-              description="Students who apply to this need appear here, sorted by skill match."
+              title={t("No applicants yet")}
+              description={t("Students who apply to this need appear here, sorted by skill match.")}
             />
           ) : (
             <ApplicantsTable

@@ -1,4 +1,7 @@
+"use client";
+
 import { Ban, BadgeCheck, CircleX, Signature, type LucideIcon } from "lucide-react";
+import { useT } from "@/i18n/i18n";
 import { formatDate, shortHash } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -54,13 +57,14 @@ export function VerificationSeal({
   icon,
   className,
 }: VerificationSealProps) {
+  const t = useT();
   const { label, ring, paper } = variants[variant];
   const Icon = icon ?? variants[variant].icon;
   const dims = sizes[size];
   return (
     <span
       role={icon ? undefined : "img"}
-      aria-label={icon ? undefined : label}
+      aria-label={icon ? undefined : t(label)}
       aria-hidden={icon ? true : undefined}
       data-variant={variant}
       className={cn(
@@ -97,12 +101,17 @@ export function SealBlock({
   size = "md",
   className,
 }: SealBlockProps) {
+  const t = useT();
   return (
     <div className={cn("flex items-center gap-4", className)}>
       <VerificationSeal variant={variant} size={size} />
       <div className="flex flex-col gap-1">
-        <span className="text-body-sm font-semibold text-ink-navy">Verified by PaperHouse</span>
-        <span className="text-body-sm text-text-muted">Signed {formatDate(signedAt)}</span>
+        <span className="text-body-sm font-semibold text-ink-navy">
+          {t("Verified by PaperHouse")}
+        </span>
+        <span className="text-body-sm text-text-muted">
+          {t("Signed {date}", { date: formatDate(signedAt) })}
+        </span>
         {hash && <span className="font-mono text-mono text-ink-navy">{shortHash(hash)}</span>}
       </div>
     </div>

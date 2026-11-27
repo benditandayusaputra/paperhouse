@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Google_Sans, Google_Sans_Code } from "next/font/google";
-import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { Suspense, type ReactNode } from "react";
+import { localeCookie, parseLocale } from "@/i18n/locale";
 import { RouteProgress } from "@/components/layout/route-progress";
 import { themeScript } from "@/lib/theme-script";
 import { Providers } from "./providers";
@@ -25,10 +27,15 @@ export const metadata: Metadata = {
   description: "Find research roles and prove every contribution.",
 };
 
+async function LocalizedProviders({ children }: { children: ReactNode }) {
+  const locale = parseLocale((await cookies()).get(localeCookie)?.value);
+  return <Providers locale={locale}>{children}</Providers>;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${googleSans.variable} ${googleSansCode.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -39,7 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <RouteProgress />
         </Suspense>
-        <Providers>{children}</Providers>
+        <Suspense>
+          <LocalizedProviders>{children}</LocalizedProviders>
+        </Suspense>
       </body>
     </html>
   );

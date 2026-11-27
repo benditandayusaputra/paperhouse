@@ -20,6 +20,7 @@ import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -36,10 +37,6 @@ const todoIcons: Record<OwnerDashboard["todo"][number]["kind"], LucideIcon> = {
   thank_supporters: PiggyBank,
   continue_draft: FilePen,
 };
-
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
 
 export function greeting(now: Date) {
   const hour = new Date(now.getTime() + 7 * 60 * 60 * 1000).getUTCHours();
@@ -89,49 +86,63 @@ function Kpi({
 function Dashboard({ data }: { data: OwnerDashboard }) {
   const k = data.counters;
   const openProjects = data.projects.filter((p) => p.status === "open").length;
+  const t = useT();
+  const projectCount = k.openNeedsProjects ?? 0;
+  const waitingDays = k.oldestWaitingDays ?? 0;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-h2 md:text-h1">
-          {greeting(new Date())}, {data.greetingName}
+          {t(greeting(new Date()))}, {data.greetingName}
         </h1>
         <span className="text-text-muted">
-          {weekday(data.today)}, {formatDate(data.today)} ·{" "}
-          {plural(openProjects, "open project", "open projects")}
+          {t(weekday(data.today))}, {formatDate(data.today)} ·{" "}
+          {openProjects === 1
+            ? t("{count} open project", { count: openProjects })
+            : t("{count} open projects", { count: openProjects })}
         </span>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi
-          label="Open needs"
+          label={t("Open needs")}
           value={k.openNeeds}
-          caption={`Across ${plural(k.openNeedsProjects ?? 0, "project", "projects")}`}
+          caption={
+            projectCount === 1
+              ? t("Across {count} project", { count: projectCount })
+              : t("Across {count} projects", { count: projectCount })
+          }
           href="/owner/projects?status=open"
           icon={Megaphone}
         />
         <Kpi
-          label="Applicants"
+          label={t("Applicants")}
           value={k.applicants}
-          caption={`${k.applicantsAssistant ?? 0} for assistant, ${k.applicantsInformant ?? 0} informants`}
+          caption={t("{assistant} for assistant, {informant} informants", {
+            assistant: k.applicantsAssistant ?? 0,
+            informant: k.applicantsInformant ?? 0,
+          })}
           href="/owner/applicants"
           icon={UserCheck}
         />
         <Kpi
-          label="Logs to verify"
+          label={t("Logs to verify")}
           value={k.logsToVerify}
           caption={
-            k.oldestWaitingDays !== undefined
-              ? `Oldest waiting ${plural(k.oldestWaitingDays, "day", "days")}`
-              : "Nothing waiting"
+            k.oldestWaitingDays === undefined
+              ? t("Nothing waiting")
+              : waitingDays === 1
+                ? t("Oldest waiting {count} day", { count: waitingDays })
+                : t("Oldest waiting {count} days", { count: waitingDays })
           }
           href="/owner/verify"
           icon={CircleCheck}
           highlight={k.logsToVerify > 0}
         />
         <Kpi
-          label="Agreements awaiting"
+          label={t("Agreements awaiting")}
           value={k.agreementsAwaiting}
-          caption="Waiting for the student"
+          caption={t("Waiting for the student")}
           href="/owner/agreements"
           icon={Handshake}
         />
@@ -141,17 +152,19 @@ function Dashboard({ data }: { data: OwnerDashboard }) {
         <Card className="flex flex-col gap-1" aria-labelledby="todo-title" role="region">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 id="todo-title" className="text-h3">
-              To do
+              {t("To do")}
             </h2>
             <span className="text-body-sm text-text-muted">
-              {plural(data.todo.length, "task", "tasks")}
+              {data.todo.length === 1
+                ? t("{count} task", { count: data.todo.length })
+                : t("{count} tasks", { count: data.todo.length })}
             </span>
           </div>
           {data.todo.length === 0 ? (
             <EmptyState
               icon={CircleCheck}
-              title="All caught up"
-              description="Nothing needs your attention right now."
+              title={t("All caught up")}
+              description={t("Nothing needs your attention right now.")}
               className="border-0"
             />
           ) : (
@@ -180,7 +193,7 @@ function Dashboard({ data }: { data: OwnerDashboard }) {
                         )}
                       </span>
                       {item.due && <Badge status="pending">{item.due}</Badge>}
-                      {item.simulation && <Chip variant="simulation">Simulation</Chip>}
+                      {item.simulation && <Chip variant="simulation">{t("Simulation")}</Chip>}
                       <ChevronRight
                         aria-hidden
                         size={20}
@@ -198,25 +211,27 @@ function Dashboard({ data }: { data: OwnerDashboard }) {
         <section aria-labelledby="projects-title" className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <h2 id="projects-title" className="text-h3">
-              Projects
+              {t("Projects")}
             </h2>
             <Link
               href="/owner/projects"
               className="flex h-11 items-center text-body-sm font-medium text-paper-blue"
             >
-              All projects
+              {t("All projects")}
             </Link>
           </div>
           {data.projects.length === 0 ? (
             <EmptyState
               icon={FolderOpen}
-              title="No projects yet"
-              description="Post your first project to find assistants, informants and resources."
+              title={t("No projects yet")}
+              description={t(
+                "Post your first project to find assistants, informants and resources.",
+              )}
               action={
                 <Button asChild>
                   <Link href="/owner/projects/new">
                     <Megaphone aria-hidden size={20} strokeWidth={1.75} />
-                    Post a need
+                    {t("Post a need")}
                   </Link>
                 </Button>
               }
@@ -229,7 +244,7 @@ function Dashboard({ data }: { data: OwnerDashboard }) {
                     <div className="flex items-center justify-between gap-3">
                       <ProjectStatusBadge status={p.status} />
                       <span className="text-caption text-text-muted">
-                        Edited {formatDate(p.updatedAt)}
+                        {t("Edited {date}", { date: formatDate(p.updatedAt) })}
                       </span>
                     </div>
                     <span className="text-body-sm font-semibold text-ink-navy">{p.title}</span>
@@ -238,12 +253,17 @@ function Dashboard({ data }: { data: OwnerDashboard }) {
                         href={continueHref(p)}
                         className="text-body-sm font-medium text-paper-blue"
                       >
-                        Continue posting
+                        {t("Continue posting")}
                       </Link>
                     ) : (
                       <span className="text-body-sm text-text-muted">
-                        {plural(p.needCount, "need", "needs")} ·{" "}
-                        {plural(p.applicantCount, "applicant", "applicants")}
+                        {p.needCount === 1
+                          ? t("{count} need", { count: p.needCount })
+                          : t("{count} needs", { count: p.needCount })}{" "}
+                        ·{" "}
+                        {p.applicantCount === 1
+                          ? t("{count} applicant", { count: p.applicantCount })
+                          : t("{count} applicants", { count: p.applicantCount })}
                       </span>
                     )}
                   </Card>
@@ -259,9 +279,10 @@ function Dashboard({ data }: { data: OwnerDashboard }) {
 
 export function OwnerHome() {
   const dashboard = useOwnerDashboard();
+  const t = useT();
   if (dashboard.isPending) {
     return (
-      <div aria-busy="true" aria-label="Loading your home" className="flex flex-col gap-6">
+      <div aria-busy="true" aria-label={t("Loading your home")} className="flex flex-col gap-6">
         <Skeleton className="h-10 w-80" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
@@ -275,12 +296,12 @@ export function OwnerHome() {
   if (dashboard.isError) {
     return (
       <ErrorState
-        title="We could not load your home"
-        description="Check your connection and try again."
+        title={t("We could not load your home")}
+        description={t("Check your connection and try again.")}
         code={errorCode("OWN", dashboard.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => dashboard.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />

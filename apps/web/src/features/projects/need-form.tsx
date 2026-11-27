@@ -11,6 +11,7 @@ import { Field, FieldError } from "@/components/ui/field";
 import { controlClasses, Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SkillsInput } from "@/features/onboarding/skills-input";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import type { NeedFormValues } from "./schema";
 
@@ -133,6 +134,7 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
   const errors = formState.errors;
   const type = watch("type");
   const titleId = useId();
+  const t = useT();
 
   return (
     <Card className="flex flex-col gap-6">
@@ -144,16 +146,18 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
       >
         <div className="flex flex-col gap-1">
           <h2 id={titleId} className="text-h3">
-            {editing ? "Edit need" : "Add a need"}
+            {editing ? t("Edit need") : t("Add a need")}
           </h2>
-          <span className="text-body-sm text-text-muted">Each need type has its own fields.</span>
+          <span className="text-body-sm text-text-muted">
+            {t("Each need type has its own fields.")}
+          </span>
         </div>
 
         {editing ? (
           <NeedTypeChip type={type} className="self-start" />
         ) : (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-body-sm font-medium">Need type</legend>
+            <legend className="mb-2 text-body-sm font-medium">{t("Need type")}</legend>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {needTypes.map(({ type: value, label, hint, icon: Icon }) => (
                 <label
@@ -174,20 +178,23 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                       className="size-[18px] accent-paper-blue"
                     />
                   </span>
-                  <span className="text-body-sm font-semibold text-ink-navy">{label}</span>
-                  <span className="text-caption text-text-muted">{hint}</span>
+                  <span className="text-body-sm font-semibold text-ink-navy">{t(label)}</span>
+                  <span className="text-caption text-text-muted">{t(hint)}</span>
                 </label>
               ))}
             </div>
           </fieldset>
         )}
 
-        <Field label={type === "assistant" ? "Role title" : "Title"} error={errors.title?.message}>
+        <Field
+          label={type === "assistant" ? t("Role title") : t("Title")}
+          error={errors.title?.message}
+        >
           <Input {...register("title")} />
         </Field>
 
         <Field
-          label={type === "informant" ? "Who (optional)" : "Description (optional)"}
+          label={type === "informant" ? t("Who (optional)") : t("Description (optional)")}
           error={errors.description?.message}
           counter={`${(watch("description") ?? "").length} / 1000`}
         >
@@ -201,10 +208,11 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
               name="creditRoles"
               render={({ field }) => (
                 <fieldset className="flex flex-col gap-1.5">
-                  <legend className="text-body-sm font-medium">CRediT roles offered</legend>
+                  <legend className="text-body-sm font-medium">{t("CRediT roles offered")}</legend>
                   <p className="text-body-sm text-text-muted">
-                    Pick what this person will do. You set the degree (lead, equal, supporting) in
-                    the agreement.
+                    {t(
+                      "Pick what this person will do. You set the degree (lead, equal, supporting) in the agreement.",
+                    )}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-2">
                     {creditRoles.map((role) => {
@@ -229,7 +237,7 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                           )}
                         >
                           {on && <Check aria-hidden size={16} strokeWidth={1.75} />}
-                          {role.label}
+                          {t(role.label)}
                         </button>
                       );
                     })}
@@ -245,7 +253,7 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
               control={control}
               name="skills"
               render={({ field }) => (
-                <Field label="Skills" error={errors.skills?.message}>
+                <Field label={t("Skills")} error={errors.skills?.message}>
                   <SkillsInput
                     value={field.value}
                     onChange={field.onChange}
@@ -260,27 +268,27 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                 control={control}
                 name="hoursPerWeek"
                 render={({ field }) => (
-                  <Field label="Hours per week" error={errors.hoursPerWeek?.message}>
+                  <Field label={t("Hours per week")} error={errors.hoursPerWeek?.message}>
                     <NumberStepper
                       value={field.value}
                       onChange={field.onChange}
                       min={1}
                       max={40}
-                      suffix="h"
-                      decreaseLabel="Fewer hours"
-                      increaseLabel="More hours"
+                      suffix={t("h")}
+                      decreaseLabel={t("Fewer hours")}
+                      increaseLabel={t("More hours")}
                     />
                   </Field>
                 )}
               />
-              <Field label="Duration" error={errors.durationWeeks?.message}>
+              <Field label={t("Duration")} error={errors.durationWeeks?.message}>
                 <select
                   className={selectClasses}
                   {...register("durationWeeks", { valueAsNumber: true })}
                 >
                   {weeks.map((w) => (
                     <option key={w} value={w}>
-                      {w} {w === 1 ? "week" : "weeks"}
+                      {w === 1 ? t("{count} week", { count: w }) : t("{count} weeks", { count: w })}
                     </option>
                   ))}
                 </select>
@@ -289,14 +297,14 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                 control={control}
                 name="slots"
                 render={({ field }) => (
-                  <Field label="Slots" error={errors.slots?.message}>
+                  <Field label={t("Slots")} error={errors.slots?.message}>
                     <NumberStepper
                       value={field.value}
                       onChange={field.onChange}
                       min={1}
                       max={20}
-                      decreaseLabel="Fewer slots"
-                      increaseLabel="More slots"
+                      decreaseLabel={t("Fewer slots")}
+                      increaseLabel={t("More slots")}
                     />
                   </Field>
                 )}
@@ -305,29 +313,29 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
 
             <div className="grid gap-4 sm:grid-cols-2">
               <RadioRow
-                legend="Where"
+                legend={t("Where")}
                 error={errors.workMode?.message}
                 options={[
-                  { value: "onsite", label: "Onsite" },
-                  { value: "remote", label: "Remote" },
-                  { value: "both", label: "Both" },
+                  { value: "onsite", label: t("Onsite") },
+                  { value: "remote", label: t("Remote") },
+                  { value: "both", label: t("Both") },
                 ]}
                 {...register("workMode")}
               />
-              <Field label="Apply by" error={errors.applyBy?.message}>
+              <Field label={t("Apply by")} error={errors.applyBy?.message}>
                 <Input type="date" {...register("applyBy")} />
               </Field>
             </div>
 
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1.5 text-body-sm font-medium">Recognition</legend>
+              <legend className="mb-1.5 text-body-sm font-medium">{t("Recognition")}</legend>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body-sm">
                 <input
                   type="checkbox"
                   {...register("recognitionAck")}
                   className="size-[18px] accent-paper-blue"
                 />
-                Named in acknowledgements
+                {t("Named in acknowledgements")}
               </label>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body-sm">
                 <input
@@ -335,11 +343,11 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                   {...register("recognitionCert")}
                   className="size-[18px] accent-paper-blue"
                 />
-                Certificate from the faculty
+                {t("Certificate from the faculty")}
               </label>
               <Field
-                label="Co-author condition (optional)"
-                hint="For example, if the data chapter is published"
+                label={t("Co-author condition (optional)")}
+                hint={t("For example, if the data chapter is published")}
                 error={errors.coauthorCondition?.message}
               >
                 <Input {...register("coauthorCondition")} />
@@ -351,7 +359,7 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
         {type === "informant" && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Informants needed" error={errors.informantTarget?.message}>
+              <Field label={t("Informants needed")} error={errors.informantTarget?.message}>
                 <Input
                   type="number"
                   min={1}
@@ -359,7 +367,7 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                   {...register("informantTarget", { valueAsNumber: true })}
                 />
               </Field>
-              <Field label="Minutes per session" error={errors.sessionMinutes?.message}>
+              <Field label={t("Minutes per session")} error={errors.sessionMinutes?.message}>
                 <Input
                   type="number"
                   min={5}
@@ -369,12 +377,12 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
               </Field>
             </div>
             <RadioRow
-              legend="Where"
+              legend={t("Where")}
               error={errors.informantMode?.message}
               options={[
-                { value: "online", label: "Online" },
-                { value: "onsite", label: "At campus" },
-                { value: "both", label: "Both" },
+                { value: "online", label: t("Online") },
+                { value: "onsite", label: t("At campus") },
+                { value: "both", label: t("Both") },
               ]}
               {...register("informantMode")}
             />
@@ -383,8 +391,8 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
 
         {type === "funds" && (
           <>
-            <Alert tone="warning">Simulation: no real money moves</Alert>
-            <Field label="Target (Rp)" error={errors.fundsTarget?.message}>
+            <Alert tone="warning">{t("Simulation: no real money moves")}</Alert>
+            <Field label={t("Target (Rp)")} error={errors.fundsTarget?.message}>
               <Input
                 type="number"
                 min={10000}
@@ -397,10 +405,10 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
 
         {type === "resources" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Item" error={errors.resourceItem?.message}>
+            <Field label={t("Item")} error={errors.resourceItem?.message}>
               <Input {...register("resourceItem")} />
             </Field>
-            <Field label="Quantity needed" error={errors.resourceQtyNeeded?.message}>
+            <Field label={t("Quantity needed")} error={errors.resourceQtyNeeded?.message}>
               <Input
                 type="number"
                 min={1}
@@ -411,15 +419,15 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
           </div>
         )}
 
-        {formError && <Alert tone="error">{formError}</Alert>}
+        {formError && <Alert tone="error">{t(formError)}</Alert>}
 
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="tertiary" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" variant="secondary" loading={saving}>
             {!saving && <Check aria-hidden size={20} strokeWidth={1.75} />}
-            Save need
+            {t("Save need")}
           </Button>
         </div>
       </form>

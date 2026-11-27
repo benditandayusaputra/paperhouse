@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMe, useSetView } from "@/features/me/queries";
 import type { Me } from "@/lib/api/types";
 import { errorCode } from "@/lib/api/errors";
+import { useT, type T } from "@/i18n/i18n";
 
 function roleFor(pathname: string, me?: Me): Role {
   const segment = pathname.split("/")[1];
@@ -28,13 +29,17 @@ function activeKey(rawPath: string, role: Role) {
   return match ?? items[0];
 }
 
-function subtitle(me: Me) {
+function subtitle(t: T, me: Me) {
   if (me.title) return me.title;
-  if (me.program) return me.semester ? `${me.program} · Semester ${me.semester}` : me.program;
+  if (me.program)
+    return me.semester
+      ? `${me.program} · ${t("Semester {semester}", { semester: me.semester })}`
+      : me.program;
   return me.email;
 }
 
 export function AppGuard({ children }: { children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const me = useMe();
@@ -60,10 +65,10 @@ export function AppGuard({ children }: { children: ReactNode }) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-content items-center justify-center p-6">
         <ErrorState
-          title="We could not load your account"
-          description="Check your connection and try again."
+          title={t("We could not load your account")}
+          description={t("Check your connection and try again.")}
           code={errorCode("APP", me.error)}
-          action={<Button onClick={() => me.refetch()}>Try again</Button>}
+          action={<Button onClick={() => me.refetch()}>{t("Try again")}</Button>}
         />
       </main>
     );
@@ -80,7 +85,7 @@ export function AppGuard({ children }: { children: ReactNode }) {
       person={{
         initials: me.data.initials,
         name: me.data.name,
-        sub: subtitle(me.data),
+        sub: subtitle(t, me.data),
         avatarUrl: me.data.avatarUrl,
       }}
       unreadCount={me.data.unreadNotifications}
@@ -92,8 +97,9 @@ export function AppGuard({ children }: { children: ReactNode }) {
 }
 
 export function ShellSkeleton() {
+  const t = useT();
   return (
-    <div className="flex min-h-dvh" aria-busy="true" aria-label="Loading">
+    <div className="flex min-h-dvh" aria-busy="true" aria-label={t("Loading")}>
       <div className="hidden w-sidebar bg-nav lg:block" />
       <div className="flex grow flex-col gap-4 p-8">
         <Skeleton className="h-8 w-64" />

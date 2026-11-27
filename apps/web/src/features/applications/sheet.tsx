@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/icon-button";
+import { useT } from "@/i18n/i18n";
 
 type SheetProps = {
   open: boolean;
@@ -24,6 +25,7 @@ export function Sheet({
   footer,
   children,
 }: SheetProps) {
+  const t = useT();
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
@@ -45,7 +47,7 @@ export function Sheet({
               </div>
             </div>
             <Dialog.Close asChild>
-              <IconButton aria-label="Close">
+              <IconButton aria-label={t("Close")}>
                 <X aria-hidden strokeWidth={1.75} />
               </IconButton>
             </Dialog.Close>

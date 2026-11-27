@@ -1,5 +1,8 @@
+"use client";
+
 import { Tooltip } from "radix-ui";
 import { Chip } from "@/components/ui/chip";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { creditRoles, degreeLabels, roleLabel, type CreditRole, type Degree } from "./credit";
 
@@ -19,10 +22,11 @@ export function DegreeDot({ degree, className }: { degree: Degree; className?: s
 }
 
 export function DegreeLabel({ degree }: { degree: Degree }) {
+  const t = useT();
   return (
     <span className="inline-flex items-center gap-2">
       <DegreeDot degree={degree} />
-      {degreeLabels[degree]}
+      {t(degreeLabels[degree])}
     </span>
   );
 }
@@ -40,15 +44,17 @@ export function CreditRoleChip({
   showDegree = false,
   className,
 }: CreditRoleChipProps) {
+  const t = useT();
+  const definition = creditRoles[role]?.definition;
   return (
     <Tooltip.Provider delayDuration={200}>
       <Tooltip.Root>
         <Tooltip.Trigger asChild>
           <Chip tabIndex={0} className={cn("cursor-default", className)}>
             {degree && <DegreeDot degree={degree} />}
-            {roleLabel(role)}
+            {t(roleLabel(role))}
             {showDegree && degree && (
-              <span className="text-caption text-text-muted">{degreeLabels[degree]}</span>
+              <span className="text-caption text-text-muted">{t(degreeLabels[degree])}</span>
             )}
           </Chip>
         </Tooltip.Trigger>
@@ -57,7 +63,7 @@ export function CreditRoleChip({
             sideOffset={6}
             className="z-50 max-w-64 rounded-control bg-nav px-3 py-2 text-body-sm text-on-nav shadow-modal"
           >
-            {creditRoles[role]?.definition}
+            {definition && t(definition)}
             <Tooltip.Arrow className="fill-ink-navy" />
           </Tooltip.Content>
         </Tooltip.Portal>

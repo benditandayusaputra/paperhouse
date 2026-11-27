@@ -1,3 +1,5 @@
+"use client";
+
 import { CreditRoleChip } from "./credit-role-chip";
 import { creditRoleKeys, creditRoles as creditRoleInfo } from "./credit";
 import {
@@ -14,7 +16,9 @@ import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatDate, formatRupiah, formatWeeklyHours } from "@/lib/format";
+import { useT, type T } from "@/i18n/i18n";
+import { translate } from "@/i18n/translate";
+import { formatDate, formatRupiah } from "@/lib/format";
 
 export type NeedType = Schemas["NeedType"];
 export type CreditRoleKey = Schemas["CreditRoleKey"];
@@ -40,51 +44,68 @@ const informantModes = {
   both: "Online or at campus",
 } as const;
 
-export function creditRoleLabel(key: CreditRoleKey) {
-  return creditRoles.find((role) => role.key === key)?.label ?? key;
+const en: T = (key, vars) => translate("en", key, vars);
+
+export function creditRoleLabel(key: CreditRoleKey, t: T = en) {
+  const label = creditRoles.find((role) => role.key === key)?.label;
+  return label ? t(label) : key;
 }
 
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-export function needMeta(need: NeedView) {
+export function needMeta(need: NeedView, t: T = en) {
   switch (need.type) {
-    case "assistant":
+    case "assistant": {
+      const weeks = need.durationWeeks;
       return [
-        need.hoursPerWeek ? formatWeeklyHours(need.hoursPerWeek) : null,
-        need.durationWeeks ? plural(need.durationWeeks, "week", "weeks") : null,
-        need.workMode ? workModes[need.workMode] : null,
+        need.hoursPerWeek ? t("{hours} h/week", { hours: need.hoursPerWeek }) : null,
+        weeks
+          ? weeks === 1
+            ? t("{count} week", { count: weeks })
+            : t("{count} weeks", { count: weeks })
+          : null,
+        need.workMode ? t(workModes[need.workMode]) : null,
       ]
         .filter(Boolean)
         .join(" · ");
+    }
     case "informant":
       return [
-        need.sessionMinutes ? `One ${need.sessionMinutes}-minute interview each` : null,
-        need.informantMode ? informantModes[need.informantMode] : null,
+        need.sessionMinutes
+          ? t("One {minutes}-minute interview each", { minutes: need.sessionMinutes })
+          : null,
+        need.informantMode ? t(informantModes[need.informantMode]) : null,
       ]
         .filter(Boolean)
         .join(" · ");
     case "funds":
-      return need.fundsTarget ? `Target ${formatRupiah(need.fundsTarget)}` : "";
+      return need.fundsTarget
+        ? t("Target {amount}", { amount: formatRupiah(need.fundsTarget) })
+        : "";
     case "resources":
       return need.resourceQtyNeeded
-        ? `${need.resourceQtyNeeded} needed · ${need.resourceQtyOffered ?? 0} offered`
+        ? t("{needed} needed · {offered} offered", {
+            needed: need.resourceQtyNeeded,
+            offered: need.resourceQtyOffered ?? 0,
+          })
         : "";
   }
 }
 
-export function needAvailability(need: NeedView) {
+export function needAvailability(need: NeedView, t: T = en) {
   if (need.type === "assistant" && need.slots) {
-    return plural(need.slots - (need.filledSlots ?? 0), "slot open", "slots open");
+    const count = need.slots - (need.filledSlots ?? 0);
+    return count === 1 ? t("{count} slot open", { count }) : t("{count} slots open", { count });
   }
   if (need.type === "informant" && need.informantTarget) {
-    return `${need.informantTarget - (need.informantConsented ?? 0)} of ${need.informantTarget} open`;
+    return t("{open} of {total} open", {
+      open: need.informantTarget - (need.informantConsented ?? 0),
+      total: need.informantTarget,
+    });
   }
   return null;
 }
 
 export function NeedTypeChip({ type, className }: { type: NeedType; className?: string }) {
+  const t = useT();
   const config = needTypes.find((item) => item.type === type) ?? needTypes[0];
   const Icon = config.icon;
   return (
@@ -95,7 +116,7 @@ export function NeedTypeChip({ type, className }: { type: NeedType; className?: 
       )}
     >
       <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
-      {config.label}
+      {t(config.label)}
     </span>
   );
 }
@@ -121,8 +142,9 @@ export function NeedCard({
   actions,
   className,
 }: NeedCardProps) {
-  const availability = needAvailability(need);
-  const meta = needMeta(need);
+  const t = useT();
+  const availability = needAvailability(need, t);
+  const meta = needMeta(need, t);
   const roles = need.type === "assistant" ? (need.creditRoles ?? []) : [];
   return (
     <Card
@@ -149,12 +171,14 @@ export function NeedCard({
             {project.title} · {owner.name}
           </span>
         </div>
-        {matchPercent !== undefined && <Chip variant="match">{matchPercent}% skill match</Chip>}
+        {matchPercent !== undefined && (
+          <Chip variant="match">{t("{percent}% skill match", { percent: matchPercent })}</Chip>
+        )}
       </div>
       {(roles.length > 0 || meta) && (
         <div className="flex flex-wrap items-center gap-2">
           {roles.map((role) => (
-            <Chip key={role}>{creditRoleLabel(role)}</Chip>
+            <Chip key={role}>{creditRoleLabel(role, t)}</Chip>
           ))}
           {meta && <span className="text-body-sm text-text-muted">{meta}</span>}
         </div>
@@ -164,7 +188,7 @@ export function NeedCard({
           {need.applyBy ? (
             <span className="flex items-center gap-2 text-body-sm text-text-muted">
               <CalendarDays aria-hidden size={16} strokeWidth={1.75} />
-              Apply by {formatDate(need.applyBy)}
+              {t("Apply by {date}", { date: formatDate(need.applyBy) })}
             </span>
           ) : (
             <span />

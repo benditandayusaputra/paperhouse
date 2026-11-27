@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
+import { apiText } from "@/components/domain/verify-checks";
 import type { VerifyResult } from "@/features/verify/queries";
+import { translate } from "@/i18n/translate";
 import { VerifyView } from "./verify-view";
 
 afterEach(cleanup);
@@ -100,4 +102,15 @@ describe("VerifyView", () => {
     expect(screen.getByText("Link revoked")).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
+});
+
+test("apiText translates API sentences that carry a date or count", () => {
+  const id = (key: string, vars?: Record<string, string | number>) => translate("id", key, vars);
+  const en = (key: string, vars?: Record<string, string | number>) => translate("en", key, vars);
+  expect(apiText(id, "Unchanged since 28 Oct 2026")).toBe("Tidak berubah sejak 28 Oct 2026");
+  expect(apiText(id, "1 field changed on 3 Nov 2026.")).toBe("1 kolom berubah pada 3 Nov 2026.");
+  expect(apiText(en, "2 fields changed after 28 Oct 2026.")).toBe(
+    "2 fields changed after 28 Oct 2026.",
+  );
+  expect(apiText(id, "Link active")).toBe("Tautan aktif");
 });

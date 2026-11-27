@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import type { ComponentProps } from "react";
 import { IconButton } from "@/components/ui/icon-button";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 
 type HoursStepperProps = Omit<ComponentProps<"input">, "value" | "onChange" | "type"> & {
@@ -26,6 +27,7 @@ export function HoursStepper({
   className,
   ...props
 }: HoursStepperProps) {
+  const t = useT();
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round(next / step) * step));
   return (
     <div
@@ -35,7 +37,7 @@ export function HoursStepper({
       )}
     >
       <IconButton
-        aria-label="Fewer hours"
+        aria-label={t("Fewer hours")}
         onClick={() => onValueChange(clamp(value - step))}
         disabled={value <= min}
       >
@@ -53,10 +55,10 @@ export function HoursStepper({
           onChange={(e) => onValueChange(e.target.valueAsNumber || 0)}
           className="w-12 [appearance:textfield] bg-transparent text-right font-semibold text-text outline-none [&::-webkit-inner-spin-button]:appearance-none"
         />
-        <span className="text-text-muted">h</span>
+        <span className="text-text-muted">{t("h")}</span>
       </div>
       <IconButton
-        aria-label="More hours"
+        aria-label={t("More hours")}
         onClick={() => onValueChange(clamp(value + step))}
         disabled={value >= max}
       >

@@ -44,6 +44,7 @@ import {
   todayInJakarta,
   type EntryValues,
 } from "@/features/logbook/schema";
+import { useT, type T } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -55,8 +56,9 @@ type Totals = Schemas["LogbookTotals"];
 type EntryVersion = Schemas["EntryVersion"];
 
 function LoadingLogbook() {
+  const t = useT();
   return (
-    <div aria-busy="true" aria-label="Loading logbook" className="flex flex-col gap-3">
+    <div aria-busy="true" aria-label={t("Loading logbook")} className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div
@@ -79,39 +81,42 @@ function LoadingLogbook() {
 }
 
 function NotActive({ agreementId }: { agreementId: string }) {
+  const t = useT();
   return (
     <Alert
       tone="warning"
-      title="Agreement not active yet"
+      title={t("Agreement not active yet")}
       action={
         <Button asChild variant="secondary" size="sm">
-          <Link href={`/student/agreements/${agreementId}`}>Open agreement</Link>
+          <Link href={`/student/agreements/${agreementId}`}>{t("Open agreement")}</Link>
         </Button>
       }
     >
-      You can log work after both sides approve the agreement.
+      {t("You can log work after both sides approve the agreement.")}
     </Alert>
   );
 }
 
 function LogbookError({ onRetry }: { onRetry: () => void }) {
+  const t = useT();
   return (
     <Alert
       tone="error"
-      title="We could not load your logbook"
+      title={t("We could not load your logbook")}
       action={
         <Button variant="secondary" size="sm" onClick={onRetry}>
           <RefreshCw aria-hidden size={16} strokeWidth={1.75} />
-          Try again
+          {t("Try again")}
         </Button>
       }
     >
-      Your entries are safe. Drafts are kept on this device until you are back online.
+      {t("Your entries are safe. Drafts are kept on this device until you are back online.")}
     </Alert>
   );
 }
 
 export function Logbook() {
+  const t = useT();
   const params = useSearchParams();
   const agreements = useAgreements("student");
   const list = agreements.data ?? [];
@@ -125,7 +130,7 @@ export function Logbook() {
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div className="flex flex-col gap-1">
         <MockDataLabel className="self-start" />
-        <h1 className="text-h1">Logbook</h1>
+        <h1 className="text-h1">{t("Logbook")}</h1>
         {subtitle && <p className="text-text-muted">{subtitle}</p>}
       </div>
       {action}
@@ -160,7 +165,7 @@ export function Logbook() {
           onRetry={() => (agreements.isError ? agreements.refetch() : entries.refetch())}
         />
         <p className="text-caption text-text-muted">
-          Error code{" "}
+          {t("Error code")}{" "}
           <span className="font-mono text-mono">
             {errorCode("LOG", agreements.error ?? entries.error)}
           </span>
@@ -174,11 +179,13 @@ export function Logbook() {
         {header()}
         <EmptyState
           icon={Handshake}
-          title="No agreement yet"
-          description="You can log work once you and a project owner approve a Research Agreement."
+          title={t("No agreement yet")}
+          description={t(
+            "You can log work once you and a project owner approve a Research Agreement.",
+          )}
           action={
             <Button asChild variant="secondary">
-              <Link href="/student/applications">View my applications</Link>
+              <Link href="/student/applications">{t("View my applications")}</Link>
             </Button>
           }
         />
@@ -188,12 +195,15 @@ export function Logbook() {
 
   const { data, meta } = entries.data;
   const canLog = agreement.status === "active";
-  const subtitle = `${agreement.project.title} · ${formatWeeklyHours(meta.agreedMinutesPerWeek / 60)} agreed`;
+  const subtitle = t("{project} · {hours} agreed", {
+    project: agreement.project.title,
+    hours: formatWeeklyHours(meta.agreedMinutesPerWeek / 60),
+  });
   const newButton = canLog ? (
     <Button asChild>
       <a href="#new">
         <Plus aria-hidden size={20} strokeWidth={1.75} />
-        New entry
+        {t("New entry")}
       </a>
     </Button>
   ) : null;
@@ -226,18 +236,19 @@ function EmptyLogbook({
   meta: Totals;
   canLog: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col gap-6">
       <EmptyState
         icon={NotebookPen}
-        title="No entries yet"
-        description={`${meta.startDate ? `Your agreement starts ${formatDate(meta.startDate)}. ` : ""}Log once a week, even short weeks. Only verified entries appear on your public portfolio.`}
+        title={t("No entries yet")}
+        description={`${meta.startDate ? `${t("Your agreement starts {date}.", { date: formatDate(meta.startDate) })} ` : ""}${t("Log once a week, even short weeks. Only verified entries appear on your public portfolio.")}`}
         action={
           canLog && (
             <Button onClick={() => setOpen(true)}>
               <Plus aria-hidden size={20} strokeWidth={1.75} />
-              Log your first week
+              {t("Log your first week")}
             </Button>
           )
         }
@@ -260,6 +271,7 @@ function Entries({
   canLog: boolean;
   selectedId: string | null;
 }) {
+  const t = useT();
   const [initialId] = useState(
     () => (entries.find((e) => e.status === "returned") ?? entries[0])?.id,
   );
@@ -270,16 +282,16 @@ function Entries({
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Verified hours" value={formatHours(meta.verifiedMinutes)} />
-        <StatCard label="Verified" value={meta.verified} extra={<Badge status="verified" />} />
-        <StatCard label="Pending" value={meta.pending} extra={<Badge status="pending" />} />
-        <StatCard label="Returned" value={meta.returned} extra={<Badge status="returned" />} />
+        <StatCard label={t("Verified hours")} value={formatHours(meta.verifiedMinutes)} />
+        <StatCard label={t("Verified")} value={meta.verified} extra={<Badge status="verified" />} />
+        <StatCard label={t("Pending")} value={meta.pending} extra={<Badge status="pending" />} />
+        <StatCard label={t("Returned")} value={meta.returned} extra={<Badge status="returned" />} />
       </div>
       <Alert tone="info">
-        Edits after verification create a new version and show on the record.
+        {t("Edits after verification create a new version and show on the record.")}
       </Alert>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <section aria-label="Weeks" className="flex flex-col gap-3">
+        <section aria-label={t("Weeks")} className="flex flex-col gap-3">
           {entries.map((entry) => (
             <RecordCard
               key={entry.id}
@@ -306,27 +318,28 @@ function Entries({
   );
 }
 
-function versionCaption(version: EntryVersion) {
+function versionCaption(version: EntryVersion, t: T) {
   if (version.status === "verified" && version.verifiedAt) {
-    return `verified ${formatDate(version.verifiedAt)}`;
+    return t("verified {date}", { date: formatDate(version.verifiedAt) });
   }
   if (version.status === "returned" && version.returnedAt) {
-    return `returned ${formatDate(version.returnedAt)}`;
+    return t("returned {date}", { date: formatDate(version.returnedAt) });
   }
   if (version.status === "pending" && version.submittedAt) {
-    return `submitted ${formatDate(version.submittedAt)}`;
+    return t("submitted {date}", { date: formatDate(version.submittedAt) });
   }
-  return "draft, not submitted";
+  return t("draft, not submitted");
 }
 
 function EntryVersions({ entryId }: { entryId: string }) {
+  const t = useT();
   const detail = useEntry(entryId);
   if (detail.isError) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <FieldError>We could not load the version history.</FieldError>
+        <FieldError>{t("We could not load the version history.")}</FieldError>
         <Button variant="tertiary" size="sm" onClick={() => detail.refetch()}>
-          Try again
+          {t("Try again")}
         </Button>
       </div>
     );
@@ -334,8 +347,8 @@ function EntryVersions({ entryId }: { entryId: string }) {
   const versions = [...(detail.data?.versions ?? [])].sort((a, b) => b.versionNo - a.versionNo);
   if (versions.length < 2) return null;
   return (
-    <section aria-label="Version history" className="flex flex-col gap-2">
-      <h3 className="text-body-sm font-medium">Version history</h3>
+    <section aria-label={t("Version history")} className="flex flex-col gap-2">
+      <h3 className="text-body-sm font-medium">{t("Version history")}</h3>
       <ol className="flex flex-col gap-2">
         {versions.map((version) => (
           <li
@@ -343,8 +356,11 @@ function EntryVersions({ entryId }: { entryId: string }) {
             className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-body-sm"
           >
             <span>
-              Version {version.versionNo} · {formatHours(version.minutes)} ·{" "}
-              <span className="text-text-muted">{versionCaption(version)}</span>
+              {t("Version {version} · {hours} ·", {
+                version: version.versionNo,
+                hours: formatHours(version.minutes),
+              })}{" "}
+              <span className="text-text-muted">{versionCaption(version, t)}</span>
             </span>
             <Badge status={version.status} />
           </li>
@@ -365,6 +381,7 @@ function EntryDetail({
   roles: Schemas["RoleWithDegree"][];
   canLog: boolean;
 }) {
+  const t = useT();
   const [file, setFile] = useState<File | null>(null);
   const [done, setDone] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -416,45 +433,48 @@ function EntryDetail({
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-h3">Week {entry.weekNo} entry</h2>
+        <h2 className="text-h3">{t("Week {week} entry", { week: entry.weekNo })}</h2>
         <Badge status={entry.status} />
       </div>
       {entry.status === "returned" && current.returnNote && (
         <Alert
           tone="error"
           icon={MessageSquareText}
-          title={`Note from ${agreement.owner.name}${current.returnedAt ? ` · ${formatDate(current.returnedAt)}` : ""}`}
+          title={`${t("Note from {name}", { name: agreement.owner.name })}${current.returnedAt ? ` · ${formatDate(current.returnedAt)}` : ""}`}
         >
           &ldquo;{current.returnNote}&rdquo;
         </Alert>
       )}
       <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-3 text-body-sm">
-        <dt className="text-text-muted">Role</dt>
-        <dd>{roleLabel(current.role)}</dd>
-        <dt className="text-text-muted">Hours</dt>
+        <dt className="text-text-muted">{t("Role")}</dt>
+        <dd>{t(roleLabel(current.role))}</dd>
+        <dt className="text-text-muted">{t("Hours")}</dt>
         <dd>{formatHours(current.minutes)}</dd>
-        <dt className="text-text-muted">Work</dt>
+        <dt className="text-text-muted">{t("Work")}</dt>
         <dd className="whitespace-pre-line">{current.description}</dd>
-        <dt className="text-text-muted">Record</dt>
+        <dt className="text-text-muted">{t("Record")}</dt>
         <dd className="font-mono text-mono">
           {entry.code} · v{current.versionNo}
         </dd>
       </dl>
       {(current.file || editable) && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-body-sm font-medium">Attachment</span>
+          <span className="text-body-sm font-medium">{t("Attachment")}</span>
           {current.file && <FileRow file={current.file} />}
           {editable && <EvidencePicker file={file} onFileChange={setFile} />}
         </div>
       )}
       {entry.status === "verified" && current.verifiedBy && current.verifiedAt && (
         <p className="text-body-sm text-text-muted">
-          Verified by {current.verifiedBy.name} on {formatDate(current.verifiedAt)}.
+          {t("Verified by {name} on {date}.", {
+            name: current.verifiedBy.name,
+            date: formatDate(current.verifiedAt),
+          })}
         </p>
       )}
       {entry.status === "pending" && (
         <p className="text-body-sm text-text-muted">
-          Waiting for {agreement.owner.name} to verify.
+          {t("Waiting for {name} to verify.", { name: agreement.owner.name })}
         </p>
       )}
       {editable && (
@@ -464,21 +484,21 @@ function EntryDetail({
           loading={uploading || update.isPending || submit.isPending}
         >
           <Send aria-hidden size={20} strokeWidth={1.75} />
-          {entry.status === "returned" ? "Resubmit for verification" : "Submit entry"}
+          {entry.status === "returned" ? t("Resubmit for verification") : t("Submit entry")}
         </Button>
       )}
       {canLog && entry.status !== "pending" && (
         <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>
           <Pencil aria-hidden size={20} strokeWidth={1.75} />
-          Edit entry
+          {t("Edit entry")}
         </Button>
       )}
       {error && <FieldError>{error.message}</FieldError>}
       {done && (
         <p aria-live="polite" className="flex flex-col gap-1 text-body-sm text-verified">
-          Sent to {agreement.owner.name} for verification.
+          {t("Sent to {name} for verification.", { name: agreement.owner.name })}
           <PrototypeLink persona="owner" href="/owner/verify">
-            Prototype: continue as owner
+            {t("Prototype: continue as owner")}
           </PrototypeLink>
         </p>
       )}
@@ -502,6 +522,7 @@ function EntryForm({
   autoFocus?: boolean;
   onDone?: () => void;
 }) {
+  const t = useT();
   const create = useCreateEntry(agreement.id);
   const update = useUpdateEntry();
   const [file, setFile] = useState<File | null>(null);
@@ -526,7 +547,7 @@ function EntryForm({
   const failure = entry ? update.error : create.error;
   const busy = create.isPending || update.isPending || uploading;
   const today = todayInJakarta();
-  const title = entry ? `Edit week ${entry.weekNo}` : "New entry";
+  const title = entry ? t("Edit week {week}", { week: entry.weekNo }) : t("New entry");
 
   const save = (submit: boolean) =>
     form.handleSubmit(async (values) => {
@@ -569,14 +590,19 @@ function EntryForm({
       <h2 className="text-h3">{title}</h2>
       {entry?.status === "verified" && (
         <Alert tone="info">
-          Saving creates version {entry.current.versionNo + 1} and sends it to{" "}
-          {agreement.owner.name} for verification. Version {entry.current.versionNo} stays on the
-          record.
+          {t(
+            "Saving creates version {next} and sends it to {name} for verification. Version {version} stays on the record.",
+            {
+              next: entry.current.versionNo + 1,
+              name: agreement.owner.name,
+              version: entry.current.versionNo,
+            },
+          )}
         </Alert>
       )}
       <form aria-label={title} onSubmit={save(true)} noValidate className="flex flex-col gap-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Date" error={errors.workDate?.message}>
+          <Field label={t("Date")} error={errors.workDate?.message}>
             <Input
               type="date"
               min={entry?.weekStart}
@@ -585,7 +611,7 @@ function EntryForm({
               {...register("workDate")}
             />
           </Field>
-          <Field label="Hours" error={errors.hours?.message}>
+          <Field label={t("Hours")} error={errors.hours?.message}>
             <HoursStepper
               step={0.5}
               min={0}
@@ -597,24 +623,24 @@ function EntryForm({
             />
           </Field>
         </div>
-        <Field label="Agreed role" error={errors.role?.message}>
+        <Field label={t("Agreed role")} error={errors.role?.message}>
           <select className={cn(controlClasses, "h-12 md:h-10")} {...register("role")}>
-            <option value="">Choose a role from your agreement</option>
+            <option value="">{t("Choose a role from your agreement")}</option>
             {roles.map((r) => (
               <option key={r.role} value={r.role}>
-                {roleLabel(r.role)}
+                {t(roleLabel(r.role))}
               </option>
             ))}
           </select>
         </Field>
         <Field
-          label="What did you do?"
+          label={t("What did you do?")}
           error={errors.description?.message}
           counter={`${description.length} / 600`}
         >
           <Textarea
             maxLength={600}
-            placeholder="For example: interviewed 4 commuters at Stasiun Depok, uploaded notes"
+            placeholder={t("For example: interviewed 4 commuters at Stasiun Depok, uploaded notes")}
             {...register("description")}
           />
         </Field>
@@ -622,12 +648,12 @@ function EntryForm({
         <EvidencePicker file={file} onFileChange={setFile} />
         {existingId ? (
           <div className="flex flex-wrap items-center gap-x-3">
-            <FieldError>You already have an entry for this week.</FieldError>
+            <FieldError>{t("You already have an entry for this week.")}</FieldError>
             <Link
               href={`/student/logbook?agreement=${agreement.id}&entry=${existingId}`}
               className="inline-flex min-h-11 items-center font-medium text-paper-blue underline-offset-4 hover:underline"
             >
-              Open that entry
+              {t("Open that entry")}
             </Link>
           </div>
         ) : (
@@ -637,23 +663,26 @@ function EntryForm({
         <p aria-live="polite" className="text-body-sm text-verified empty:hidden">
           {created
             ? created.status === "draft"
-              ? `Week ${created.weekNo} saved as a draft.`
-              : `Week ${created.weekNo} sent to ${agreement.owner.name} for verification.`
+              ? t("Week {week} saved as a draft.", { week: created.weekNo })
+              : t("Week {week} sent to {name} for verification.", {
+                  week: created.weekNo,
+                  name: agreement.owner.name,
+                })
             : ""}
         </p>
         <div className="flex flex-wrap justify-end gap-2">
           {entry && (
             <Button variant="tertiary" onClick={onDone} disabled={busy}>
-              Cancel
+              {t("Cancel")}
             </Button>
           )}
           {(!entry || entry.status === "draft") && (
             <Button variant="tertiary" onClick={save(false)} disabled={busy}>
-              Save draft
+              {t("Save draft")}
             </Button>
           )}
           <Button type="submit" loading={busy}>
-            {entry?.status === "returned" ? "Resubmit for verification" : "Submit entry"}
+            {entry?.status === "returned" ? t("Resubmit for verification") : t("Submit entry")}
           </Button>
         </div>
       </form>

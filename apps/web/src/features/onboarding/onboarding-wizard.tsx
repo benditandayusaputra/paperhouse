@@ -25,6 +25,7 @@ import { controlClasses, Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useMe, useReference } from "@/features/me/queries";
+import { useT } from "@/i18n/i18n";
 import { api } from "@/lib/api/client";
 import { ApiError, errorCode, unwrap } from "@/lib/api/errors";
 import type { Me } from "@/lib/api/types";
@@ -71,6 +72,7 @@ function parseStep(value: string | null): 1 | 2 | 3 {
 }
 
 function Shell({ step, children }: { step?: number; children: React.ReactNode }) {
+  const t = useT();
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="h-bar border-b border-border bg-surface">
@@ -79,7 +81,9 @@ function Shell({ step, children }: { step?: number; children: React.ReactNode })
             <BrandMark />
             PaperHouse
           </span>
-          {step && <span className="text-body-sm text-text-muted">Step {step} of 3</span>}
+          {step && (
+            <span className="text-body-sm text-text-muted">{t("Step {step} of 3", { step })}</span>
+          )}
         </div>
       </header>
       <main id="main" className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pt-10 pb-16">
@@ -90,6 +94,7 @@ function Shell({ step, children }: { step?: number; children: React.ReactNode })
 }
 
 export function OnboardingWizard() {
+  const t = useT();
   const step = parseStep(useSearchParams().get("step"));
   const router = useRouter();
   const me = useMe();
@@ -104,10 +109,10 @@ export function OnboardingWizard() {
     return (
       <Shell>
         <ErrorState
-          title="We could not load your account"
-          description="Check your connection and try again."
+          title={t("We could not load your account")}
+          description={t("Check your connection and try again.")}
           code={errorCode("APP", me.error)}
-          action={<Button onClick={() => me.refetch()}>Try again</Button>}
+          action={<Button onClick={() => me.refetch()}>{t("Try again")}</Button>}
         />
       </Shell>
     );
@@ -116,7 +121,11 @@ export function OnboardingWizard() {
   if (!me.data || me.data.onboardedAt) {
     return (
       <Shell>
-        <div aria-busy="true" aria-label="Loading your profile" className="flex flex-col gap-4">
+        <div
+          aria-busy="true"
+          aria-label={t("Loading your profile")}
+          className="flex flex-col gap-4"
+        >
           <Skeleton className="h-8 w-full" />
           <Skeleton className="h-64 w-full rounded-card" />
         </div>
@@ -128,6 +137,7 @@ export function OnboardingWizard() {
 }
 
 function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
+  const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const programs = useReference("/reference/programs");
@@ -182,7 +192,7 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
 
   return (
     <Shell step={step}>
-      <Stepper steps={["Choose role", "Profile", "Privacy"]} current={step} />
+      <Stepper steps={[t("Choose role"), t("Profile"), t("Privacy")]} current={step} />
       <form
         noValidate
         onSubmit={handleSubmit((values) => {
@@ -194,13 +204,13 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
         {step === 1 && (
           <Card className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 className="text-h2">How will you use PaperHouse?</h1>
+              <h1 className="text-h2">{t("How will you use PaperHouse?")}</h1>
               <p className="text-body-sm text-text-muted">
-                You can switch roles any time from the sidebar. One account can be both.
+                {t("You can switch roles any time from the sidebar. One account can be both.")}
               </p>
             </div>
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-body-sm font-medium">Role</legend>
+              <legend className="mb-3 text-body-sm font-medium">{t("Role")}</legend>
               {roles.map(({ value, label, text, icon: Icon }) => (
                 <label
                   key={value}
@@ -224,8 +234,8 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
                     className="shrink-0 text-paper-blue"
                   />
                   <span className="flex flex-col">
-                    <span className="text-body font-semibold text-ink-navy">{label}</span>
-                    <span className="text-body-sm text-text-muted">{text}</span>
+                    <span className="text-body font-semibold text-ink-navy">{t(label)}</span>
+                    <span className="text-body-sm text-text-muted">{t(text)}</span>
                   </span>
                 </label>
               ))}
@@ -237,21 +247,25 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
         {step === 2 && (
           <Card className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 className="text-h2">Your profile</h1>
+              <h1 className="text-h2">{t("Your profile")}</h1>
               <p className="text-body-sm text-text-muted">
-                Owners see this when you apply. You can edit it later.
+                {t("Owners see this when you apply. You can edit it later.")}
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Full name" hint="From your Google account" error={errors.name?.message}>
+              <Field
+                label={t("Full name")}
+                hint="From your Google account"
+                error={errors.name?.message}
+              >
                 <Input autoComplete="name" {...register("name")} />
               </Field>
-              <Field label="Campus email">
+              <Field label={t("Campus email")}>
                 <Input disabled value={me.email} readOnly />
               </Field>
               {isStudent && (
                 <>
-                  <Field label="Study program" error={errors.program?.message}>
+                  <Field label={t("Study program")} error={errors.program?.message}>
                     <Input list="onboarding-programs" {...register("program")} />
                   </Field>
                   <datalist id="onboarding-programs">
@@ -259,12 +273,12 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
                       <option key={p} value={p} />
                     ))}
                   </datalist>
-                  <Field label="Semester" error={errors.semester?.message}>
+                  <Field label={t("Semester")} error={errors.semester?.message}>
                     <select
                       className={cn(controlClasses, "h-12 md:h-10")}
                       {...register("semester")}
                     >
-                      <option value="">Choose a semester</option>
+                      <option value="">{t("Choose a semester")}</option>
                       {semesters.map((s) => (
                         <option key={s} value={s}>
                           Semester {s}
@@ -276,7 +290,7 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
               )}
               {role !== "student" && (
                 <Field
-                  label="Job title"
+                  label={t("Job title")}
                   hint="For example, Lecturer in Information Systems"
                   error={errors.title?.message}
                   className="sm:col-span-2"
@@ -291,7 +305,7 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
                 name="skills"
                 render={({ field }) => (
                   <Field
-                    label="Skills"
+                    label={t("Skills")}
                     hint="We use skills to match you with needs. Add up to 12."
                     error={errors.skills?.message}
                   >
@@ -306,7 +320,7 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
               />
             )}
             <Field
-              label="Short bio (optional)"
+              label={t("Short bio (optional)")}
               error={errors.bio?.message}
               counter={`${bio.length} / 280`}
             >
@@ -318,18 +332,20 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
         {step === 3 && (
           <Card className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 className="text-h2">Privacy</h1>
+              <h1 className="text-h2">{t("Privacy")}</h1>
               <p className="text-body-sm text-text-muted">
-                Your portfolio is private by default. Nothing becomes public until you share a link.
+                {t(
+                  "Your portfolio is private by default. Nothing becomes public until you share a link.",
+                )}
               </p>
             </div>
             <div className="flex items-center justify-between gap-4 rounded-card border border-border p-4">
               <span className="flex flex-col">
                 <span id="public-portfolio" className="text-body font-semibold text-ink-navy">
-                  Public portfolio
+                  {t("Public portfolio")}
                 </span>
                 <span className="text-body-sm text-text-muted">
-                  Off. You can turn it on from Portfolio when you have verified entries.
+                  {t("Off. You can turn it on from Portfolio when you have verified entries.")}
                 </span>
               </span>
               <span
@@ -346,25 +362,25 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
               <div className="flex flex-col gap-2 rounded-card border border-verified-bg bg-verified-bg p-4">
                 <span className="flex items-center gap-2 text-body-sm font-semibold text-verified">
                   <Globe aria-hidden size={20} strokeWidth={1.75} />
-                  Public when you share
+                  {t("Public when you share")}
                 </span>
                 <ul className="flex list-disc flex-col gap-1 pl-5 text-body-sm">
-                  <li>Name, program and semester</li>
-                  <li>Verified entries you choose</li>
-                  <li>CRediT roles and hours</li>
-                  <li>The verifying lecturer</li>
+                  <li>{t("Name, program and semester")}</li>
+                  <li>{t("Verified entries you choose")}</li>
+                  <li>{t("CRediT roles and hours")}</li>
+                  <li>{t("The verifying lecturer")}</li>
                 </ul>
               </div>
               <div className="flex flex-col gap-2 rounded-card border border-border bg-draft-bg p-4">
                 <span className="flex items-center gap-2 text-body-sm font-semibold">
                   <Lock aria-hidden size={20} strokeWidth={1.75} />
-                  Never public
+                  {t("Never public")}
                 </span>
                 <ul className="flex list-disc flex-col gap-1 pl-5 text-body-sm">
-                  <li>Email and Google account</li>
-                  <li>Motivation letters and CV</li>
-                  <li>Pending or returned entries</li>
-                  <li>Informant consent records</li>
+                  <li>{t("Email and Google account")}</li>
+                  <li>{t("Motivation letters and CV")}</li>
+                  <li>{t("Pending or returned entries")}</li>
+                  <li>{t("Informant consent records")}</li>
                 </ul>
               </div>
             </div>
@@ -377,8 +393,9 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
                   aria-describedby={errors.signingAcknowledged ? "ack-error" : undefined}
                   className="mt-0.5 size-[18px] shrink-0 accent-paper-blue"
                 />
-                I understand that verified entries are signed, and later edits show as a new
-                version.
+                {t(
+                  "I understand that verified entries are signed, and later edits show as a new version.",
+                )}
               </label>
               {errors.signingAcknowledged?.message && (
                 <FieldError id="ack-error">{errors.signingAcknowledged.message}</FieldError>
@@ -387,26 +404,26 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
           </Card>
         )}
 
-        {formError && <Alert tone="error">{formError}</Alert>}
+        {formError && <Alert tone="error">{t(formError)}</Alert>}
 
         <div className="flex items-center justify-between gap-3">
           {step > 1 ? (
             <Button variant="tertiary" onClick={() => goTo(step - 1)}>
               <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
-              Back
+              {t("Back")}
             </Button>
           ) : (
             <span />
           )}
           {step < 3 ? (
             <Button onClick={next}>
-              Continue
+              {t("Continue")}
               <ArrowRight aria-hidden size={20} strokeWidth={1.75} />
             </Button>
           ) : (
             <Button type="submit" loading={finish.isPending}>
               {!finish.isPending && <Check aria-hidden size={20} strokeWidth={1.75} />}
-              Finish setup
+              {t("Finish setup")}
             </Button>
           )}
         </div>

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { publicLink, publicQrSrc } from "@/features/portfolio/links";
 import type { PublicPortfolio } from "@/features/portfolio/queries";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange, formatHours, formatWeeklyHours } from "@/lib/format";
 
@@ -30,22 +31,26 @@ export function PortfolioView({ data }: { data: PublicPortfolio }) {
 }
 
 function Revoked({ slug }: { slug: string }) {
+  const t = useT();
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 px-4 py-16 text-center">
       <MockDataLabel />
       <VerificationSeal variant="revoked" size="lg" />
-      <h1 className="text-h1">This link was revoked by the student</h1>
+      <h1 className="text-h1">{t("This link was revoked by the student")}</h1>
       <p className="max-w-md text-text-muted">
-        The student turned off this public link. It does not say anything about the work itself.
+        {t(
+          "The student turned off this public link. It does not say anything about the work itself.",
+        )}
       </p>
       <Button asChild variant="secondary">
-        <Link href={`/verify/${slug}`}>Open the verify page</Link>
+        <Link href={`/verify/${slug}`}>{t("Open the verify page")}</Link>
       </Button>
     </main>
   );
 }
 
 function Portfolio({ data }: { data: PublicPortfolio }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const valid = data.status === "valid";
   const signedAt = data.signature?.signedAt;
@@ -66,9 +71,9 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
               <div className="flex items-center gap-4">
                 <VerificationSeal variant="notValid" />
                 <div className="flex flex-col gap-1">
-                  <span className="text-body-sm font-semibold text-returned">Not valid</span>
+                  <span className="text-body-sm font-semibold text-returned">{t("Not valid")}</span>
                   <span className="text-body-sm text-text-muted">
-                    This record changed after it was signed.
+                    {t("This record changed after it was signed.")}
                   </span>
                 </div>
               </div>
@@ -78,7 +83,7 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
               <Button asChild variant="secondary" size="sm">
                 <Link href={`/p/${data.slug}/print`}>
                   <Printer aria-hidden size={16} strokeWidth={1.75} />
-                  Print version
+                  {t("Print version")}
                 </Link>
               </Button>
               <Button variant="secondary" size="sm" onClick={copy}>
@@ -87,7 +92,7 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
                 ) : (
                   <Copy aria-hidden size={16} strokeWidth={1.75} />
                 )}
-                {copied ? "Copied" : "Copy link"}
+                {copied ? t("Copied") : t("Copy link")}
               </Button>
             </div>
           </div>
@@ -99,17 +104,17 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
             <Stat
               reverse
               size="lg"
-              label={data.totals.projects === 1 ? "Project" : "Projects"}
+              label={data.totals.projects === 1 ? t("Project") : t("Projects")}
               value={data.totals.projects}
             />
             <Stat
               reverse
               size="lg"
-              label="Verified hours"
+              label={t("Verified hours")}
               value={formatHours(data.totals.minutes)}
             />
-            <Stat reverse size="lg" label="CRediT roles" value={data.totals.roles} />
-            <Stat reverse size="lg" label="Verified entries" value={data.totals.entries} />
+            <Stat reverse size="lg" label={t("CRediT roles")} value={data.totals.roles} />
+            <Stat reverse size="lg" label={t("Verified entries")} value={data.totals.entries} />
           </div>
         </div>
       </div>
@@ -118,11 +123,11 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
         <section aria-labelledby="records" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="records" className="text-h2">
-              Verified records
+              {t("Verified records")}
             </h2>
             <span className="flex items-center gap-2 text-body-sm text-text-muted">
               <Info aria-hidden size={16} strokeWidth={1.75} />
-              Only verified entries appear here.
+              {t("Only verified entries appear here.")}
             </span>
           </div>
           {data.projects.map((project) => {
@@ -134,12 +139,15 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
               >
                 <div className="flex flex-col gap-1 pr-4">
                   <span className="text-caption text-text-muted">
-                    Research project · {formatDateRange(project.startDate, project.endDate)}
+                    {t("Research project · {period}", {
+                      period: formatDateRange(project.startDate, project.endDate),
+                    })}
                   </span>
                   <h3 className="text-h2">{project.title}</h3>
                   <span className="text-body-sm text-text-muted">
-                    Owner and verifier: {project.owner.name}
-                    {project.owner.title && `, ${project.owner.title}`}
+                    {t("Owner and verifier: {name}", {
+                      name: [project.owner.name, project.owner.title].filter(Boolean).join(", "),
+                    })}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -148,21 +156,27 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-3 rounded-control bg-canvas p-4 md:grid-cols-3">
-                  <Stat label="Verified hours" value={formatHours(minutes)} />
+                  <Stat label={t("Verified hours")} value={formatHours(minutes)} />
                   {project.agreement.hoursPerWeek && (
                     <Stat
-                      label="Agreed"
+                      label={t("Agreed")}
                       value={formatWeeklyHours(project.agreement.hoursPerWeek)}
                     />
                   )}
                   {project.agreement.version && (
-                    <Stat label="Agreement" value={`Version ${project.agreement.version}`} />
+                    <Stat
+                      label={t("Agreement")}
+                      value={t("Version {version}", { version: project.agreement.version })}
+                    />
                   )}
                 </div>
                 {project.agreement.recognition && (
                   <p className="text-body-sm text-text-muted">
-                    Recognition: {project.agreement.recognition.charAt(0).toLowerCase()}
-                    {project.agreement.recognition.slice(1)}
+                    {t("Recognition: {text}", {
+                      text:
+                        project.agreement.recognition.charAt(0).toLowerCase() +
+                        project.agreement.recognition.slice(1),
+                    })}
                   </p>
                 )}
                 <ul className="flex flex-col border-t border-border">
@@ -172,19 +186,22 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
                       className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border py-3 last:border-b-0"
                     >
                       <span className="w-32 shrink-0 text-caption text-text-muted">
-                        Week {entry.weekNo} · {formatDateRange(entry.weekStart, entry.weekEnd)}
+                        {t("Week {week} · {period}", {
+                          week: entry.weekNo,
+                          period: formatDateRange(entry.weekStart, entry.weekEnd),
+                        })}
                       </span>
                       <span className="min-w-0 grow basis-48 text-body-sm">
                         {entry.description}
                       </span>
                       <span className="hidden text-body-sm text-text-muted md:inline">
-                        {roleLabel(entry.role)}
+                        {t(roleLabel(entry.role))}
                       </span>
                       <span className="text-body-sm font-semibold tabular-nums">
                         {formatHours(entry.minutes)}
                       </span>
                       <BadgeCheck
-                        aria-label="Verified"
+                        aria-label={t("Verified")}
                         size={20}
                         strokeWidth={1.75}
                         className="text-verified"
@@ -201,35 +218,37 @@ function Portfolio({ data }: { data: PublicPortfolio }) {
           <Card className="flex flex-col items-center gap-4 text-center">
             <span className="flex items-center gap-2 text-h3 text-ink-navy">
               <ScanQrCode aria-hidden size={20} strokeWidth={1.75} className="text-paper-blue" />
-              Scan to verify
+              {t("Scan to verify")}
             </span>
             <QrImage
               src={publicQrSrc(data.slug)}
-              alt="QR code that opens the verify page for this portfolio"
+              alt={t("QR code that opens the verify page for this portfolio")}
               className="size-48"
             />
             <span className="font-mono text-mono break-all text-ink-navy">{displayUrl(link)}</span>
             {signedAt && (
               <p className="text-body-sm text-text-muted">
-                The verify page checks the server signature and tells you if anything changed since{" "}
-                {formatDate(signedAt)}.
+                {t(
+                  "The verify page checks the server signature and tells you if anything changed since {date}.",
+                  { date: formatDate(signedAt) },
+                )}
               </p>
             )}
             <Button asChild className="w-full">
               <Link href={`/verify/${data.slug}`}>
                 <ShieldCheck aria-hidden size={20} strokeWidth={1.75} />
-                Verify this record
+                {t("Verify this record")}
               </Link>
             </Button>
           </Card>
           <Card variant="flat" className="flex flex-col gap-2">
             <span className="text-body-sm font-semibold text-ink-navy">
-              What this record proves
+              {t("What this record proves")}
             </span>
             <ul className="flex list-disc flex-col gap-2 pl-5 text-body-sm text-text-muted">
-              <li>The owner verified each week listed</li>
-              <li>Roles follow the CRediT taxonomy</li>
-              <li>Pending or returned weeks are not shown</li>
+              <li>{t("The owner verified each week listed")}</li>
+              <li>{t("Roles follow the CRediT taxonomy")}</li>
+              <li>{t("Pending or returned weeks are not shown")}</li>
             </ul>
           </Card>
         </aside>

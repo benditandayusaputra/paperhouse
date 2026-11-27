@@ -10,20 +10,23 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Input } from "@/components/ui/input";
 import { errorCode } from "@/lib/api/errors";
 import { formatDate } from "@/lib/format";
+import { useT, type T } from "@/i18n/i18n";
 import { useAdminUsers, type AdminUser } from "./queries";
 import { DataTable, Pagination, TableLoading } from "./table";
 
 const pageSize = 20;
 
-function roles(u: AdminUser) {
+function roles(t: T, u: AdminUser) {
   const c = u.capabilities;
   return (
-    [c.student && "Student", c.owner && "Owner", c.admin && "Admin"].filter(Boolean).join(", ") ||
-    "Not onboarded"
+    [c.student && t("Student"), c.owner && t("Owner"), c.admin && t("Admin")]
+      .filter(Boolean)
+      .join(", ") || t("Not onboarded")
   );
 }
 
 export function AdminUsers() {
+  const t = useT();
   const search = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -41,16 +44,16 @@ export function AdminUsers() {
   };
 
   let body: ReactNode;
-  if (users.isPending) body = <TableLoading label="Loading users" />;
+  if (users.isPending) body = <TableLoading label={t("Loading users")} />;
   else if (users.isError)
     body = (
       <ErrorState
-        title="We could not load users"
-        description="Check your connection and try again."
+        title={t("We could not load users")}
+        description={t("Check your connection and try again.")}
         code={errorCode("ADM", users.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => users.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -59,11 +62,11 @@ export function AdminUsers() {
     body = (
       <EmptyState
         icon={Users}
-        title={q ? "No users match your search" : "No users yet"}
+        title={q ? t("No users match your search") : t("No users yet")}
         description={
           q
-            ? "Try a name or part of an email address."
-            : "People appear here after their first sign-in."
+            ? t("Try a name or part of an email address.")
+            : t("People appear here after their first sign-in.")
         }
       />
     );
@@ -72,8 +75,8 @@ export function AdminUsers() {
       <>
         <DataTable
           className="min-w-[760px]"
-          caption="Users"
-          columns={["Name", "Email", "Roles", "Joined", "Status"]}
+          caption={t("Users")}
+          columns={[t("Name"), t("Email"), t("Roles"), t("Joined"), t("Status")]}
           rows={users.data.data.map((u) => ({
             key: u.id,
             cells: [
@@ -83,15 +86,15 @@ export function AdminUsers() {
               <span key="e" className="font-mono text-mono">
                 {u.email}
               </span>,
-              roles(u),
+              roles(t, u),
               formatDate(u.createdAt),
               u.deletionRequested ? (
                 <Badge key="s" status="returned">
-                  Deletion requested
+                  {t("Deletion requested")}
                 </Badge>
               ) : (
                 <span key="s" className="text-text-muted">
-                  Active
+                  {t("Active")}
                 </span>
               ),
             ],
@@ -101,7 +104,7 @@ export function AdminUsers() {
           page={page}
           pageSize={pageSize}
           total={users.data.meta.total}
-          noun="users"
+          noun={t("users")}
           href={(p) => href({ page: p })}
         />
       </>
@@ -110,9 +113,9 @@ export function AdminUsers() {
   return (
     <div className="flex max-w-content flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-h2 md:text-h1">Users</h1>
+        <h1 className="text-h2 md:text-h1">{t("Users")}</h1>
         <span className="text-text-muted">
-          Everyone who signed in with a campus account. Deletion requests are marked.
+          {t("Everyone who signed in with a campus account. Deletion requests are marked.")}
         </span>
       </div>
       <form
@@ -125,16 +128,16 @@ export function AdminUsers() {
         className="flex max-w-md items-center gap-2"
       >
         <label htmlFor="user-search" className="sr-only">
-          Search users
+          {t("Search users")}
         </label>
         <Input
           id="user-search"
           name="q"
           type="search"
           defaultValue={q}
-          placeholder="Search name or email"
+          placeholder={t("Search name or email")}
         />
-        <Button type="submit" variant="secondary" aria-label="Search">
+        <Button type="submit" variant="secondary" aria-label={t("Search")}>
           <Search aria-hidden size={20} strokeWidth={1.75} />
         </Button>
       </form>

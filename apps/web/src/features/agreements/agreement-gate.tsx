@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ApiError, errorCode } from "@/lib/api/errors";
+import { useT } from "@/i18n/i18n";
 import { useAgreement, type Agreement } from "./queries";
 
 type AgreementGateProps = {
@@ -17,18 +18,19 @@ type AgreementGateProps = {
 };
 
 export function AgreementGate({ agreementId, backHref, children }: AgreementGateProps) {
+  const t = useT();
   const agreement = useAgreement(agreementId);
-  if (agreement.isPending) return <PageSkeleton label="Loading agreement" />;
+  if (agreement.isPending) return <PageSkeleton label={t("Loading agreement")} />;
   if (agreement.isError) {
     if (agreement.error instanceof ApiError && agreement.error.status === 404) {
       return (
         <EmptyState
           icon={FileQuestion}
-          title="We could not find this agreement"
-          description="It may have been removed, or the link is wrong."
+          title={t("We could not find this agreement")}
+          description={t("It may have been removed, or the link is wrong.")}
           action={
             <Button asChild variant="secondary">
-              <Link href={backHref}>Back to agreements</Link>
+              <Link href={backHref}>{t("Back to agreements")}</Link>
             </Button>
           }
         />
@@ -36,12 +38,12 @@ export function AgreementGate({ agreementId, backHref, children }: AgreementGate
     }
     return (
       <ErrorState
-        title="We could not load this agreement"
-        description="Check your connection and try again."
+        title={t("We could not load this agreement")}
+        description={t("Check your connection and try again.")}
         code={errorCode("AGR", agreement.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => agreement.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />

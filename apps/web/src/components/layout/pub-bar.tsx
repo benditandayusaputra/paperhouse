@@ -25,7 +25,7 @@ export function PubBar({
   const t = useT();
   return (
     <header className={cn("h-bar border-b border-border bg-surface", className)}>
-      <div className="mx-auto flex h-full max-w-content items-center gap-8 px-4 md:px-6">
+      <div className="mx-auto flex h-full max-w-content items-center gap-1 px-4 sm:gap-2 md:gap-8 md:px-6">
         <Link href="/" className="flex h-11 items-center gap-2 text-h3 text-ink-navy">
           <BrandMark />
           PaperHouse

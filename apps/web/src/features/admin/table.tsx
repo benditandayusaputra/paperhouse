@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/i18n";
 
 type Column = string | { label: string; align?: "right"; hidden?: boolean };
 
@@ -97,6 +98,7 @@ export function Pagination({
   noun: string;
   href: (page: number) => string;
 }) {
+  const t = useT();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const last = Math.min(total, page * pageSize);
@@ -106,18 +108,16 @@ export function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-text-muted">
-      <span>
-        Showing {first} to {last} of {total} {noun}
-      </span>
+      <span>{t("Showing {first} to {last} of {total} {noun}", { first, last, total, noun })}</span>
       {pages > 1 && (
-        <nav aria-label="Pages" className="flex items-center gap-1">
+        <nav aria-label={t("Pages")} className="flex items-center gap-1">
           {shown.map((p, i) => (
             <span key={p} className="flex items-center gap-1">
               {i > 0 && p - shown[i - 1] > 1 && <span aria-hidden>...</span>}
               <Link
                 href={href(p)}
                 aria-current={p === page ? "page" : undefined}
-                aria-label={`Page ${p}`}
+                aria-label={t("Page {page}", { page: p })}
                 className={cn(
                   "flex size-11 items-center justify-center rounded-control font-medium md:size-9",
                   p === page ? "bg-blue-50 text-paper-blue" : "hover:bg-canvas hover:text-ink-navy",

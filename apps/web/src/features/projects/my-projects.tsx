@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/i18n/i18n";
 import { errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange } from "@/lib/format";
@@ -26,10 +27,6 @@ const statuses: { value: ProjectStatus; label: string }[] = [
 const pill =
   "relative inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-body-sm whitespace-nowrap after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-['']";
 
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
 function period(p: ProjectSummary) {
   return p.startDate && p.endDate ? formatDateRange(p.startDate, p.endDate) : null;
 }
@@ -39,10 +36,11 @@ export function continueHref(p: ProjectSummary) {
 }
 
 function MoreActions({ project }: { project: ProjectSummary }) {
+  const t = useT();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <IconButton aria-label={`More actions for ${project.title}`}>
+        <IconButton aria-label={t("More actions for {title}", { title: project.title })}>
           <Ellipsis aria-hidden strokeWidth={1.75} />
         </IconButton>
       </DropdownMenu.Trigger>
@@ -54,11 +52,11 @@ function MoreActions({ project }: { project: ProjectSummary }) {
         >
           {[
             {
-              label: "Edit project",
+              label: t("Edit project"),
               href: `/owner/projects/${project.id}/edit?step=1`,
               icon: Pencil,
             },
-            { label: "View public page", href: `/projects/${project.slug}`, icon: ExternalLink },
+            { label: t("View public page"), href: `/projects/${project.slug}`, icon: ExternalLink },
           ].map(({ label, href, icon: Icon }) => (
             <DropdownMenu.Item key={label} asChild>
               <Link
@@ -77,31 +75,32 @@ function MoreActions({ project }: { project: ProjectSummary }) {
 }
 
 function ProjectsTable({ projects }: { projects: ProjectSummary[] }) {
+  const t = useT();
   return (
     <div className="relative overflow-x-auto rounded-card border border-border bg-surface">
       <table className="w-full min-w-[760px] text-left text-body-sm">
         <thead className="bg-canvas text-text-muted">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
-              Project
+              {t("Project")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Status
+              {t("Status")}
             </th>
             <th scope="col" className="px-4 py-3 text-right font-medium">
-              Needs
+              {t("Needs")}
             </th>
             <th scope="col" className="px-4 py-3 text-right font-medium">
-              Applicants
+              {t("Applicants")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Period
+              {t("Period")}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Updated
+              {t("Updated")}
             </th>
             <th scope="col" className="px-4 py-3">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("Actions")}</span>
             </th>
           </tr>
         </thead>
@@ -127,14 +126,17 @@ function ProjectsTable({ projects }: { projects: ProjectSummary[] }) {
                 {p.applicantCount}
               </td>
               <td className={cn("px-4 py-3", !period(p) && "text-text-muted")}>
-                {period(p) ?? "Not set"}
+                {period(p) ?? t("Not set")}
               </td>
               <td className="px-4 py-3 text-text-muted">{formatDate(p.updatedAt)}</td>
               <td className="px-4 py-2 text-right">
                 {p.status === "draft" ? (
                   <Button asChild variant="secondary" size="sm">
-                    <Link href={continueHref(p)} aria-label={`Continue ${p.title}`}>
-                      Continue
+                    <Link
+                      href={continueHref(p)}
+                      aria-label={t("Continue {title}", { title: p.title })}
+                    >
+                      {t("Continue")}
                     </Link>
                   </Button>
                 ) : (
@@ -150,6 +152,7 @@ function ProjectsTable({ projects }: { projects: ProjectSummary[] }) {
 }
 
 function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
+  const t = useT();
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {projects.map((p) => (
@@ -167,10 +170,14 @@ function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
             </h2>
             <span className="text-body-sm text-text-muted">
               {[
-                plural(p.needCount, "need", "needs"),
+                p.needCount === 1
+                  ? t("{count} need", { count: p.needCount })
+                  : t("{count} needs", { count: p.needCount }),
                 p.status === "draft"
-                  ? "not published"
-                  : plural(p.applicantCount, "applicant", "applicants"),
+                  ? t("not published")
+                  : p.applicantCount === 1
+                    ? t("{count} applicant", { count: p.applicantCount })
+                    : t("{count} applicants", { count: p.applicantCount }),
                 p.status === "draft" ? null : period(p),
               ]
                 .filter(Boolean)
@@ -178,8 +185,8 @@ function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
             </span>
             {p.status === "draft" && (
               <Button asChild variant="secondary" size="sm">
-                <Link href={continueHref(p)} aria-label={`Continue ${p.title}`}>
-                  Continue
+                <Link href={continueHref(p)} aria-label={t("Continue {title}", { title: p.title })}>
+                  {t("Continue")}
                 </Link>
               </Button>
             )}
@@ -191,6 +198,7 @@ function ProjectCards({ projects }: { projects: ProjectSummary[] }) {
 }
 
 export function MyProjects() {
+  const t = useT();
   const search = useSearchParams();
   const view = search.get("view") === "cards" ? "cards" : "table";
   const status = statuses.find((s) => s.value === search.get("status"))?.value;
@@ -211,17 +219,19 @@ export function MyProjects() {
 
   const summary = statuses
     .filter((s) => count(s.value) > 0)
-    .map((s) => `${count(s.value)} ${s.label.toLowerCase()}`)
+    .map((s) => `${count(s.value)} ${t(s.label).toLowerCase()}`)
     .join(", ");
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-h2 md:text-h1">My projects</h1>
+          <h1 className="text-h2 md:text-h1">{t("My projects")}</h1>
           {list.data && (
             <span className="text-text-muted">
-              {plural(all.length, "project", "projects")}
+              {all.length === 1
+                ? t("{count} project", { count: all.length })
+                : t("{count} projects", { count: all.length })}
               {summary && ` · ${summary}`}
             </span>
           )}
@@ -229,13 +239,13 @@ export function MyProjects() {
         <Button asChild>
           <Link href="/owner/projects/new">
             <Plus aria-hidden size={20} strokeWidth={1.75} />
-            New project
+            {t("New project")}
           </Link>
         </Button>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+        <nav aria-label={t("Filter by status")} className="flex flex-wrap gap-2">
           {[{ value: undefined, label: "All" }, ...statuses].map((s) => {
             const on = s.value === status;
             return (
@@ -250,14 +260,14 @@ export function MyProjects() {
                     : "border-border bg-surface hover:bg-canvas",
                 )}
               >
-                {s.label}
+                {t(s.label)}
                 {!s.value && list.data && <span className="text-text-muted">{all.length}</span>}
               </Link>
             );
           })}
         </nav>
         <nav
-          aria-label="View"
+          aria-label={t("View")}
           className="flex rounded-control border border-border bg-surface p-0.5"
         >
           {[
@@ -276,48 +286,48 @@ export function MyProjects() {
               )}
             >
               <Icon aria-hidden size={16} strokeWidth={1.75} />
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
       </div>
 
       {list.isPending ? (
-        <div aria-busy="true" aria-label="Loading projects" className="flex flex-col gap-3">
+        <div aria-busy="true" aria-label={t("Loading projects")} className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-14 w-full rounded-card" />
           ))}
         </div>
       ) : list.isError ? (
         <ErrorState
-          title="We could not load your projects"
-          description="Check your connection and try again."
+          title={t("We could not load your projects")}
+          description={t("Check your connection and try again.")}
           code={errorCode("PRJ", list.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => list.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : all.length === 0 ? (
         <EmptyState
           icon={FolderOpen}
-          title="No projects yet"
-          description="Post your first project to find assistants, informants and resources."
+          title={t("No projects yet")}
+          description={t("Post your first project to find assistants, informants and resources.")}
           action={
             <Button asChild>
-              <Link href="/owner/projects/new">New project</Link>
+              <Link href="/owner/projects/new">{t("New project")}</Link>
             </Button>
           }
         />
       ) : shown.length === 0 ? (
         <EmptyState
           icon={FolderOpen}
-          title="No projects with this status"
-          description="Choose another status to see your other projects."
+          title={t("No projects with this status")}
+          description={t("Choose another status to see your other projects.")}
           action={
             <Button asChild variant="secondary">
-              <Link href={href({ status: null })}>Show all projects</Link>
+              <Link href={href({ status: null })}>{t("Show all projects")}</Link>
             </Button>
           }
         />
@@ -329,7 +339,7 @@ export function MyProjects() {
             <ProjectCards projects={shown} />
           )}
           <p className="text-body-sm text-text-muted">
-            Showing 1 to {shown.length} of {shown.length}
+            {t("Showing 1 to {count} of {total}", { count: shown.length, total: shown.length })}
           </p>
         </>
       )}

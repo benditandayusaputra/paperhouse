@@ -19,7 +19,7 @@ type Client struct {
 func New(ctx context.Context, apiKey, model string) (*Client, error) {
 	timeout := 20 * time.Second
 	c, err := genai.NewClient(ctx, &genai.ClientConfig{
-		APIKey: apiKey, Backend: genai.BackendGeminiAPI, HTTPOptions: genai.HTTPOptions{Timeout: &timeout},
+		APIKey: apiKey, Backend: genai.BackendGeminiAPI, HTTPOptions: genai.HTTPOptions{Timeout: &timeout, APIVersion: "v1beta"},
 	})
 	if err != nil {
 		return nil, err

@@ -33,6 +33,7 @@ import type { Me } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { applyServerErrors, zodResolver } from "@/lib/forms";
+import { useT, type T } from "@/i18n/i18n";
 
 const profileSchema = z.object({
   name: z
@@ -61,8 +62,8 @@ const sections = [
   { id: "account", label: "Account" },
 ];
 
-function failure(error: unknown) {
-  return error instanceof ApiError ? error.message : "Something went wrong. Try again.";
+function failure(t: T, error: unknown) {
+  return error instanceof ApiError ? t(error.message) : t("Something went wrong. Try again.");
 }
 
 function defaults(me: Me): ProfileValues {
@@ -75,24 +76,25 @@ function defaults(me: Me): ProfileValues {
   };
 }
 
-function roleLine(me: Me) {
-  if (me.capabilities.student && me.program) return `Student · ${me.program}`;
+function roleLine(t: T, me: Me) {
+  if (me.capabilities.student && me.program) return `${t("Student")} · ${me.program}`;
   if (me.title) return me.title;
-  return me.capabilities.student ? "Student" : "Project owner";
+  return me.capabilities.student ? t("Student") : t("Project owner");
 }
 
 export function ProfileSettings() {
+  const t = useT();
   const me = useMe();
-  if (me.isPending) return <PageSkeleton label="Loading your profile" />;
+  if (me.isPending) return <PageSkeleton label={t("Loading your profile")} />;
   if (me.isError) {
     return (
       <ErrorState
-        title="We could not load your profile"
-        description="Check your connection and try again."
+        title={t("We could not load your profile")}
+        description={t("Check your connection and try again.")}
         code={errorCode("PRF", me.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => me.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -102,6 +104,7 @@ export function ProfileSettings() {
 }
 
 function Settings({ me }: { me: Me }) {
+  const t = useT();
   const [current, setCurrent] = useState("profile");
   const isStudent = me.capabilities.student;
   const shown = sections.filter((s) => s.id !== "skills" || isStudent);
@@ -109,10 +112,10 @@ function Settings({ me }: { me: Me }) {
   return (
     <div className="flex max-w-[960px] flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-h2 md:text-h1">Profile and settings</h1>
-        <span className="text-text-muted">Owners see your profile when you apply.</span>
+        <h1 className="text-h2 md:text-h1">{t("Profile and settings")}</h1>
+        <span className="text-text-muted">{t("Owners see your profile when you apply.")}</span>
       </div>
-      <nav aria-label="Sections" className="hidden gap-1 border-b border-border md:flex">
+      <nav aria-label={t("Sections")} className="hidden gap-1 border-b border-border md:flex">
         {shown.map((s) => (
           <a
             key={s.id}
@@ -126,7 +129,7 @@ function Settings({ me }: { me: Me }) {
                 : "border-transparent text-text-muted hover:text-ink-navy",
             )}
           >
-            {s.label}
+            {t(s.label)}
           </a>
         ))}
       </nav>
@@ -161,6 +164,7 @@ function Section({
 }
 
 function ProfileCard({ me }: { me: Me }) {
+  const t = useT();
   const programs = useReference("/reference/programs");
   const update = useUpdateProfile();
   const [saved, setSaved] = useState(false);
@@ -206,23 +210,23 @@ function ProfileCard({ me }: { me: Me }) {
           <h2 id="profile-title" className="text-h3">
             {me.name}
           </h2>
-          <span className="text-body-sm text-text-muted">{roleLine(me)}</span>
+          <span className="text-body-sm text-text-muted">{roleLine(t, me)}</span>
         </div>
         <PhotoControls hasPhoto={Boolean(me.avatarUrl)} />
       </div>
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" error={errors.name?.message}>
+          <Field label={t("Full name")} error={errors.name?.message}>
             <Input autoComplete="name" {...register("name")} />
           </Field>
           {isOwner && (
-            <Field label="Job title" error={errors.title?.message}>
+            <Field label={t("Job title")} error={errors.title?.message}>
               <Input {...register("title")} />
             </Field>
           )}
           {isStudent && (
             <>
-              <Field label="Study program" error={errors.program?.message}>
+              <Field label={t("Study program")} error={errors.program?.message}>
                 <Input list="profile-programs" {...register("program")} />
               </Field>
               <datalist id="profile-programs">
@@ -230,30 +234,30 @@ function ProfileCard({ me }: { me: Me }) {
                   <option key={p} value={p} />
                 ))}
               </datalist>
-              <Field label="Semester" error={errors.semester?.message}>
+              <Field label={t("Semester")} error={errors.semester?.message}>
                 <select className={cn(controlClasses, "h-12 md:h-10")} {...register("semester")}>
-                  <option value="">Choose a semester</option>
+                  <option value="">{t("Choose a semester")}</option>
                   {semesters.map((s) => (
                     <option key={s} value={s}>
-                      Semester {s}
+                      {t("Semester {semester}", { semester: s })}
                     </option>
                   ))}
                 </select>
               </Field>
             </>
           )}
-          <Field label="Faculty" hint="Set by your campus">
-            <Input disabled readOnly value={me.faculty ?? "Not set"} />
+          <Field label={t("Faculty")} hint="Set by your campus">
+            <Input disabled readOnly value={me.faculty ?? t("Not set")} />
           </Field>
         </div>
-        <Field label="Short bio" error={errors.bio?.message} counter={`${bio.length} / 280`}>
+        <Field label={t("Short bio")} error={errors.bio?.message} counter={`${bio.length} / 280`}>
           <Textarea rows={3} {...register("bio")} />
         </Field>
         <div aria-live="polite">
           {update.isError && !Object.keys(errors).length && (
-            <Alert tone="error">{failure(update.error)}</Alert>
+            <Alert tone="error">{failure(t, update.error)}</Alert>
           )}
-          {saved && !formState.isDirty && <Alert tone="success">Profile saved.</Alert>}
+          {saved && !formState.isDirty && <Alert tone="success">{t("Profile saved.")}</Alert>}
         </div>
         <div className="flex justify-end gap-2">
           <Button
@@ -262,10 +266,10 @@ function ProfileCard({ me }: { me: Me }) {
             disabled={!formState.isDirty || update.isPending}
             onClick={() => reset(defaults(me))}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button type="submit" loading={update.isPending}>
-            Save profile
+            {t("Save profile")}
           </Button>
         </div>
       </form>
@@ -274,6 +278,7 @@ function ProfileCard({ me }: { me: Me }) {
 }
 
 function PhotoControls({ hasPhoto }: { hasPhoto: boolean }) {
+  const t = useT();
   const setAvatar = useSetAvatar();
   const removeAvatar = useRemoveAvatar();
   const inputId = useId();
@@ -289,7 +294,11 @@ function PhotoControls({ hasPhoto }: { hasPhoto: boolean }) {
             className="cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-paper-blue"
           >
             <Camera aria-hidden size={16} strokeWidth={1.75} />
-            {setAvatar.isPending ? "Uploading…" : hasPhoto ? "Change photo" : "Upload photo"}
+            {setAvatar.isPending
+              ? t("Uploading…")
+              : hasPhoto
+                ? t("Change photo")
+                : t("Upload photo")}
             <input
               id={inputId}
               type="file"
@@ -317,17 +326,18 @@ function PhotoControls({ hasPhoto }: { hasPhoto: boolean }) {
               removeAvatar.mutate();
             }}
           >
-            Remove photo
+            {t("Remove photo")}
           </Button>
         )}
       </div>
-      <p className="text-caption text-text-muted">PNG, JPG or WebP, up to 2 MB.</p>
-      <div aria-live="polite">{error && <FieldError>{failure(error)}</FieldError>}</div>
+      <p className="text-caption text-text-muted">{t("PNG, JPG or WebP, up to 2 MB.")}</p>
+      <div aria-live="polite">{error && <FieldError>{failure(t, error)}</FieldError>}</div>
     </div>
   );
 }
 
 function SkillsCard({ me }: { me: Me }) {
+  const t = useT();
   const suggestions = useReference("/reference/skills");
   const update = useUpdateProfile();
   const [skills, setSkills] = useState(me.skills);
@@ -347,29 +357,30 @@ function SkillsCard({ me }: { me: Me }) {
       {
         onError: (e) => {
           setSkills(previous);
-          setError(e instanceof ApiError && e.fields.skills ? e.fields.skills : failure(e));
+          setError(e instanceof ApiError && e.fields.skills ? e.fields.skills : failure(t, e));
         },
       },
     );
   };
 
   return (
-    <Section id="skills" title="Skills">
+    <Section id="skills" title={t("Skills")}>
       <Field
-        label="Your skills"
-        hint={`Skill match on Explore uses these. ${skills.length} of 12.`}
+        label={t("Your skills")}
+        hint={t("Skill match on Explore uses these. {count} of 12.", { count: skills.length })}
         error={error ?? undefined}
       >
         <SkillsInput value={skills} onChange={change} suggestions={suggestions.data} />
       </Field>
       <p aria-live="polite" className="text-body-sm text-text-muted">
-        {update.isPending ? "Saving..." : update.isSuccess ? "Skills saved." : ""}
+        {update.isPending ? t("Saving...") : update.isSuccess ? t("Skills saved.") : ""}
       </p>
     </Section>
   );
 }
 
 function PrivacyCard({ me }: { me: Me }) {
+  const t = useT();
   const update = useUpdatePrivacy();
   const rows = [
     {
@@ -396,16 +407,16 @@ function PrivacyCard({ me }: { me: Me }) {
   ];
 
   return (
-    <Section id="privacy" title="Privacy">
+    <Section id="privacy" title={t("Privacy")}>
       <ul className="flex flex-col divide-y divide-border">
         {rows.map((row) => (
           <li key={row.key} className="flex items-center justify-between gap-4 py-3">
             <span className="flex flex-col">
               <span id={`privacy-${row.key}`} className="text-body-sm font-semibold">
-                {row.label}
+                {t(row.label)}
               </span>
               <span id={`privacy-${row.key}-text`} className="text-body-sm text-text-muted">
-                {row.text}
+                {t(row.text)}
               </span>
             </span>
             <span className="flex min-h-11 items-center">
@@ -421,25 +432,26 @@ function PrivacyCard({ me }: { me: Me }) {
         ))}
       </ul>
       <div aria-live="polite">
-        {update.isError && <Alert tone="error">{failure(update.error)}</Alert>}
+        {update.isError && <Alert tone="error">{failure(t, update.error)}</Alert>}
       </div>
     </Section>
   );
 }
 
 function AccountCard({ me }: { me: Me }) {
+  const t = useT();
   const router = useRouter();
   const logoutAll = useLogoutAll();
   const connected = me.googleConnectedAt ?? me.onboardedAt;
   const detail = [
-    connected ? `Connected ${formatDate(connected)}` : null,
-    me.campus ? `Managed by ${me.campus}` : null,
+    connected ? t("Connected {date}", { date: formatDate(connected) }) : null,
+    me.campus ? t("Managed by {campus}", { campus: me.campus }) : null,
   ]
     .filter(Boolean)
     .join(" · ");
 
   return (
-    <Section id="account" title="Connected Google account">
+    <Section id="account" title={t("Connected Google account")}>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border p-4">
         <div className="flex min-w-0 items-center gap-3">
           <Mail aria-hidden size={20} strokeWidth={1.75} className="shrink-0 text-paper-blue" />
@@ -449,13 +461,13 @@ function AccountCard({ me }: { me: Me }) {
           </div>
         </div>
         <Badge status="verified" icon={ShieldCheck}>
-          Campus domain
+          {t("Campus domain")}
         </Badge>
       </div>
       <p className="text-body-sm text-text-muted">
-        We never store your password. Sign in is handled by your campus Google account.
+        {t("We never store your password. Sign in is handled by your campus Google account.")}
       </p>
-      {logoutAll.isError && <Alert tone="error">{failure(logoutAll.error)}</Alert>}
+      {logoutAll.isError && <Alert tone="error">{failure(t, logoutAll.error)}</Alert>}
       <Button
         variant="secondary"
         className="self-start"
@@ -463,17 +475,19 @@ function AccountCard({ me }: { me: Me }) {
         onClick={() => logoutAll.mutate(undefined, { onSuccess: () => router.replace("/signin") })}
       >
         <LogOut aria-hidden size={20} strokeWidth={1.75} />
-        Sign out on all devices
+        {t("Sign out on all devices")}
       </Button>
     </Section>
   );
 }
 
 function DeleteCard() {
+  const t = useT();
   const request = useRequestDeletion();
   const [confirming, setConfirming] = useState(false);
-  const text =
-    "We delete your profile and logbook within 30 days. Your portfolio link stops working. Owners keep their own project records. The admin reviews each request.";
+  const text = t(
+    "We delete your profile and logbook within 30 days. Your portfolio link stops working. Owners keep their own project records. The admin reviews each request.",
+  );
 
   return (
     <section
@@ -481,31 +495,31 @@ function DeleteCard() {
       className="flex flex-col gap-3 rounded-card border border-returned-bg bg-surface p-6"
     >
       <h2 id="delete-title" className="text-h3">
-        Delete account
+        {t("Delete account")}
       </h2>
       <p className="text-body-sm text-text-muted">{text}</p>
       <div aria-live="polite">
         {request.isSuccess && (
-          <Alert tone="success" title="Request sent">
-            The admin reviews your request. You can keep using PaperHouse until then.
+          <Alert tone="success" title={t("Request sent")}>
+            {t("The admin reviews your request. You can keep using PaperHouse until then.")}
           </Alert>
         )}
       </div>
       {!request.isSuccess && (
         <Button variant="destructive" className="self-start" onClick={() => setConfirming(true)}>
           <Trash2 aria-hidden size={20} strokeWidth={1.75} />
-          Request account deletion
+          {t("Request account deletion")}
         </Button>
       )}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
         icon={Trash2}
-        title="Request account deletion?"
+        title={t("Request account deletion?")}
         description={text}
-        confirmLabel="Request deletion"
+        confirmLabel={t("Request deletion")}
         pending={request.isPending}
-        error={request.isError && <FieldError>{failure(request.error)}</FieldError>}
+        error={request.isError && <FieldError>{failure(t, request.error)}</FieldError>}
         onConfirm={() => request.mutate(undefined, { onSuccess: () => setConfirming(false) })}
       />
     </section>

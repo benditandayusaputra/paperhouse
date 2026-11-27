@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { creditRoleKeys } from "@/components/domain/credit";
+import type { T } from "@/i18n/i18n";
+import { translate } from "@/i18n/translate";
 import type { Schemas } from "@/lib/api/types";
 
 const hoursMessage = "Enter between 0.5 and 40 hours";
@@ -38,10 +40,13 @@ export function toEntryInput(values: EntryValues, submit: boolean): Schemas["Ent
   };
 }
 
-export function returnNoteSchema(studentFirstName: string) {
+export function returnNoteSchema(
+  studentFirstName: string,
+  t: T = (key, vars) => translate("en", key, vars),
+) {
   return z
     .string()
     .trim()
-    .min(3, `Add a note so ${studentFirstName} knows what to fix.`)
-    .max(500, "Keep the note under 500 characters.");
+    .min(3, t("Add a note so {name} knows what to fix.", { name: studentFirstName }))
+    .max(500, t("Keep the note under 500 characters."));
 }

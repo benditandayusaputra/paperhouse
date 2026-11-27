@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Fragment,
-  createContext,
-  useContext,
-  useEffect,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { setFormatLocale } from "@/lib/format";
 import { defaultLocale, localeCookie, parseLocale, type Locale } from "./locale";
 import { translate, type Vars } from "./translate";
@@ -24,30 +17,32 @@ export function setLocale(locale: Locale) {
   listeners.forEach((l) => l());
 }
 
-function useLocaleStore(): Locale {
+function useLocaleStore(initial: Locale): Locale {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
     readLocale,
-    () => defaultLocale,
+    () => initial,
   );
 }
 
 const LocaleContext = createContext<Locale>("en");
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const locale = useLocaleStore();
+export function I18nProvider({
+  initialLocale = defaultLocale,
+  children,
+}: {
+  initialLocale?: Locale;
+  children: ReactNode;
+}) {
+  const locale = useLocaleStore(initialLocale);
   setFormatLocale(locale);
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
-  return (
-    <LocaleContext.Provider value={locale}>
-      <Fragment key={locale}>{children}</Fragment>
-    </LocaleContext.Provider>
-  );
+  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }
 
 export function useLocale() {

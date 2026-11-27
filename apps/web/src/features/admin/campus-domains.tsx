@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
+import { useT, type T } from "@/i18n/i18n";
 import {
   useAddDomain,
   useBlockedSignins,
@@ -26,21 +27,18 @@ const audiences = [
   { value: "staff", label: "Staff" },
 ] as const;
 
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
-function failure(error: unknown) {
-  return error instanceof ApiError ? error.message : "Something went wrong. Try again.";
+function failure(t: T, error: unknown) {
+  return error instanceof ApiError ? t(error.message) : t("Something went wrong. Try again.");
 }
 
 export function CampusDomains() {
+  const t = useT();
   return (
     <div className="flex max-w-content flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-h2 md:text-h1">Campus domains</h1>
+        <h1 className="text-h2 md:text-h1">{t("Campus domains")}</h1>
         <span className="text-text-muted">
-          Only these Google Workspace domains can sign in to PaperHouse.
+          {t("Only these Google Workspace domains can sign in to PaperHouse.")}
         </span>
       </div>
       <AddDomain />
@@ -51,6 +49,7 @@ export function CampusDomains() {
 }
 
 function AddDomain() {
+  const t = useT();
   const add = useAddDomain();
   const [domain, setDomain] = useState("");
   const [audience, setAudience] = useState<"students" | "staff">("students");
@@ -67,7 +66,7 @@ function AddDomain() {
       className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card"
     >
       <h2 id="add-domain" className="text-h3">
-        Add a domain
+        {t("Add a domain")}
       </h2>
       <form
         noValidate
@@ -75,7 +74,7 @@ function AddDomain() {
         className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto_auto]"
       >
         <Field
-          label="Domain"
+          label={t("Domain")}
           hint="Only add domains your university controls."
           error={fields.domain}
         >
@@ -89,7 +88,7 @@ function AddDomain() {
           />
         </Field>
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-body-sm font-medium">Who uses it</legend>
+          <legend className="mb-1.5 text-body-sm font-medium">{t("Who uses it")}</legend>
           <div className="flex rounded-control border border-border bg-surface p-0.5">
             {audiences.map((a) => (
               <label
@@ -109,7 +108,7 @@ function AddDomain() {
                   onChange={() => setAudience(a.value)}
                   className="sr-only"
                 />
-                {a.label}
+                {t(a.label)}
               </label>
             ))}
           </div>
@@ -117,34 +116,39 @@ function AddDomain() {
         </fieldset>
         <Button type="submit" loading={add.isPending} className="md:mt-7">
           <Plus aria-hidden size={20} strokeWidth={1.75} />
-          Add domain
+          {t("Add domain")}
         </Button>
       </form>
       <div aria-live="polite">
         {add.isError && !Object.keys(fields).length && (
-          <Alert tone="error">{failure(add.error)}</Alert>
+          <Alert tone="error">{failure(t, add.error)}</Alert>
         )}
-        {add.isSuccess && <Alert tone="success">{add.data.domain} can sign in now.</Alert>}
+        {add.isSuccess && (
+          <Alert tone="success">
+            {t("{domain} can sign in now.", { domain: add.data.domain })}
+          </Alert>
+        )}
       </div>
     </section>
   );
 }
 
 function DomainList() {
+  const t = useT();
   const list = useDomains();
   const [removing, setRemoving] = useState<CampusDomain | null>(null);
 
   let body: ReactNode;
-  if (list.isPending) body = <TableLoading label="Loading domains" />;
+  if (list.isPending) body = <TableLoading label={t("Loading domains")} />;
   else if (list.isError)
     body = (
       <ErrorState
-        title="We could not load the domains"
-        description="Check your connection and try again."
+        title={t("We could not load the domains")}
+        description={t("Check your connection and try again.")}
         code={errorCode("ADM", list.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => list.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -153,22 +157,22 @@ function DomainList() {
     body = (
       <EmptyState
         icon={Globe}
-        title="No campus domains yet"
-        description="Nobody can sign in until you add a domain."
+        title={t("No campus domains yet")}
+        description={t("Nobody can sign in until you add a domain.")}
       />
     );
   else
     body = (
       <DataTable
         className="min-w-[720px]"
-        caption="Campus domains"
+        caption={t("Campus domains")}
         columns={[
-          "Domain",
-          "Who",
-          "Added by",
-          "Date",
-          { label: "Users", align: "right" },
-          { label: "Actions", hidden: true },
+          t("Domain"),
+          t("Who"),
+          t("Added by"),
+          t("Date"),
+          { label: t("Users"), align: "right" },
+          { label: t("Actions"), hidden: true },
         ]}
         rows={list.data.map((d) => ({
           key: d.domain,
@@ -177,18 +181,18 @@ function DomainList() {
             <span key="d" className="font-mono text-mono text-ink-navy">
               {d.domain}
             </span>,
-            d.audience === "staff" ? "Staff" : "Students",
-            d.addedBy || <span className="text-text-muted">Setup</span>,
+            d.audience === "staff" ? t("Staff") : t("Students"),
+            d.addedBy || <span className="text-text-muted">{t("Setup")}</span>,
             formatDate(d.createdAt),
             d.userCount,
             <Button
               key="r"
               variant="tertiary"
               size="sm"
-              aria-label={`Remove ${d.domain}`}
+              aria-label={t("Remove {domain}", { domain: d.domain })}
               onClick={() => setRemoving(d)}
             >
-              Remove
+              {t("Remove")}
             </Button>,
           ],
         }))}
@@ -196,7 +200,7 @@ function DomainList() {
     );
 
   return (
-    <section aria-label="Allowed domains" className="flex flex-col gap-3">
+    <section aria-label={t("Allowed domains")} className="flex flex-col gap-3">
       {body}
       {removing && <RemoveDomain domain={removing} onClose={() => setRemoving(null)} />}
     </section>
@@ -204,6 +208,7 @@ function DomainList() {
 }
 
 function RemoveDomain({ domain, onClose }: { domain: CampusDomain; onClose: () => void }) {
+  const t = useT();
   const remove = useRemoveDomain();
   const [typed, setTyped] = useState("");
   const [tried, setTried] = useState(false);
@@ -220,15 +225,20 @@ function RemoveDomain({ domain, onClose }: { domain: CampusDomain; onClose: () =
       open
       onOpenChange={(open) => !open && onClose()}
       icon={Trash2}
-      title={`Remove ${domain.domain}?`}
-      description={`${plural(domain.userCount, "user", "users")} will no longer be able to sign in. Their verified records and signed portfolio links stay valid. You can add the domain again later.`}
-      confirmLabel="Remove domain"
+      title={t("Remove {domain}?", { domain: domain.domain })}
+      description={t(
+        domain.userCount === 1
+          ? "{count} user will no longer be able to sign in. Their verified records and signed portfolio links stay valid. You can add the domain again later."
+          : "{count} users will no longer be able to sign in. Their verified records and signed portfolio links stay valid. You can add the domain again later.",
+        { count: domain.userCount },
+      )}
+      confirmLabel={t("Remove domain")}
       pending={remove.isPending}
       onConfirm={confirm}
-      error={remove.isError && <FieldError>{failure(remove.error)}</FieldError>}
+      error={remove.isError && <FieldError>{failure(t, remove.error)}</FieldError>}
     >
       <Field
-        label="Type the domain to confirm"
+        label={t("Type the domain to confirm")}
         error={
           (tried || typed.length >= domain.domain.length) && !matches
             ? "The domain does not match yet."
@@ -251,19 +261,20 @@ function RemoveDomain({ domain, onClose }: { domain: CampusDomain; onClose: () =
 }
 
 function BlockedAttempts() {
+  const t = useT();
   const blocked = useBlockedSignins();
 
   let body: ReactNode;
-  if (blocked.isPending) body = <TableLoading label="Loading blocked attempts" />;
+  if (blocked.isPending) body = <TableLoading label={t("Loading blocked attempts")} />;
   else if (blocked.isError)
     body = (
       <ErrorState
-        title="We could not load blocked attempts"
-        description="Check your connection and try again."
+        title={t("We could not load blocked attempts")}
+        description={t("Check your connection and try again.")}
         code={errorCode("ADM", blocked.error)}
         action={
           <Button variant="secondary" size="sm" onClick={() => blocked.refetch()}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       />
@@ -272,16 +283,16 @@ function BlockedAttempts() {
     body = (
       <EmptyState
         icon={ShieldOff}
-        title="No blocked attempts"
-        description="Nobody outside your campus domains tried to sign in this week."
+        title={t("No blocked attempts")}
+        description={t("Nobody outside your campus domains tried to sign in this week.")}
       />
     );
   else
     body = (
       <DataTable
         className="min-w-[480px]"
-        caption="Blocked sign-in attempts"
-        columns={["Domain", { label: "Attempts", align: "right" }, "Last attempt"]}
+        caption={t("Blocked sign-in attempts")}
+        columns={[t("Domain"), { label: t("Attempts"), align: "right" }, t("Last attempt")]}
         rows={blocked.data.map((b) => ({
           key: b.domain,
           cells: [
@@ -298,11 +309,11 @@ function BlockedAttempts() {
   return (
     <section aria-labelledby="blocked" className="flex flex-col gap-3">
       <h2 id="blocked" className="text-h3">
-        Blocked sign-in attempts, last 7 days
+        {t("Blocked sign-in attempts, last 7 days")}
       </h2>
       {body}
       <p className="text-body-sm text-text-muted">
-        Attempts are not stored with names. Add a domain above if it belongs to your campus.
+        {t("Attempts are not stored with names. Add a domain above if it belongs to your campus.")}
       </p>
     </section>
   );

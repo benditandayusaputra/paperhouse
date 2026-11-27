@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/domain/page-skeleton";
+import { PublicSkeleton } from "@/features/portfolio/public-states";
 import { getPublicPortfolio } from "@/features/portfolio/public-api";
 import { PrintView } from "./print-view";
 
@@ -18,9 +18,7 @@ export default function PrintPortfolioPage({ params }: PageProps<"/p/[slug]/prin
   return (
     <Suspense
       fallback={
-        <main className="mx-auto w-full max-w-3xl px-4 py-10">
-          <PageSkeleton label="Loading portfolio" />
-        </main>
+        <PublicSkeleton label="Loading portfolio" className="mx-auto w-full max-w-3xl px-4 py-10" />
       }
     >
       <PrintPortfolio params={params} />

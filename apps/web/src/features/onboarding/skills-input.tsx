@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useId, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 
 type SkillsInputProps = Omit<ComponentProps<"input">, "value" | "onChange"> & {
@@ -18,6 +19,7 @@ export function SkillsInput({
   onBlur,
   ...props
 }: SkillsInputProps) {
+  const t = useT();
   const [draft, setDraft] = useState("");
   const listId = useId();
 
@@ -52,7 +54,7 @@ export function SkillsInput({
           {skill}
           <button
             type="button"
-            aria-label={`Remove ${skill}`}
+            aria-label={t("Remove {skill}", { skill })}
             onClick={() => onChange(value.filter((s) => s !== skill))}
             className="relative flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-blue-100 after:absolute after:-inset-2.5 after:content-['']"
           >
@@ -70,7 +72,7 @@ export function SkillsInput({
           add();
           onBlur?.(event);
         }}
-        placeholder="Add a skill"
+        placeholder={t("Add a skill")}
         className="h-8 min-w-32 grow bg-transparent px-1 text-body outline-none placeholder:text-text-muted md:text-body-sm"
       />
       {suggestions.length > 0 && (

@@ -1,5 +1,8 @@
+"use client";
+
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n/i18n";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
@@ -24,9 +27,10 @@ type ChangeDiffTableProps = {
 export function ChangeDiffTable({
   diffs,
   beforeLabel,
-  afterLabel = "Now",
+  afterLabel,
   className,
 }: ChangeDiffTableProps) {
+  const t = useT();
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       {groupDiffs(diffs).map(({ context, rows }) => (
@@ -34,7 +38,7 @@ export function ChangeDiffTable({
           {context && <p className="text-body-sm text-text-muted">{context}</p>}
           <div
             role="region"
-            aria-label={context || "What changed"}
+            aria-label={context || t("What changed")}
             tabIndex={0}
             className="overflow-x-auto rounded-control border border-border"
           >
@@ -42,13 +46,13 @@ export function ChangeDiffTable({
               <thead className="bg-canvas text-caption text-text-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    Field
+                    {t("Field")}
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     {beforeLabel}
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
-                    {afterLabel}
+                    {afterLabel ?? t("Now")}
                   </th>
                 </tr>
               </thead>
@@ -66,10 +70,10 @@ export function ChangeDiffTable({
                         className={cn("px-4 py-3 font-normal", changed && "font-semibold")}
                       >
                         <span className="inline-flex flex-wrap items-center gap-2">
-                          {row.label}
+                          {t(row.label)}
                           {changed && (
                             <Badge status="notValid" icon={TriangleAlert}>
-                              Changed
+                              {t("Changed")}
                             </Badge>
                           )}
                         </span>
@@ -89,7 +93,7 @@ export function ChangeDiffTable({
                             {row.after}
                           </span>
                         ) : (
-                          "Same"
+                          t("Same")
                         )}
                       </td>
                     </tr>
@@ -105,17 +109,18 @@ export function ChangeDiffTable({
 }
 
 export function AgreementChangeList({ changes }: { changes: Schemas["AgreementChange"][] }) {
+  const t = useT();
   return (
     <dl className="flex flex-col gap-3">
       {changes.map((change) => (
         <div key={change.field} className="flex flex-col gap-1">
-          <dt className="text-caption text-text-muted">{change.label}</dt>
+          <dt className="text-caption text-text-muted">{t(change.label)}</dt>
           <dd className="flex flex-wrap items-center gap-2 text-body-sm">
             <span className="rounded-control bg-returned-bg px-1.5 py-0.5 line-through decoration-returned">
               {change.before}
             </span>
             <ArrowRight
-              aria-label="changed to"
+              aria-label={t("changed to")}
               size={16}
               strokeWidth={1.75}
               className="text-text-muted"

@@ -52,13 +52,19 @@ export function formatRupiah(amount: number) {
     .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
+const hourUnits = {
+  en: { h: "h", perWeek: "h/week" },
+  id: { h: "jam", perWeek: "jam/minggu" },
+};
+
 export function formatHours(minutes: number) {
   const hours = minutes / 60;
-  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} h`;
+  const value = Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+  return `${formatLocale === "id" ? value.replace(".", ",") : value} ${hourUnits[formatLocale].h}`;
 }
 
 export function formatWeeklyHours(hours: number) {
-  return `${hours} h/week`;
+  return `${hours} ${hourUnits[formatLocale].perWeek}`;
 }
 
 export function shortHash(hash: string) {

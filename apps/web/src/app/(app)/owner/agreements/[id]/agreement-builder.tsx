@@ -31,6 +31,7 @@ import {
   weekCount,
   type AgreementDraftValues,
 } from "@/features/agreements/schema";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { applyServerErrors, zodResolver } from "@/lib/forms";
 
@@ -44,6 +45,7 @@ export function AgreementBuilder() {
 }
 
 function Header({ agreement, badge }: { agreement: Agreement; badge: ReactNode }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex flex-col gap-1">
@@ -52,7 +54,7 @@ function Header({ agreement, badge }: { agreement: Agreement; badge: ReactNode }
           {agreement.student.name}
           {agreement.needTitle && ` · ${agreement.needTitle}`}
         </span>
-        <h1 className="text-h1">Research Agreement</h1>
+        <h1 className="text-h1">{t("Research Agreement")}</h1>
       </div>
       {badge}
     </div>
@@ -60,9 +62,10 @@ function Header({ agreement, badge }: { agreement: Agreement; badge: ReactNode }
 }
 
 function History({ agreement }: { agreement: Agreement }) {
+  const t = useT();
   return (
     <Card variant="flat" className="flex flex-col gap-3">
-      <h2 className="text-h3">Version history</h2>
+      <h2 className="text-h3">{t("Version history")}</h2>
       <VersionHistory
         versions={agreement.versions}
         viewer="owner"
@@ -73,6 +76,7 @@ function History({ agreement }: { agreement: Agreement }) {
 }
 
 function Builder({ agreement }: { agreement: Agreement }) {
+  const t = useT();
   const [latest] = agreement.versions;
   const [amending, setAmending] = useState(false);
   const editable =
@@ -88,29 +92,35 @@ function Builder({ agreement }: { agreement: Agreement }) {
           {latest.status === "sent" ? (
             <Alert
               tone="success"
-              title={`Version ${latest.versionNo} sent to ${agreement.student.name}`}
+              title={t("Version {version} sent to {name}", {
+                version: latest.versionNo,
+                name: agreement.student.name,
+              })}
             >
-              {agreement.student.name.split(" ")[0]} gets a notification and approves or requests a
-              change.
+              {t("{name} gets a notification and approves or requests a change.", {
+                name: agreement.student.name.split(" ")[0],
+              })}
             </Alert>
           ) : (
             <Alert
               tone="success"
-              title={`Both sides approved version ${latest.versionNo}`}
+              title={t("Both sides approved version {version}", { version: latest.versionNo })}
               action={
                 <Button variant="secondary" size="sm" onClick={() => setAmending(true)}>
                   <FilePen aria-hidden size={16} strokeWidth={1.75} />
-                  Draft version {latest.versionNo + 1}
+                  {t("Draft version {version}", { version: latest.versionNo + 1 })}
                 </Button>
               }
             >
-              The agreement is active and signed by PaperHouse. Version {latest.versionNo} stays in
-              force until both sides approve a new version.
+              {t(
+                "The agreement is active and signed by PaperHouse. Version {version} stays in force until both sides approve a new version.",
+                { version: latest.versionNo },
+              )}
             </Alert>
           )}
           {latest.status === "sent" && (
             <PrototypeLink persona="student" href={`/student/agreements/${agreement.id}`}>
-              Prototype: continue as student
+              {t("Prototype: continue as student")}
             </PrototypeLink>
           )}
           <History agreement={agreement} />
@@ -128,8 +138,9 @@ function Builder({ agreement }: { agreement: Agreement }) {
 const steps = ["Roles with degree", "Hours and period", "Recognition", "Review"];
 
 function Stepper() {
+  const t = useT();
   return (
-    <ol aria-label="Steps" className="flex flex-wrap items-center gap-2">
+    <ol aria-label={t("Steps")} className="flex flex-wrap items-center gap-2">
       {steps.map((label, index) => {
         const current = index === steps.length - 1;
         return (
@@ -152,8 +163,8 @@ function Stepper() {
                 current ? "font-semibold text-ink-navy" : "text-text-muted",
               )}
             >
-              {label}
-              <span className="sr-only">{current ? ", current step" : ", done"}</span>
+              {t(label)}
+              <span className="sr-only">{current ? t(", current step") : t(", done")}</span>
             </span>
             {!current && <span aria-hidden className="hidden h-0.5 w-8 bg-paper-blue sm:block" />}
           </li>
@@ -188,13 +199,14 @@ function DegreeChoice({
   index: number;
   role: string;
 }) {
+  const t = useT();
   return (
     <Controller
       control={control}
       name={`roles.${index}.degree`}
       render={({ field }) => (
         <fieldset className="flex rounded-control border border-border p-0.5">
-          <legend className="sr-only">Degree for {role}</legend>
+          <legend className="sr-only">{t("Degree for {role}", { role })}</legend>
           {degreeKeys.map((degree) => (
             <label
               key={degree}
@@ -212,7 +224,7 @@ function DegreeChoice({
                 onChange={() => field.onChange(degree)}
               />
               <DegreeDot degree={degree} />
-              {degreeLabels[degree]}
+              {t(degreeLabels[degree])}
             </label>
           ))}
         </fieldset>
@@ -222,6 +234,7 @@ function DegreeChoice({
 }
 
 function DraftForm({ agreement }: { agreement: Agreement }) {
+  const t = useT();
   const [latest, previous] = agreement.versions;
   const isDraft = latest.status === "draft";
   const versionNo = isDraft ? latest.versionNo : latest.versionNo + 1;
@@ -265,20 +278,26 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <Header
         agreement={agreement}
-        badge={<Badge status="draft">Draft of version {versionNo}</Badge>}
+        badge={
+          <Badge status="draft">{t("Draft of version {version}", { version: versionNo })}</Badge>
+        }
       />
       <Stepper />
       {latest.status === "change_requested" && latest.changeNote && (
-        <Alert tone="warning" title={`${agreement.student.name} requested a change`}>
-          &ldquo;{latest.changeNote}&rdquo; Edit the terms below and send version {versionNo}.
+        <Alert
+          tone="warning"
+          title={t("{name} requested a change", { name: agreement.student.name })}
+        >
+          &ldquo;{latest.changeNote}&rdquo;{" "}
+          {t("Edit the terms below and send version {version}.", { version: versionNo })}
         </Alert>
       )}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <Card className="flex flex-col gap-4">
-            <h2 className="text-h3">1. Roles with degree</h2>
+            <h2 className="text-h3">{t("1. Roles with degree")}</h2>
             {roles.fields.map((item, index) => {
-              const label = roleLabel(item.role);
+              const label = t(roleLabel(item.role));
               return (
                 <div
                   key={item.id}
@@ -291,7 +310,7 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
                       <Button
                         variant="tertiary"
                         size="sm"
-                        aria-label={`Remove ${label}`}
+                        aria-label={t("Remove {name}", { name: label })}
                         disabled={roles.fields.length === 1}
                         onClick={() => roles.remove(index)}
                       >
@@ -305,7 +324,7 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
             {errors.roles?.root?.message && <FieldError>{errors.roles.root.message}</FieldError>}
             {errors.roles?.message && <FieldError>{errors.roles.message}</FieldError>}
             {roles.fields.length < 5 && (
-              <Field label="Add role">
+              <Field label={t("Add role")}>
                 <select
                   value=""
                   onChange={(e) => {
@@ -314,10 +333,10 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
                   }}
                   className={cn(controlClasses, "h-12 md:h-10")}
                 >
-                  <option value="">Choose a CRediT role</option>
+                  <option value="">{t("Choose a CRediT role")}</option>
                   {available.map((key) => (
                     <option key={key} value={key}>
-                      {roleLabel(key)}
+                      {t(roleLabel(key))}
                     </option>
                   ))}
                 </select>
@@ -326,13 +345,16 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
           </Card>
 
           <Card className="flex flex-col gap-4">
-            <h2 className="text-h3">2. Hours and period</h2>
+            <h2 className="text-h3">{t("2. Hours and period")}</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field
-                label="Hours per week"
+                label={t("Hours per week")}
                 hint={
                   compareTo
-                    ? `Was ${compareTo.hoursPerWeek} h in v${compareTo.versionNo}`
+                    ? t("Was {hours} h in v{version}", {
+                        hours: compareTo.hoursPerWeek,
+                        version: compareTo.versionNo,
+                      })
                     : undefined
                 }
                 error={errors.hoursPerWeek?.message}
@@ -346,22 +368,22 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
                   }
                 />
               </Field>
-              <Field label="Start" error={errors.startDate?.message}>
+              <Field label={t("Start")} error={errors.startDate?.message}>
                 <Input type="date" {...register("startDate")} />
               </Field>
-              <Field label="End" error={errors.endDate?.message}>
+              <Field label={t("End")} error={errors.endDate?.message}>
                 <Input type="date" {...register("endDate")} />
               </Field>
             </div>
           </Card>
 
           <Card className="flex flex-col gap-3">
-            <h2 className="text-h3">3. Recognition</h2>
+            <h2 className="text-h3">{t("3. Recognition")}</h2>
             {(
               [
-                ["acknowledgement", "Named in acknowledgements"],
-                ["coauthor", `Co-author ${values.coauthorCondition}`],
-                ["certificate", "Certificate from the faculty"],
+                ["acknowledgement", t("Named in acknowledgements")],
+                ["coauthor", t("Co-author {condition}", { condition: values.coauthorCondition })],
+                ["certificate", t("Certificate from the faculty")],
               ] as const
             ).map(([name, label]) => (
               <label
@@ -378,7 +400,7 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
         </div>
 
         <div className="flex flex-col gap-3 lg:sticky lg:top-24">
-          <span className="text-overline text-text-muted">Live document preview</span>
+          <span className="text-overline text-text-muted">{t("Live document preview")}</span>
           <AgreementDocument
             agreement={agreement}
             version={previewVersion(latest, versionNo, values)}
@@ -387,8 +409,9 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
           <Card className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-body-sm text-text-muted">
-                {agreement.student.name.split(" ")[0]} gets a notification and approves or requests
-                a change.
+                {t("{name} gets a notification and approves or requests a change.", {
+                  name: agreement.student.name.split(" ")[0],
+                })}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -396,19 +419,19 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
                   onClick={save}
                   loading={saveDraft.isPending && !send.isPending}
                 >
-                  Save draft
+                  {t("Save draft")}
                 </Button>
                 <Button type="submit" loading={send.isPending}>
                   <Send aria-hidden size={20} strokeWidth={1.75} />
-                  Send for approval
+                  {t("Send for approval")}
                 </Button>
               </div>
             </div>
             <p aria-live="polite" className="text-body-sm text-verified empty:hidden">
-              {saved && !saveDraft.isPending ? "Draft saved." : ""}
+              {saved && !saveDraft.isPending ? t("Draft saved.") : ""}
             </p>
             {failure && !Object.keys(errors).length && (
-              <FieldError>{failure.message || "Could not submit. Try again."}</FieldError>
+              <FieldError>{failure.message || t("Could not submit. Try again.")}</FieldError>
             )}
           </Card>
         </div>

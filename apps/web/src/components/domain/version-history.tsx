@@ -1,3 +1,5 @@
+import { useT, type T } from "@/i18n/i18n";
+import { translate } from "@/i18n/translate";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatWeeklyHours } from "@/lib/format";
@@ -12,49 +14,58 @@ export function historyItems(
   versions: AgreementVersion[],
   viewer: Viewer,
   names: { owner: string; student: string },
+  t: T = (key, vars) => translate("en", key, vars),
 ): HistoryItem[] {
   const items: HistoryItem[] = [];
-  const by = (who: Viewer) => (viewer === who ? "by you" : `by ${names[who]}`);
+  const by = (who: Viewer) => (viewer === who ? t("by you") : t("by {name}", { name: names[who] }));
   for (const v of versions) {
-    const name = `Version ${v.versionNo}`;
+    const version = v.versionNo;
     const hours = formatWeeklyHours(v.hoursPerWeek);
     const tone: Tone = items.length === 0 ? "current" : "past";
     if (v.status === "draft") {
       items.push({
         key: `${v.versionNo}-draft`,
-        title: `${name} draft · ${hours}`,
-        caption: viewer === "owner" ? "Now, by you" : "Draft, not sent",
+        title: t("Version {version} draft · {hours}", { version, hours }),
+        caption: viewer === "owner" ? t("Now, by you") : t("Draft, not sent"),
         tone,
       });
     } else if (v.status === "sent") {
       items.push({
         key: `${v.versionNo}-sent`,
-        title: `${name} · ${hours}`,
-        caption: `Sent ${formatDate(v.sentAt ?? v.createdAt)} ${by("owner")}`,
+        title: t("Version {version} · {hours}", { version, hours }),
+        caption: t("Sent {date} {by}", {
+          date: formatDate(v.sentAt ?? v.createdAt),
+          by: by("owner"),
+        }),
         tone,
       });
     } else if (v.status === "change_requested") {
-      const when = formatDate(v.changeRequestedAt ?? v.createdAt);
+      const date = formatDate(v.changeRequestedAt ?? v.createdAt);
       items.push({
         key: `${v.versionNo}-change`,
-        title: viewer === "student" ? "Change requested" : `Change requested by ${names.student}`,
+        title:
+          viewer === "student"
+            ? t("Change requested")
+            : t("Change requested by {name}", { name: names.student }),
         caption:
           viewer === "student"
-            ? `${when} by you`
-            : `${when}${v.changeNote ? ` · "${v.changeNote}"` : ""}`,
+            ? t("{date} by you", { date })
+            : `${date}${v.changeNote ? ` · "${v.changeNote}"` : ""}`,
         tone: "bad",
       });
       items.push({
         key: `${v.versionNo}-sent`,
-        title: `${name} · ${hours}`,
-        caption: `Sent ${formatDate(v.sentAt ?? v.createdAt)}`,
+        title: t("Version {version} · {hours}", { version, hours }),
+        caption: t("Sent {date}", { date: formatDate(v.sentAt ?? v.createdAt) }),
         tone: "past",
       });
     } else {
       items.push({
         key: `${v.versionNo}-${v.status}`,
-        title: `${name} · ${hours}`,
-        caption: `Approved by both on ${formatDate(v.studentApprovedAt ?? v.createdAt)}`,
+        title: t("Version {version} · {hours}", { version, hours }),
+        caption: t("Approved by both on {date}", {
+          date: formatDate(v.studentApprovedAt ?? v.createdAt),
+        }),
         tone: v.status === "approved" ? tone : "past",
       });
     }
@@ -76,9 +87,10 @@ type VersionHistoryProps = {
 };
 
 export function VersionHistory({ versions, viewer, names, className }: VersionHistoryProps) {
+  const t = useT();
   return (
     <ol className={cn("flex flex-col", className)}>
-      {historyItems(versions, viewer, names).map((item, index, all) => (
+      {historyItems(versions, viewer, names, t).map((item, index, all) => (
         <li key={item.key} className="relative flex gap-3 pb-4 last:pb-0">
           {index < all.length - 1 && (
             <span aria-hidden className="absolute top-4 bottom-0 left-1.25 w-0.5 bg-border" />

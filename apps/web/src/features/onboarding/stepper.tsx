@@ -1,10 +1,14 @@
+"use client";
+
 import { Check } from "lucide-react";
 import { Fragment } from "react";
+import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 
 export function Stepper({ steps, current }: { steps: string[]; current: number }) {
+  const t = useT();
   return (
-    <ol aria-label="Progress" className="flex items-center gap-2 sm:gap-3">
+    <ol aria-label={t("Progress")} className="flex items-center gap-2 sm:gap-3">
       {steps.map((label, index) => {
         const n = index + 1;
         const state = n < current ? "done" : n === current ? "current" : "upcoming";
@@ -36,7 +40,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
                   state === "current" ? "text-ink-navy" : "hidden text-text-muted sm:inline",
                 )}
               >
-                {state === "done" && <span className="sr-only">Done: </span>}
+                {state === "done" && <span className="sr-only">{t("Done:")} </span>}
                 {label}
               </span>
             </li>

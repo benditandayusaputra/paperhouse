@@ -12,7 +12,6 @@ export function LocaleToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={() => setLocale(next)}
-      aria-label={next === "en" ? t("Switch to English") : t("Switch to Indonesian")}
       className={cn(
         "relative inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-2 text-body-sm font-semibold text-ink-navy transition-colors ease-standard hover:bg-blue-50 md:h-10",
         className,
@@ -20,6 +19,9 @@ export function LocaleToggle({ className }: { className?: string }) {
     >
       <Languages aria-hidden size={20} strokeWidth={1.75} />
       {locale.toUpperCase()}
+      <span className="sr-only">
+        {next === "en" ? t("Switch to English") : t("Switch to Indonesian")}
+      </span>
     </button>
   );
 }

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { T } from "@/i18n/i18n";
+import { translate } from "@/i18n/translate";
 import type { Schemas } from "@/lib/api/types";
 
 export const preferredDays = [
@@ -50,8 +52,10 @@ export function toApplicationInput(values: ApplyValues): Schemas["ApplicationInp
   };
 }
 
-export function daysLabel(days: string[]) {
-  const labels = preferredDays.filter((d) => days.includes(d.value)).map((d) => d.label);
+const english: T = (key, vars) => translate("en", key, vars);
+
+export function daysLabel(days: string[], t: T = english) {
+  const labels = preferredDays.filter((d) => days.includes(d.value)).map((d) => t(d.label));
   if (labels.length <= 1) return labels[0] ?? "";
-  return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+  return t("{list} and {last}", { list: labels.slice(0, -1).join(", "), last: labels.at(-1)! });
 }

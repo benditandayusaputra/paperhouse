@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MockDataLabel } from "@/components/domain/prototype";
 import { errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
+import { useT } from "@/i18n/i18n";
 import { useAgreements } from "./queries";
 
 const statusBadge: Record<Schemas["AgreementStatus"], { status: BadgeStatus; label: string }> = {
@@ -21,47 +22,49 @@ const statusBadge: Record<Schemas["AgreementStatus"], { status: BadgeStatus; lab
 };
 
 export function AgreementStatusBadge({ status }: { status: Schemas["AgreementStatus"] }) {
+  const t = useT();
   const { status: badge, label } = statusBadge[status];
-  return <Badge status={badge}>{label}</Badge>;
+  return <Badge status={badge}>{t(label)}</Badge>;
 }
 
 export function AgreementList({ as }: { as: "student" | "owner" }) {
+  const t = useT();
   const agreements = useAgreements(as);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <MockDataLabel className="self-start" />
-        <h1 className="text-h1">Agreements</h1>
+        <h1 className="text-h1">{t("Agreements")}</h1>
         <p className="text-text-muted">
           {as === "student"
-            ? "Your Research Agreements with project owners."
-            : "Research Agreements with the students you accepted."}
+            ? t("Your Research Agreements with project owners.")
+            : t("Research Agreements with the students you accepted.")}
         </p>
       </div>
       {agreements.isPending ? (
-        <div aria-busy="true" aria-label="Loading agreements" className="flex flex-col gap-3">
+        <div aria-busy="true" aria-label={t("Loading agreements")} className="flex flex-col gap-3">
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>
       ) : agreements.isError ? (
         <ErrorState
-          title="We could not load your agreements"
-          description="Check your connection and try again."
+          title={t("We could not load your agreements")}
+          description={t("Check your connection and try again.")}
           code={errorCode("AGR", agreements.error)}
           action={
             <Button variant="secondary" size="sm" onClick={() => agreements.refetch()}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         />
       ) : agreements.data.length === 0 ? (
         <EmptyState
           icon={Handshake}
-          title="No agreements yet"
+          title={t("No agreements yet")}
           description={
             as === "student"
-              ? "When an owner accepts your application, the agreement appears here."
-              : "Accept an applicant to start drafting an agreement."
+              ? t("When an owner accepts your application, the agreement appears here.")
+              : t("Accept an applicant to start drafting an agreement.")
           }
         />
       ) : (

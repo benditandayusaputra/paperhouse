@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
+import { useT } from "@/i18n/i18n";
 import { ApiError, errorCode, unwrap } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
 import { AuthPage } from "./signin-panel";
@@ -19,6 +20,7 @@ export type Blocked = { email: string; domain: string; allowedDomains: string[] 
 const adminEmail = "paperhouse-admin@demo.ac.id";
 
 export function NotAllowedCard({ blocked }: { blocked?: Blocked }) {
+  const t = useT();
   const rows = blocked
     ? [
         { domain: blocked.domain, allowed: false },
@@ -32,15 +34,15 @@ export function NotAllowedCard({ blocked }: { blocked?: Blocked }) {
         PaperHouse
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-h2">This email domain is not on the campus list yet</h1>
+        <h1 className="text-h2">{t("This email domain is not on the campus list yet")}</h1>
         <p className="text-body-sm text-text-muted">
           {blocked && (
             <>
-              You signed in as{" "}
+              {t("You signed in as")}{" "}
               <span className="font-mono text-mono text-text">{blocked.email}</span>.{" "}
             </>
           )}
-          Only approved campus domains can use PaperHouse, so your account was not created.
+          {t("Only approved campus domains can use PaperHouse, so your account was not created.")}
         </p>
       </div>
       {rows.length > 0 && (
@@ -49,10 +51,10 @@ export function NotAllowedCard({ blocked }: { blocked?: Blocked }) {
             <thead className="bg-canvas text-text-muted">
               <tr>
                 <th scope="col" className="px-4 py-2 font-medium">
-                  Domain
+                  {t("Domain")}
                 </th>
                 <th scope="col" className="px-4 py-2 font-medium">
-                  Status
+                  {t("Status")}
                 </th>
               </tr>
             </thead>
@@ -63,11 +65,11 @@ export function NotAllowedCard({ blocked }: { blocked?: Blocked }) {
                   <td className="px-4 py-3">
                     {allowed ? (
                       <Badge status="verified" icon={CircleCheck}>
-                        Allowed
+                        {t("Allowed")}
                       </Badge>
                     ) : (
                       <Badge status="notValid" icon={Ban}>
-                        Not allowed
+                        {t("Not allowed")}
                       </Badge>
                     )}
                   </td>
@@ -78,12 +80,13 @@ export function NotAllowedCard({ blocked }: { blocked?: Blocked }) {
         </div>
       )}
       <div className="flex flex-col gap-2">
-        <span className="text-body-sm font-semibold">What you can do</span>
+        <span className="text-body-sm font-semibold">{t("What you can do")}</span>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-body-sm text-text-muted">
-          <li>Sign in again with your campus Google account.</li>
+          <li>{t("Sign in again with your campus Google account.")}</li>
           <li>
-            If your faculty uses another domain, ask the PaperHouse admin to add it. Include the
-            domain and your study program.
+            {t(
+              "If your faculty uses another domain, ask the PaperHouse admin to add it. Include the domain and your study program.",
+            )}
           </li>
         </ol>
       </div>
@@ -91,24 +94,25 @@ export function NotAllowedCard({ blocked }: { blocked?: Blocked }) {
         <Button asChild>
           <Link href="/signin">
             <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
-            Use a campus account
+            {t("Use a campus account")}
           </Link>
         </Button>
         <Button asChild variant="secondary">
           <a href={`mailto:${adminEmail}`}>
             <Mail aria-hidden size={20} strokeWidth={1.75} />
-            Email the admin
+            {t("Email the admin")}
           </a>
         </Button>
       </div>
       <span className="text-caption text-text-muted">
-        Admin contact: {adminEmail} · Faculty of Computing
+        {t("Admin contact: {email} · Faculty of Computing", { email: adminEmail })}
       </span>
     </Card>
   );
 }
 
 export function NotAllowed() {
+  const t = useT();
   const blocked = useQuery({
     queryKey: ["auth", "blocked"],
     queryFn: async () => unwrap(await api.GET("/auth/blocked")).data,
@@ -123,7 +127,7 @@ export function NotAllowed() {
       {blocked.isPending ? (
         <Card
           aria-busy="true"
-          aria-label="Loading"
+          aria-label={t("Loading")}
           className="flex w-full max-w-[480px] flex-col gap-4 px-8 py-10 shadow-modal"
         >
           <Skeleton className="h-8 w-3/4" />
@@ -133,12 +137,12 @@ export function NotAllowed() {
       ) : blocked.isError && !missing ? (
         <div className="w-full max-w-[480px]">
           <ErrorState
-            title="We could not load the sign-in details"
-            description="Check your connection and try again."
+            title={t("We could not load the sign-in details")}
+            description={t("Check your connection and try again.")}
             code={errorCode("AUTH", blocked.error)}
             action={
               <Button variant="secondary" size="sm" onClick={() => blocked.refetch()}>
-                Try again
+                {t("Try again")}
               </Button>
             }
           />

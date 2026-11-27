@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { FieldError } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
+import { useT } from "@/i18n/i18n";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
@@ -23,12 +24,13 @@ export function FileRow({
   file: Pick<Schemas["FileMeta"], "name" | "sizeBytes">;
   isNew?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-body-sm">
       <Paperclip aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-text-muted" />
       <span className="min-w-0 grow truncate">{file.name}</span>
       <span className="shrink-0 text-caption text-text-muted">{formatBytes(file.sizeBytes)}</span>
-      {isNew && <Badge status="active">New</Badge>}
+      {isNew && <Badge status="active">{t("New")}</Badge>}
     </div>
   );
 }
@@ -40,6 +42,7 @@ type EvidencePickerProps = {
 };
 
 export function EvidencePicker({ file, onFileChange, className }: EvidencePickerProps) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   if (file) {
     return (
@@ -47,7 +50,10 @@ export function EvidencePicker({ file, onFileChange, className }: EvidencePicker
         <div className="min-w-0 grow">
           <FileRow file={{ name: file.name, sizeBytes: file.size }} isNew />
         </div>
-        <IconButton aria-label={`Remove ${file.name}`} onClick={() => onFileChange(null)}>
+        <IconButton
+          aria-label={t("Remove {name}", { name: file.name })}
+          onClick={() => onFileChange(null)}
+        >
           <X aria-hidden strokeWidth={1.75} />
         </IconButton>
       </div>
@@ -73,8 +79,8 @@ export function EvidencePicker({ file, onFileChange, className }: EvidencePicker
         />
         <Upload aria-hidden size={20} strokeWidth={1.75} className="shrink-0 text-paper-blue" />
         <span>
-          <span className="font-medium text-paper-blue">Attach proof</span> such as notes, a CSV or
-          a chart. Up to 10 MB.
+          <span className="font-medium text-paper-blue">{t("Attach proof")}</span>{" "}
+          {t("such as notes, a CSV or a chart. Up to 10 MB.")}
         </span>
       </label>
       {error && <FieldError>{error}</FieldError>}

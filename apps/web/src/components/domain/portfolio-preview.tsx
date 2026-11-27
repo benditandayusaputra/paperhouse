@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/i18n/i18n";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatHours } from "@/lib/format";
@@ -25,6 +28,7 @@ export function PortfolioPreview({
   portfolio: PublicPortfolio;
   className?: string;
 }) {
+  const t = useT();
   const { student, totals } = portfolio;
   return (
     <div className={cn(recordSurface, "flex flex-col gap-3 p-5", className)}>
@@ -38,11 +42,11 @@ export function PortfolioPreview({
       <div className="grid grid-cols-3 gap-2">
         <Stat
           reverse
-          label={totals.projects === 1 ? "Project" : "Projects"}
+          label={totals.projects === 1 ? t("Project") : t("Projects")}
           value={totals.projects}
         />
-        <Stat reverse label="Verified" value={formatHours(totals.minutes)} />
-        <Stat reverse label="Roles" value={totals.roles} />
+        <Stat reverse label={t("Verified")} value={formatHours(totals.minutes)} />
+        <Stat reverse label={t("Roles")} value={totals.roles} />
       </div>
       {portfolio.projects.map((project) => (
         <div key={project.title} className="flex flex-col gap-3 border-t border-border pt-3">
@@ -53,7 +57,10 @@ export function PortfolioPreview({
             ))}
           </div>
           <span className="text-caption text-text-muted">
-            {plural(project.entries.length, "entry", "entries")} · Verified by {project.owner.name}
+            {t(project.entries.length === 1 ? "{count} entry" : "{count} entries", {
+              count: project.entries.length,
+            })}{" "}
+            · {t("Verified by {name}", { name: project.owner.name })}
           </span>
         </div>
       ))}

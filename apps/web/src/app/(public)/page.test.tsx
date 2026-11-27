@@ -16,6 +16,6 @@ test("A1 landing leads to sign-in and to the demo verify page", () => {
   );
   expect(screen.getByRole("link", { name: "See how verification works" })).toHaveAttribute(
     "href",
-    "/verify/nadia-putri-7f3k9q",
+    "/verify",
   );
 });

@@ -24,7 +24,7 @@ import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { demoPortfolioSlug } from "@/lib/demo";
 
-const verifyHref = `/verify/${demoPortfolioSlug}`;
+const verifyHref = "/verify";
 
 const steps: { icon: LucideIcon; title: string; text: string }[] = [
   {

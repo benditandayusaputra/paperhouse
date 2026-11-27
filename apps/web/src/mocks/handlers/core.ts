@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { mockConfig, personas, type Persona } from "./fixtures";
+import { mockConfig, personas, type Persona } from "../fixtures";
 
 let current: Persona = "student";
 

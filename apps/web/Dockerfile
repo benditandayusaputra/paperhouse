@@ -7,7 +7,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter web
 COPY apps/web apps/web
-ENV NEXT_TELEMETRY_DISABLED=1
+ARG API_INTERNAL_URL=http://api:8080
+ENV NEXT_TELEMETRY_DISABLED=1 API_INTERNAL_URL=$API_INTERNAL_URL
 RUN pnpm --filter web build
 
 FROM node:24-alpine AS runtime

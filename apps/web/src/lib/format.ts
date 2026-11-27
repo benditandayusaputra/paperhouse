@@ -1,0 +1,54 @@
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const wibOffsetMs = 7 * 60 * 60 * 1000;
+
+function parts(value: string | Date) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [y, m, d] = value.split("-").map(Number);
+    return { y, m: m - 1, d, hh: 0, mm: 0 };
+  }
+  const wib = new Date(new Date(value).getTime() + wibOffsetMs);
+  return {
+    y: wib.getUTCFullYear(),
+    m: wib.getUTCMonth(),
+    d: wib.getUTCDate(),
+    hh: wib.getUTCHours(),
+    mm: wib.getUTCMinutes(),
+  };
+}
+
+export function formatDate(value: string | Date) {
+  const { y, m, d } = parts(value);
+  return `${d} ${months[m]} ${y}`;
+}
+
+export function formatDateRange(start: string | Date, end: string | Date) {
+  const a = parts(start);
+  const b = parts(end);
+  if (a.y === b.y && a.m === b.m) return `${a.d} to ${b.d} ${months[b.m]}`;
+  if (a.y === b.y) return `${a.d} ${months[a.m]} to ${b.d} ${months[b.m]} ${b.y}`;
+  return `${formatDate(start)} to ${formatDate(end)}`;
+}
+
+export function formatTime(value: string | Date) {
+  const { hh, mm } = parts(value);
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} WIB`;
+}
+
+export function formatRupiah(amount: number) {
+  return `Rp${Math.round(amount)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+}
+
+export function formatHours(minutes: number) {
+  const hours = minutes / 60;
+  return `${Number.isInteger(hours) ? hours : hours.toFixed(1)} h`;
+}
+
+export function formatWeeklyHours(hours: number) {
+  return `${hours} h/week`;
+}
+
+export function shortHash(hash: string) {
+  return hash.length <= 8 ? hash : `${hash.slice(0, 4)}...${hash.slice(-4)}`;
+}

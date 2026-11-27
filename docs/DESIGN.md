@@ -43,8 +43,8 @@ Put these in `apps/web/src/styles/globals.css` with Tailwind v4 `@theme`. Use on
   --color-text-muted: #5F6368;    /* 6.3:1 on white */
 
   /* Status (badges, seals and alerts only) */
-  --color-verified: #1E8E3E;  --color-verified-bg: #E6F4EA;
-  --color-pending: #B06000;   --color-pending-bg: #FEF7E0;
+  --color-verified: #137333;  --color-verified-bg: #E6F4EA;
+  --color-pending: #995200;   --color-pending-bg: #FEF7E0;
   --color-returned: #C5221F;  --color-returned-bg: #FCE8E6;
   --color-draft: #5F6368;     --color-draft-bg: #F1F3F4;
   --color-ai: #9334E6;        --color-ai-bg: #F3E8FD;      /* Gemini-drafted fields only (FD) */
@@ -229,6 +229,7 @@ The design's prototype note: press Play on D3. Path: **D3 -> C2 -> C3 -> C4 -> D
 | Portfolio slug | 4 random characters (`nadia-putri-7f3k`) | 6 random characters | Harder to guess |
 | `/verify` landing, `/student/agreements`, `/owner/agreements`, `/admin/users` | not drawn | Build from existing components and table styles | Needed for navigation |
 | Top bar search | Active search field | P2; navigates to Explore with `q` for students | Scope |
+| Verified and pending badge text | #1E8E3E and #B06000 | #137333 and #995200 | Text on the light badge backgrounds failed WCAG AA contrast (3.7:1 and 4.3:1) in the axe checks |
 | C9 email notifications | Toggle | Toggle is stored; emails are not sent | Non-goal (PRD 2.2) |
 
 ## 9. Quality bar for every screen

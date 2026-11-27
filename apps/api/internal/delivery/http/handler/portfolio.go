@@ -298,7 +298,7 @@ func (h Portfolio) Verify(c fiber.Ctx) error {
 		out["headline"] = "This record is genuine"
 		out["subline"] = fmt.Sprintf("Signed by PaperHouse on %s and unchanged since. Checked just now.", signedOn)
 		out["checks"] = []fiber.Map{
-			check("signature", "pass", "Signature matches", "Signed with the PaperHouse server key."),
+			check("signature", "pass", "Signature matches", "Signed with both PaperHouse keys (Ed25519 and ML-DSA-65)."),
 			check("unchanged", "pass", "Unchanged since "+signedOn, "Every entry matches the signed snapshot."),
 			linkActive,
 		}
@@ -331,7 +331,7 @@ func (h Portfolio) Verify(c fiber.Ctx) error {
 			diff[i] = item
 		}
 		out["diff"] = diff
-		out["advice"] = "Ask the student to re-sign their portfolio. The owner must verify the edited entry first, then this link shows the new signature."
+		out["advice"] = "Ask the student to re-sign their portfolio. The owner must verify the edited entry first, then the student re-signs. The link and QR code stay the same."
 	default:
 		out["headline"] = "This record's signature does not match"
 		out["subline"] = "The stored record was altered after it was signed, so it cannot be trusted."

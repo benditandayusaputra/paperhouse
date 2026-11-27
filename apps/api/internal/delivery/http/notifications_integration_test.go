@@ -3,9 +3,15 @@
 package http
 
 import (
+	"bufio"
 	"context"
+	"net"
+	nethttp "net/http"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/gofiber/fiber/v3"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
@@ -84,4 +90,73 @@ func TestNotifications_F10_LogDueReminderOncePerWeek(t *testing.T) {
 	if sent, _ := job.RunLogDue(ctx); sent != 0 {
 		t.Fatalf("a submitted week needs no reminder: %d", sent)
 	}
+}
+
+func TestNotifications_F10_StreamPushesNewNotificationsToTheirOwner(t *testing.T) {
+	h := newHarness(t)
+	nadia := h.signedIn("student")
+	h.signedIn("owner")
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { _ = h.app.Listener(ln, fiber.ListenConfig{DisableStartupMessage: true}) }()
+	t.Cleanup(func() { _ = h.app.ShutdownWithTimeout(time.Second) })
+
+	open := func(cookies map[string]string) *bufio.Reader {
+		req, _ := nethttp.NewRequestWithContext(t.Context(), "GET", "http://"+ln.Addr().String()+"/api/v1/notifications/stream", nil)
+		for name, value := range cookies {
+			req.AddCookie(&nethttp.Cookie{Name: name, Value: value})
+		}
+		resp, err := nethttp.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/event-stream") {
+			t.Fatalf("stream: %d %s", resp.StatusCode, resp.Header.Get("Content-Type"))
+		}
+		t.Cleanup(func() { resp.Body.Close() })
+		return bufio.NewReader(resp.Body)
+	}
+	events := func(r *bufio.Reader) chan string {
+		out := make(chan string, 8)
+		go func() {
+			for {
+				line, err := r.ReadString('\n')
+				if err != nil {
+					close(out)
+					return
+				}
+				if strings.HasPrefix(line, "event: ") {
+					out <- strings.TrimSpace(strings.TrimPrefix(line, "event: "))
+				}
+			}
+		}()
+		return out
+	}
+	nadiaEvents := events(open(nadia.cookies))
+	if got := <-nadiaEvents; got != "ready" {
+		t.Fatalf("first event: %q", got)
+	}
+	time.Sleep(300 * time.Millisecond)
+	h.exec(`INSERT INTO notifications (id, user_id, kind, tone, title, link) VALUES (gen_random_uuid(), $1, 'test', 'info', 'Hello', '/student')`, rinaID)
+	select {
+	case got := <-nadiaEvents:
+		t.Fatalf("nadia got another user's event: %q", got)
+	case <-time.After(time.Second):
+	}
+	h.exec(`INSERT INTO notifications (id, user_id, kind, tone, title, link) VALUES (gen_random_uuid(), $1, 'test', 'info', 'Hello', '/student')`, nadiaID)
+	select {
+	case got := <-nadiaEvents:
+		if got != "notifications" {
+			t.Fatalf("event: %q", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no realtime event within 5 s")
+	}
+	anonymous, _ := nethttp.Get("http://" + ln.Addr().String() + "/api/v1/notifications/stream")
+	if anonymous.StatusCode != 401 {
+		t.Fatalf("anonymous stream: %d", anonymous.StatusCode)
+	}
+	anonymous.Body.Close()
 }

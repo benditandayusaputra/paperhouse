@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe, useSetView } from "@/features/me/queries";
+import { useNotificationStream } from "@/features/notifications/use-notification-stream";
 import type { Me } from "@/lib/api/types";
 import { errorCode } from "@/lib/api/errors";
 import { useT, type T } from "@/i18n/i18n";
@@ -44,6 +45,7 @@ export function AppGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const me = useMe();
   const setView = useSetView();
+  useNotificationStream(Boolean(me.data?.onboardedAt));
   const role = roleFor(pathname, me.data);
   const allowed = me.data ? me.data.capabilities[role] : false;
 

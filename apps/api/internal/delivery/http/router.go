@@ -15,6 +15,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/middleware"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/realtime"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/admin"
@@ -54,6 +55,7 @@ type Deps struct {
 	Funding         *funding.Service
 	Consent         *consent.Service
 	Paste           *paste.Service
+	Hub             *realtime.Hub
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -106,6 +108,9 @@ func NewRouter(deps Deps) *fiber.App {
 	notificationsH := handler.Notifications{Service: deps.Notifications}
 	v1.Get("/notifications", signedIn, notificationsH.List)
 	v1.Post("/notifications/read", signedIn, notificationsH.MarkRead)
+	if deps.Hub != nil {
+		v1.Get("/notifications/stream", signedIn, handler.NotificationStream{Hub: deps.Hub}.Stream)
+	}
 
 	ref := handler.Reference{Source: deps.Reference}
 	v1.Get("/reference/credit-roles", ref.CreditRoles)

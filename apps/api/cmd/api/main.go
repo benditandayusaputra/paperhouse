@@ -21,6 +21,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/gemini"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/realtime"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/storage"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
@@ -123,6 +124,8 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 		Repo: postgres.NewNotifications(pool), Agreements: postgres.NewAgreements(pool), Entries: postgres.NewLogbook(pool), Clock: clk,
 	}
 	notifier.Start(ctx, time.Hour, func(err error) { logger.Error("log due reminders failed", "error", err) })
+	hub := realtime.NewHub()
+	go postgres.Listen(ctx, pool, "ph_notifications", hub.Publish, func(err error) { logger.Warn("notification listener restarting", "error", err) })
 
 	var drafter paste.Drafter
 	if cfg.GeminiAPIKey != "" {
@@ -152,6 +155,7 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 		Funding: &funding.Service{Repo: postgres.NewFunding(pool), Projects: postgres.NewProjects(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
 		Consent: &consent.Service{Repo: postgres.NewConsent(pool), Projects: postgres.NewProjects(pool), Users: users, Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk, BaseURL: cfg.AppBaseURL},
 		Paste:   &paste.Service{Repo: postgres.NewPasteDrafts(pool), Projects: postgres.NewProjects(pool), Drafter: drafter, Clock: clk},
+		Hub:     hub,
 		Projects: &projects.Service{
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},

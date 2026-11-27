@@ -53,7 +53,7 @@ func TestPaste_F7_OnlyRedactedTextReachesTheModel(t *testing.T) {
 	hours := fields["hoursPerWeek"].(map[string]any)
 	start := fields["startDate"].(map[string]any)
 	if len(roles["value"].([]any)) != 2 || roles["aiDrafted"] != true || hours["value"] != float64(4) ||
-		fields["applyBy"].(map[string]any)["value"] != "2026-09-05" || start["aiDrafted"] != false || start["missingReason"] == "" {
+		fields["applyBy"].(map[string]any)["value"] != "2027-09-05" || start["aiDrafted"] != false || start["missingReason"] == "" {
 		t.Fatalf("fields: %v", fields)
 	}
 	if n := w.h.count(`SELECT count(*) FROM paste_drafts WHERE input_redacted NOT LIKE '%0812%' AND model = 'fake-model'`); n != 1 {

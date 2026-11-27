@@ -21,6 +21,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/realtime"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/storage"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
@@ -88,6 +89,8 @@ func newHarnessWith(t *testing.T, features config.Features) *harness {
 	users := postgres.NewUsers(pool)
 	google := &fakeGoogle{}
 	drafter := &fakeDrafter{}
+	hub := realtime.NewHub()
+	go postgres.Listen(t.Context(), pool, "ph_notifications", hub.Publish, func(error) {})
 	app := NewRouter(Deps{
 		Config: cfg, Logger: slog.New(slog.DiscardHandler), Clock: clk,
 		Issuer: issuer, Sealer: sealer, Google: google,
@@ -101,6 +104,7 @@ func newHarnessWith(t *testing.T, features config.Features) *harness {
 		Funding: &funding.Service{Repo: postgres.NewFunding(pool), Projects: postgres.NewProjects(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
 		Consent: &consent.Service{Repo: postgres.NewConsent(pool), Projects: postgres.NewProjects(pool), Users: users, Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk, BaseURL: "http://web.test"},
 		Paste:   &paste.Service{Repo: postgres.NewPasteDrafts(pool), Projects: postgres.NewProjects(pool), Drafter: drafter, Clock: clk},
+		Hub:     hub,
 		Projects: &projects.Service{
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},

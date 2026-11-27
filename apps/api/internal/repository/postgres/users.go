@@ -98,23 +98,17 @@ func (r *Users) Onboard(ctx context.Context, id string, caps domain.Capabilities
 	return nil
 }
 
-const upsertSkill = `
-WITH ins AS (
-    INSERT INTO skills (name) VALUES ($1) ON CONFLICT (name) DO NOTHING RETURNING id
-)
-SELECT id FROM ins UNION ALL SELECT id FROM skills WHERE name = $1 LIMIT 1`
-
 func (r *Users) ReplaceSkills(ctx context.Context, userID string, skills []string) error {
 	q := Conn(ctx, r.pool)
 	if _, err := q.Exec(ctx, `DELETE FROM user_skills WHERE user_id = $1`, userID); err != nil {
 		return err
 	}
 	for i, name := range skills {
-		var skillID int64
-		if err := q.QueryRow(ctx, upsertSkill, name).Scan(&skillID); err != nil {
+		id, err := skillID(ctx, q, name)
+		if err != nil {
 			return err
 		}
-		if _, err := q.Exec(ctx, `INSERT INTO user_skills (user_id, skill_id, position) VALUES ($1, $2, $3)`, userID, skillID, i); err != nil {
+		if _, err := q.Exec(ctx, `INSERT INTO user_skills (user_id, skill_id, position) VALUES ($1, $2, $3)`, userID, id, i); err != nil {
 			return err
 		}
 	}

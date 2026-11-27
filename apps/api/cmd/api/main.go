@@ -26,6 +26,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
 func main() {
@@ -121,6 +122,10 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 			Config: auth.Config{RefreshTTL: cfg.RefreshTokenTTL, DemoEnabled: cfg.DemoLoginEnabled},
 		},
 		Account: &account.Service{Users: users, Tx: tx, Clock: clk},
+		Projects: &projects.Service{
+			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
+		},
+		Reference: postgres.NewReference(pool),
 	})
 	logger.Info("api listening", "addr", cfg.Addr, "env", cfg.AppEnv)
 	return app.Listen(cfg.Addr, fiber.ListenConfig{GracefulContext: ctx, DisableStartupMessage: true})

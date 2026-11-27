@@ -17,6 +17,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/token"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
 type Deps struct {
@@ -30,6 +31,8 @@ type Deps struct {
 	Google          handler.IdentityProvider
 	Auth            *auth.Service
 	Account         *account.Service
+	Projects        *projects.Service
+	Reference       handler.ReferenceSource
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -72,6 +75,27 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Get("/me", signedIn, meH.Get)
 	v1.Post("/me/onboarding", signedIn, meH.Onboard)
 	v1.Patch("/me/view", signedIn, meH.SetView)
+
+	ref := handler.Reference{Source: deps.Reference}
+	v1.Get("/reference/credit-roles", ref.CreditRoles)
+	v1.Get("/reference/skills", signedIn, ref.Skills)
+	v1.Get("/reference/programs", signedIn, ref.Programs)
+
+	projectsH := handler.Projects{Service: deps.Projects}
+	v1.Get("/public/projects/:slug", projectsH.Public)
+
+	owner := v1.Group("/owner", signedIn, middleware.RequireCap(domain.CapOwner))
+	owner.Get("/dashboard", projectsH.Dashboard)
+	owner.Get("/projects", projectsH.List)
+	owner.Post("/projects", projectsH.Create)
+	owner.Get("/projects/:projectId", projectsH.Get)
+	owner.Patch("/projects/:projectId", projectsH.Update)
+	owner.Delete("/projects/:projectId", projectsH.Delete)
+	owner.Post("/projects/:projectId/publish", projectsH.Publish)
+	owner.Post("/projects/:projectId/status", projectsH.Status)
+	owner.Post("/projects/:projectId/needs", projectsH.AddNeed)
+	owner.Patch("/needs/:needId", projectsH.UpdateNeed)
+	owner.Delete("/needs/:needId", projectsH.DeleteNeed)
 	return app
 }
 

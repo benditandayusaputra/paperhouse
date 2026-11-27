@@ -26,6 +26,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/testsupport/pgtest"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/account"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
 
 type fakeGoogle struct{ next oidc.Identity }
@@ -68,6 +69,10 @@ func newHarness(t *testing.T) *harness {
 			Config: auth.Config{RefreshTTL: cfg.RefreshTokenTTL, DemoEnabled: true},
 		},
 		Account: &account.Service{Users: users, Tx: tx, Clock: clk},
+		Projects: &projects.Service{
+			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
+		},
+		Reference: postgres.NewReference(pool),
 	})
 	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk}
 	h.exec(`INSERT INTO campus_domains (domain, audience) VALUES ('student.demo.ac.id', 'students'), ('demo.ac.id', 'staff')`)

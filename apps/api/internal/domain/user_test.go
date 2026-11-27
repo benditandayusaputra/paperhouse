@@ -72,3 +72,11 @@ func TestEmailDomainAndName(t *testing.T) {
 		t.Fatal("name fallback")
 	}
 }
+
+func TestUser_GreetingName(t *testing.T) {
+	for name, want := range map[string]string{"Dr. Rina Kartika": "Dr. Kartika", "Nadia Putri": "Nadia", "Prof. Ani": "Prof. Ani"} {
+		if got := (User{Name: name}).GreetingName(); got != want {
+			t.Errorf("%s: got %s", name, got)
+		}
+	}
+}

@@ -121,6 +121,20 @@ func (u User) HomePath() string {
 	return "/onboarding"
 }
 
+func (u User) GreetingName() string {
+	words := strings.Fields(u.Name)
+	if len(words) == 0 {
+		return ""
+	}
+	switch strings.TrimSuffix(strings.ToLower(words[0]), ".") {
+	case "dr", "prof":
+		if len(words) > 1 {
+			return words[0] + " " + words[len(words)-1]
+		}
+	}
+	return words[0]
+}
+
 func EmailDomain(email string) string {
 	at := strings.LastIndexByte(email, '@')
 	if at < 0 {

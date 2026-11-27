@@ -49,24 +49,26 @@ async function expectNoHorizontalScroll(page: Page, path: string) {
   expect(scrollWidth, `${path} is wider than the viewport`).toBeLessThanOrEqual(clientWidth);
 }
 
-for (const group of screens) {
-  test(`F12 screens fit the viewport and pass axe: ${group.persona ?? "public"}`, async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    if (group.persona) await signInAs(page, group.persona);
-    for (const path of group.paths) {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-      if (!path.includes("does-not-exist") && path !== "/403") {
-        await expect(
-          page.getByText(/^Error 40[34]$/),
-          `${path} must not be an error page`,
-        ).toHaveCount(0);
+for (const theme of ["light", "dark"] as const)
+  for (const group of screens) {
+    test(`F12 screens fit the viewport and pass axe: ${group.persona ?? "public"}, ${theme}`, async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      await page.addInitScript((t) => localStorage.setItem("ph-theme", t), theme);
+      if (group.persona) await signInAs(page, group.persona);
+      for (const path of group.paths) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        if (!path.includes("does-not-exist") && path !== "/403") {
+          await expect(
+            page.getByText(/^Error 40[34]$/),
+            `${path} must not be an error page`,
+          ).toHaveCount(0);
+        }
+        await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
+        await expectNoHorizontalScroll(page, path);
+        await expectNoSeriousA11yViolations(page, `${path} (${theme})`);
       }
-      await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
-      await expectNoHorizontalScroll(page, path);
-      await expectNoSeriousA11yViolations(page, path);
-    }
-  });
-}
+    });
+  }

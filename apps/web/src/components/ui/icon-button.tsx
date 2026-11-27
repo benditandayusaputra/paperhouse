@@ -10,7 +10,7 @@ const iconButtonVariants = cva(
       variant: {
         ghost: "text-ink-navy hover:bg-blue-50",
         outline: "border border-border bg-surface text-ink-navy hover:bg-blue-50",
-        onNavy: "text-mist hover:bg-surface/10 hover:text-surface",
+        onNavy: "text-mist hover:bg-on-nav/10 hover:text-on-nav",
       },
     },
     defaultVariants: { variant: "ghost" },
@@ -38,7 +38,7 @@ export function IconButton({
     count && count > 0 ? (
       <span
         aria-hidden
-        className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-returned px-1 text-caption text-surface"
+        className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-returned px-1 text-caption text-on-accent"
       >
         {count}
       </span>

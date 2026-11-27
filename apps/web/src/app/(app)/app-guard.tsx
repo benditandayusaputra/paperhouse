@@ -89,7 +89,7 @@ export function AppGuard({ children }: { children: ReactNode }) {
 export function ShellSkeleton() {
   return (
     <div className="flex min-h-dvh" aria-busy="true" aria-label="Loading">
-      <div className="hidden w-sidebar bg-ink-navy lg:block" />
+      <div className="hidden w-sidebar bg-nav lg:block" />
       <div className="flex grow flex-col gap-4 p-8">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-96" />

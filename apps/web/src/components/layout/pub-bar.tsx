@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { demoProjectSlug } from "@/lib/demo";
 import { BrandMark } from "./brand";
+import { ThemeToggle } from "./theme-toggle";
 
 const publicLinks = [
   { label: "How it works", href: "/#how" },
@@ -39,6 +40,7 @@ export function PubBar({
           </ul>
         </nav>
         <div className="grow" />
+        <ThemeToggle />
         {showSignIn && (
           <Button asChild variant="secondary" size="sm">
             <Link href="/signin">Sign in</Link>

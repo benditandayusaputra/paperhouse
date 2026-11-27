@@ -112,7 +112,7 @@ function StepCard({
       )}
     >
       <div className="flex items-center gap-2">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-paper-blue text-caption text-surface">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-paper-blue text-caption text-on-accent">
           {n}
         </span>
         <span className="grow text-body-sm font-semibold text-ink-navy">{title}</span>
@@ -173,7 +173,7 @@ export default function Home() {
               className={cn(recordSurface, "flex w-full max-w-[360px] flex-col gap-3 px-5 py-4")}
             >
               <div className="flex items-center gap-2">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-paper-blue text-caption text-surface">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-paper-blue text-caption text-on-accent">
                   1
                 </span>
                 <span className="grow text-body-sm font-semibold text-ink-navy">

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { NotificationsMenu, notificationsLabel } from "@/features/notifications/notifications-menu";
 import { cn } from "@/lib/cn";
 import { BrandMark } from "./brand";
+import { ThemeToggle } from "./theme-toggle";
 import { searchPlaceholders, type Role } from "./nav";
 
 type TopBarProps = {
@@ -55,6 +56,7 @@ export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps)
           </form>
         )}
         <div className="grow" />
+        <ThemeToggle />
         <NotificationsMenu unreadCount={unreadCount} />
         {role === "owner" && (
           <Button asChild>
@@ -73,6 +75,7 @@ export function TopBar({ role, title, unreadCount = 0, className }: TopBarProps)
       >
         <BrandMark className="size-7" />
         <span className="grow truncate text-h3 text-ink-navy">{title}</span>
+        <ThemeToggle />
         <NotificationsLink unreadCount={unreadCount} />
       </header>
     </>

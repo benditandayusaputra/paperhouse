@@ -140,7 +140,7 @@ function Stepper() {
                 "flex size-7 items-center justify-center rounded-full text-caption",
                 current
                   ? "border-2 border-paper-blue text-paper-blue"
-                  : "bg-paper-blue text-surface",
+                  : "bg-paper-blue text-on-accent",
               )}
             >
               {current ? index + 1 : <Check size={16} strokeWidth={2} />}

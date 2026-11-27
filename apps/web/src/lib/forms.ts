@@ -15,7 +15,10 @@ export function zodResolver<T extends FieldValues>(schema: ZodType<T>): Resolver
   };
 }
 
-export function applyServerErrors<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>) {
+export function applyServerErrors<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+) {
   if (!(error instanceof ApiError)) return false;
   const entries = Object.entries(error.fields);
   for (const [field, message] of entries) setError(field as Path<T>, { type: "server", message });

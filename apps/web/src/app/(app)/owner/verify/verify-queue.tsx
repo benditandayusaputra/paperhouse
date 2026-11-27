@@ -230,9 +230,9 @@ export function VerifyQueue() {
         {toast && (
           <div
             role="status"
-            className="flex w-fit flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-ink-navy px-4 py-2 text-body-sm text-surface shadow-modal"
+            className="flex w-fit flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-nav px-4 py-2 text-body-sm text-on-nav shadow-modal"
           >
-            <CircleCheck aria-hidden size={20} strokeWidth={1.75} className="text-verified-bg" />
+            <CircleCheck aria-hidden size={20} strokeWidth={1.75} className="text-on-nav" />
             <span>
               Week {toast.item.entry.weekNo} verified and signed for {toast.item.student.name}
             </span>
@@ -240,7 +240,7 @@ export function VerifyQueue() {
               variant="tertiary"
               size="sm"
               onClick={undo}
-              className="text-surface hover:bg-surface/10"
+              className="text-on-nav hover:bg-on-nav/10"
             >
               Undo
             </Button>

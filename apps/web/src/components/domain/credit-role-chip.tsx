@@ -55,7 +55,7 @@ export function CreditRoleChip({
         <Tooltip.Portal>
           <Tooltip.Content
             sideOffset={6}
-            className="z-50 max-w-64 rounded-control bg-ink-navy px-3 py-2 text-body-sm text-surface shadow-modal"
+            className="z-50 max-w-64 rounded-control bg-nav px-3 py-2 text-body-sm text-on-nav shadow-modal"
           >
             {creditRoles[role]?.definition}
             <Tooltip.Arrow className="fill-ink-navy" />

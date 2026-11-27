@@ -25,7 +25,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
                   "flex size-7 items-center justify-center rounded-full text-caption",
                   state === "upcoming"
                     ? "border border-border bg-surface text-text-muted"
-                    : "bg-paper-blue text-surface",
+                    : "bg-paper-blue text-on-accent",
                 )}
               >
                 {state === "done" ? <Check aria-hidden size={16} strokeWidth={1.75} /> : n}

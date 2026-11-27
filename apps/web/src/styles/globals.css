@@ -25,6 +25,11 @@
   --color-ai: #9334e6;
   --color-ai-bg: #f3e8fd;
 
+  --color-on-accent: #ffffff;
+  --color-nav: #021b57;
+  --color-on-nav: #ffffff;
+  --color-scrim: #021b57;
+
   --text-*: initial;
   --text-display: 2.5rem;
   --text-display--line-height: 3rem;
@@ -74,12 +79,51 @@
   --font-mono: var(--font-google-sans-code, "Google Sans Code"), ui-monospace, monospace;
 }
 
+@keyframes route-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 90%;
+  }
+}
+
 @utility dotgrid {
   background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
 @layer base {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ink-navy: #e3eafb;
+    --color-paper-blue: #8ab4f8;
+    --color-blue-50: #16233f;
+    --color-blue-100: #1e3260;
+    --color-mist: #8fa3d1;
+    --color-surface: #171b24;
+    --color-canvas: #0f1218;
+    --color-border: #2e3442;
+    --color-text: #e6e8ec;
+    --color-text-muted: #a3a9b5;
+    --color-verified: #81c995;
+    --color-verified-bg: #16301f;
+    --color-pending: #fdd663;
+    --color-pending-bg: #3a2e10;
+    --color-returned: #f28b82;
+    --color-returned-bg: #3b1816;
+    --color-draft: #a3a9b5;
+    --color-draft-bg: #262b36;
+    --color-ai: #d7aefb;
+    --color-ai-bg: #2d1c42;
+    --color-on-accent: #0b1220;
+    --color-nav: #0b1020;
+    --color-on-nav: #e6e8ec;
+    --color-scrim: #000000;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.5);
+    --shadow-modal: 0 8px 24px rgb(0 0 0 / 0.6);
+  }
+
   html {
     color: var(--color-text);
     background-color: var(--color-canvas);

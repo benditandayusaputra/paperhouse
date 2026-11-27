@@ -33,7 +33,7 @@ export function ConfirmDialog({
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-50 bg-ink-navy/40" />
+        <AlertDialog.Overlay className="fixed inset-0 z-50 bg-scrim/40" />
         <AlertDialog.Content className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-col gap-4 rounded-sheet bg-surface p-6 shadow-modal md:top-1/2 md:bottom-auto md:-translate-y-1/2">
           <div className="flex items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-returned-bg text-returned">

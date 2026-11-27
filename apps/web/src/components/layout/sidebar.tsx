@@ -29,13 +29,13 @@ export function Sidebar({
     <nav
       aria-label="Main"
       className={cn(
-        "flex h-full w-sidebar shrink-0 flex-col gap-6 bg-ink-navy px-4 py-5 text-surface",
+        "flex h-full w-sidebar shrink-0 flex-col gap-6 bg-nav px-4 py-5 text-on-nav",
         className,
       )}
     >
       <Link
         href="/"
-        className="flex h-11 items-center gap-3 rounded-control px-2 text-h3 text-surface"
+        className="flex h-11 items-center gap-3 rounded-control px-2 text-h3 text-on-nav"
       >
         <BrandMark />
         PaperHouse
@@ -51,15 +51,15 @@ export function Sidebar({
                 className={cn(
                   "flex h-11 items-center gap-3 rounded-control px-3 text-body-sm font-medium transition-colors ease-standard",
                   isActive
-                    ? "bg-paper-blue text-surface"
-                    : "text-surface/85 hover:bg-surface/10 hover:text-surface",
+                    ? "bg-on-nav/15 text-on-nav"
+                    : "text-on-nav/85 hover:bg-on-nav/10 hover:text-on-nav",
                 )}
               >
                 <Icon
                   aria-hidden
                   size={20}
                   strokeWidth={1.75}
-                  className={isActive ? "text-surface" : "text-mist"}
+                  className={isActive ? "text-on-nav" : "text-mist"}
                 />
                 {label}
               </Link>
@@ -71,7 +71,7 @@ export function Sidebar({
         {showRoleSwitch && (
           <div className="flex flex-col gap-2">
             <span className="text-caption text-mist">Viewing as</span>
-            <div className="grid grid-cols-2 gap-1 rounded-control bg-surface/10 p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-control bg-on-nav/10 p-1">
               {roleLinks.map(({ role: linkRole, label, href, icon: Icon }) => (
                 <Link
                   key={linkRole}
@@ -79,9 +79,7 @@ export function Sidebar({
                   aria-current={linkRole === role ? "page" : undefined}
                   className={cn(
                     "flex h-11 items-center justify-center gap-1.5 rounded-control text-body-sm font-medium md:h-9",
-                    linkRole === role
-                      ? "bg-surface text-ink-navy"
-                      : "text-surface/85 hover:text-surface",
+                    linkRole === role ? "bg-on-nav text-nav" : "text-on-nav/85 hover:text-on-nav",
                   )}
                 >
                   <Icon aria-hidden size={16} strokeWidth={1.75} />

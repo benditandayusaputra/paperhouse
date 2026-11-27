@@ -230,7 +230,7 @@ function RequestChangeDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink-navy/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/40" />
         <Dialog.Content className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-col gap-4 rounded-sheet bg-surface p-6 shadow-modal md:top-1/2 md:bottom-auto md:-translate-y-1/2">
           <div className="flex items-start justify-between gap-3">
             <Dialog.Title className="text-h3 text-ink-navy">Request a change</Dialog.Title>

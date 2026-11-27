@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Google_Sans, Google_Sans_Code } from "next/font/google";
+import { Suspense } from "react";
+import { RouteProgress } from "@/components/layout/route-progress";
+import { themeScript } from "@/lib/theme-script";
 import { Providers } from "./providers";
 import "@/styles/globals.css";
 
@@ -27,8 +30,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${googleSans.variable} ${googleSansCode.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
+        <Suspense>
+          <RouteProgress />
+        </Suspense>
         <Providers>{children}</Providers>
       </body>
     </html>

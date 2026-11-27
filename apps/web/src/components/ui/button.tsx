@@ -9,11 +9,11 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-paper-blue text-surface hover:bg-ink-navy",
+        primary: "bg-paper-blue text-on-accent hover:bg-paper-blue/85",
         secondary:
           "border border-border bg-surface text-paper-blue hover:border-paper-blue hover:bg-blue-50",
         tertiary: "bg-transparent text-paper-blue hover:bg-blue-50",
-        destructive: "bg-returned text-surface hover:bg-returned/85",
+        destructive: "bg-returned text-on-accent hover:bg-returned/85",
       },
       size: {
         md: "h-12 px-4 text-body md:h-10 md:text-body-sm",

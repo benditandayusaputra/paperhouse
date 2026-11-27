@@ -28,8 +28,8 @@ export function SignOutMenuItem() {
 export function AccountMenu({ person }: { person: Person }) {
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="flex w-full cursor-pointer items-center gap-3 rounded-control bg-surface/5 p-2 text-left hover:bg-surface/10">
-        <Avatar initials={person.initials} className="bg-paper-blue text-surface" />
+      <DropdownMenu.Trigger className="flex w-full cursor-pointer items-center gap-3 rounded-control bg-on-nav/5 p-2 text-left hover:bg-on-nav/10">
+        <Avatar initials={person.initials} className="bg-paper-blue text-on-accent" />
         <span className="flex min-w-0 grow flex-col">
           <span className="truncate text-body-sm font-medium">{person.name}</span>
           <span className="truncate text-caption font-normal text-mist">{person.sub}</span>

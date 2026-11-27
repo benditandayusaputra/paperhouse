@@ -44,6 +44,7 @@ type AdminUser struct {
 	Email             string
 	Caps              Capabilities
 	DeletionRequested bool
+	AvatarFileID      string
 	CreatedAt         time.Time
 }
 

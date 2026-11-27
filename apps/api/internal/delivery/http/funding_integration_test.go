@@ -83,6 +83,18 @@ func TestFunding_F9_PledgesUpdateProgressAndAreLabelledSimulation(t *testing.T) 
 	if res := visitor.do("POST", "/api/v1/public/funding-goals/"+goal+"/pledges", pledge(50_000, "Late")); res.status != 409 {
 		t.Fatalf("pledge on a closed goal: %d %v", res.status, res.body)
 	}
+	edited := w.owner.do("PATCH", "/api/v1/owner/funding-goals/"+goal, map[string]any{
+		"title": "Transport for interviews, renamed", "purpose": "", "targetAmount": 1_000_000, "openUntil": "2026-12-31",
+	})
+	if edited.status != 200 || data(edited)["status"] != "closed" {
+		t.Fatalf("editing a closed goal must keep it closed: %d %v", edited.status, edited.body)
+	}
+	reopened := w.owner.do("PATCH", "/api/v1/owner/funding-goals/"+goal, map[string]any{
+		"title": "Transport for interviews", "purpose": "", "targetAmount": 1_000_000, "openUntil": "2026-12-31", "status": "open",
+	})
+	if reopened.status != 200 || data(reopened)["status"] != "open" {
+		t.Fatalf("reopen: %d %v", reopened.status, reopened.body)
+	}
 	if pub := visitor.do("GET", "/api/v1/public/funding-goals/"+goal, nil); pub.status != 200 || data(pub)["supporters"] != float64(2) {
 		t.Fatalf("public goal: %d %v", pub.status, pub.body)
 	}

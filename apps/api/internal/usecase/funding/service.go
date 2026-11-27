@@ -107,6 +107,9 @@ func (s *Service) UpdateGoal(ctx context.Context, actor domain.Actor, goalID str
 		return domain.FundingGoal{}, err
 	}
 	in.ID, in.NeedID, in.ProjectID = current.ID, current.NeedID, current.ProjectID
+	if in.Status == "" {
+		in.Status = current.Status
+	}
 	if in.OpenUntil.IsZero() {
 		in.OpenUntil = current.OpenUntil
 	}

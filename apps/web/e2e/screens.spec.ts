@@ -38,7 +38,7 @@ const screens: { persona?: Persona; paths: string[] }[] = [
       "/owner/verify",
     ],
   },
-  { persona: "admin", paths: ["/admin/domains", "/admin/users", "/admin/audit"] },
+  { persona: "admin", paths: ["/admin", "/admin/domains", "/admin/users", "/admin/audit"] },
 ];
 
 async function expectNoHorizontalScroll(page: Page, path: string) {

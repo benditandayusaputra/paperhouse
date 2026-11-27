@@ -90,14 +90,14 @@ func (r *Admin) ListUsers(ctx context.Context, query string, limit, offset int) 
 	rows, err := q.Query(ctx, `
 SELECT u.id, u.name, u.email, u.is_student, u.is_owner, u.is_admin,
        EXISTS (SELECT 1 FROM deletion_requests dr WHERE dr.user_id = u.id AND dr.status = 'requested'),
-       u.created_at
+       u.created_at, COALESCE(u.avatar_file_id::text, '')
 FROM users u WHERE `+where+` ORDER BY u.name, u.id LIMIT $2 OFFSET $3`, pattern, limit, offset)
 	if err != nil {
 		return nil, 0, err
 	}
 	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.AdminUser, error) {
 		var u domain.AdminUser
-		err := row.Scan(&u.ID, &u.Name, &u.Email, &u.Caps.Student, &u.Caps.Owner, &u.Caps.Admin, &u.DeletionRequested, &u.CreatedAt)
+		err := row.Scan(&u.ID, &u.Name, &u.Email, &u.Caps.Student, &u.Caps.Owner, &u.Caps.Admin, &u.DeletionRequested, &u.CreatedAt, &u.AvatarFileID)
 		return u, err
 	})
 	return list, total, err

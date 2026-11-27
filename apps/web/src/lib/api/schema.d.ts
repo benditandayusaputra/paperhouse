@@ -4754,6 +4754,8 @@ export interface components {
                 owner?: boolean;
                 admin?: boolean;
             };
+            /** @description Profile photo path */
+            avatarUrl?: string;
             deletionRequested?: boolean;
             /** Format: date-time */
             createdAt: string;

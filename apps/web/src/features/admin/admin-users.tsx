@@ -3,6 +3,7 @@
 import { Search, Users } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,6 +16,16 @@ import { useAdminUsers, type AdminUser } from "./queries";
 import { DataTable, Pagination, TableLoading } from "./table";
 
 const pageSize = 20;
+
+function initialsOf(name: string) {
+  const letters = name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter((c) => c && c === c.toUpperCase() && /\p{L}/u.test(c));
+  return (
+    (letters.length > 2 ? letters.slice(-2) : letters).join("") || name.slice(0, 1).toUpperCase()
+  );
+}
 
 function roles(t: T, u: AdminUser) {
   const c = u.capabilities;
@@ -80,7 +91,8 @@ export function AdminUsers() {
           rows={users.data.data.map((u) => ({
             key: u.id,
             cells: [
-              <span key="n" className="font-medium text-ink-navy">
+              <span key="n" className="flex items-center gap-3 font-medium text-ink-navy">
+                <Avatar initials={initialsOf(u.name)} src={u.avatarUrl} />
                 {u.name}
               </span>,
               <span key="e" className="font-mono text-mono">

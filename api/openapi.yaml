@@ -2643,6 +2643,7 @@ components:
             student: { type: boolean }
             owner: { type: boolean }
             admin: { type: boolean }
+        avatarUrl: { type: string, description: Profile photo path, when set }
         deletionRequested: { type: boolean }
         createdAt: { type: string, format: date-time }
     AuditAction:

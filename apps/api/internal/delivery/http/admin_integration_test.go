@@ -191,9 +191,12 @@ func TestAdmin_F11_4_UsersSearchShowsDeletionRequests(t *testing.T) {
 	if n := h.count(`SELECT count(*) FROM audit_events WHERE action = 'account_deletion_requested'`); n != 1 {
 		t.Fatalf("deletion audit events: %d", n)
 	}
+	photo := data(nadia.upload("avatar", "me.png", pngBytes()))["id"].(string)
+	nadia.do("PUT", "/api/v1/me/avatar", map[string]any{"fileId": photo})
 	admin := h.signedIn("admin")
 	found := admin.do("GET", "/api/v1/admin/users?q=nadia", nil)
-	if total(found) != 1 || list(found)[0].(map[string]any)["deletionRequested"] != true {
+	if total(found) != 1 || list(found)[0].(map[string]any)["deletionRequested"] != true ||
+		list(found)[0].(map[string]any)["avatarUrl"] != "/api/v1/files/"+photo {
 		t.Fatalf("search: %v", found.body)
 	}
 	if all := admin.do("GET", "/api/v1/admin/users", nil); total(all) != 3 {

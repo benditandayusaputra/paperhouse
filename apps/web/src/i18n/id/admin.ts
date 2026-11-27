@@ -280,4 +280,13 @@ export const admin: Record<string, string> = {
   "Loading applications": "Memuat lamaran",
   "Loading agreement": "Memuat perjanjian",
   "Checking the record": "Memeriksa catatan",
+  "We could not load the overview": "Kami tidak bisa memuat ringkasan",
+  "Who can sign in, who uses PaperHouse, and what changed lately.":
+    "Siapa yang bisa masuk, siapa yang memakai PaperHouse, dan apa yang berubah belakangan ini.",
+  "Blocked sign-ins, 7 days": "Masuk diblokir, 7 hari",
+  "Deletion requests": "Permintaan penghapusan",
+  "Manage domains": "Kelola domain",
+  "Most blocked: {domain} ({count})": "Paling sering diblokir: {domain} ({count})",
+  "Recent activity": "Aktivitas terbaru",
+  "Open audit log": "Buka log audit",
 };

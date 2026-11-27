@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, FolderOpen, Lock, PiggyBank, Plus, Users } from "lucide-react";
+import { ExternalLink, FolderOpen, Lock, LockOpen, PiggyBank, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/domain/confirm-dialog";
@@ -21,6 +21,7 @@ import { DataTable, TableLoading } from "@/features/admin/table";
 import { useConfig } from "@/features/me/queries";
 import { useOwnerProject, useOwnerProjects } from "@/features/projects/queries";
 import { ShareButton } from "@/features/projects/share-button";
+import { todayInJakarta } from "@/features/logbook/schema";
 import { useT, type T } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
@@ -219,12 +220,14 @@ function GoalForm({
   goal,
   initial,
   onDone,
+  reopen = false,
 }: {
   projectId: string;
   needId: string;
   goal?: FundingGoal;
   initial: GoalValues;
   onDone: () => void;
+  reopen?: boolean;
 }) {
   const t = useT();
   const create = useCreateGoal(projectId);
@@ -247,7 +250,7 @@ function GoalForm({
     });
     if (!parsed.success) return setLocal(fieldErrors(parsed.error));
     setLocal({});
-    const body = { needId, ...parsed.data };
+    const body = { needId, ...parsed.data, ...(reopen ? { status: "open" as const } : {}) };
     if (goal) update.mutate({ goalId: goal.id, body }, { onSuccess: onDone });
     else create.mutate(body, { onSuccess: onDone });
   };
@@ -320,8 +323,30 @@ function GoalCard({
   const t = useT();
   const [editing, setEditing] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const close = useUpdateGoal(projectId);
+  const reopen = useUpdateGoal(projectId);
   const closed = goal.status === "closed";
+  const expired = goal.openUntil < todayInJakarta();
+
+  const reopenGoal = () => {
+    if (expired) {
+      setReopening(true);
+      setEditing(true);
+      return;
+    }
+    reopen.mutate({
+      goalId: goal.id,
+      body: {
+        needId: goal.needId,
+        title: goal.title,
+        purpose: goal.purpose,
+        targetAmount: goal.targetAmount,
+        openUntil: goal.openUntil,
+        status: "open",
+      },
+    });
+  };
 
   const confirmClose = () =>
     close.mutate(
@@ -356,18 +381,31 @@ function GoalCard({
       </div>
 
       {editing ? (
-        <GoalForm
-          projectId={projectId}
-          needId={goal.needId}
-          goal={goal}
-          initial={{
-            title: goal.title,
-            purpose: goal.purpose,
-            target: String(goal.targetAmount),
-            openUntil: goal.openUntil,
-          }}
-          onDone={() => setEditing(false)}
-        />
+        <>
+          {reopening && (
+            <Alert tone="info">
+              {t("This goal ended on {date}. Choose a new open until date to reopen it.", {
+                date: formatDate(goal.openUntil),
+              })}
+            </Alert>
+          )}
+          <GoalForm
+            projectId={projectId}
+            needId={goal.needId}
+            goal={goal}
+            initial={{
+              title: goal.title,
+              purpose: goal.purpose,
+              target: String(goal.targetAmount),
+              openUntil: expired && reopening ? "" : goal.openUntil,
+            }}
+            reopen={reopening}
+            onDone={() => {
+              setEditing(false);
+              setReopening(false);
+            }}
+          />
+        </>
       ) : (
         <>
           <div className="flex flex-col gap-1">
@@ -408,12 +446,18 @@ function GoalCard({
                 {t("Preview pledge sheet")}
               </Link>
             </Button>
-            {!closed && (
+            {closed ? (
+              <Button variant="tertiary" loading={reopen.isPending} onClick={reopenGoal}>
+                <LockOpen aria-hidden size={20} strokeWidth={1.75} />
+                {t("Reopen goal")}
+              </Button>
+            ) : (
               <Button variant="tertiary" onClick={() => setClosing(true)}>
                 <Lock aria-hidden size={20} strokeWidth={1.75} />
                 {t("Close goal")}
               </Button>
             )}
+            {reopen.isError && <FieldError>{failure(t, reopen.error)}</FieldError>}
           </div>
         </>
       )}

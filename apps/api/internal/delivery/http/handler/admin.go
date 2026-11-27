@@ -103,6 +103,7 @@ type adminUserDTO struct {
 	Email             string          `json:"email"`
 	Capabilities      capabilitiesDTO `json:"capabilities"`
 	DeletionRequested bool            `json:"deletionRequested"`
+	AvatarURL         string          `json:"avatarUrl,omitempty"`
 	CreatedAt         time.Time       `json:"createdAt"`
 }
 
@@ -114,7 +115,7 @@ func (h Admin) Users(c fiber.Ctx) error {
 	}
 	out := make([]adminUserDTO, len(p.Items))
 	for i, u := range p.Items {
-		out[i] = adminUserDTO{ID: u.ID, Name: u.Name, Email: u.Email, DeletionRequested: u.DeletionRequested, CreatedAt: u.CreatedAt.UTC(),
+		out[i] = adminUserDTO{ID: u.ID, Name: u.Name, Email: u.Email, DeletionRequested: u.DeletionRequested, CreatedAt: u.CreatedAt.UTC(), AvatarURL: avatarURL(u.AvatarFileID),
 			Capabilities: capabilitiesDTO{Student: u.Caps.Student, Owner: u.Caps.Owner, Admin: u.Caps.Admin}}
 	}
 	return List(c, out, page, p.Total)

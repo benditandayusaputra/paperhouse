@@ -105,4 +105,7 @@ export const funding: Record<string, string> = {
   "Pledged so far": "Terkumpul sejauh ini",
   "{pledged} of {target} pledged (simulation)": "{pledged} dari {target} terkumpul (simulasi)",
   "Share goal": "Bagikan target",
+  "Reopen goal": "Buka kembali target",
+  "This goal ended on {date}. Choose a new open until date to reopen it.":
+    "Target ini berakhir pada {date}. Pilih tanggal dibuka sampai yang baru untuk membukanya kembali.",
 };

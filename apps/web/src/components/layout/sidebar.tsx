@@ -5,7 +5,8 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { AccountMenu, type Person } from "./account-menu";
 import { BrandMark } from "./brand";
-import { sidebarItems, type Role } from "./nav";
+import { visibleItems, type Role } from "./nav";
+import { useConfig } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
 
 type SidebarProps = {
@@ -29,6 +30,7 @@ export function Sidebar({
   className,
 }: SidebarProps) {
   const t = useT();
+  const config = useConfig();
   return (
     <nav
       aria-label={t("Main")}
@@ -45,7 +47,7 @@ export function Sidebar({
         PaperHouse
       </Link>
       <ul className="flex flex-col gap-1">
-        {sidebarItems[role].map(({ key, label, href, icon: Icon }) => {
+        {visibleItems(role, config.data?.features).map(({ key, label, href, icon: Icon }) => {
           const isActive = key === active;
           return (
             <li key={key}>

@@ -55,7 +55,8 @@ export const common: Record<string, string> = {
   "You do not have access to this.": "Anda tidak punya akses ke halaman ini.",
   "We could not find that.": "Kami tidak menemukannya.",
   "This action is not possible right now.": "Tindakan ini belum bisa dilakukan sekarang.",
-  "Too many attempts. Wait a minute and try again.": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
+  "Too many attempts. Wait a minute and try again.":
+    "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
   "Refresh the page and try again.": "Muat ulang halaman, lalu coba lagi.",
   "This feature is turned off.": "Fitur ini sedang dimatikan.",
   Verified: "Terverifikasi",

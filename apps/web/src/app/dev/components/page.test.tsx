@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import ComponentsCatalog from "./page";
@@ -5,7 +6,13 @@ import ComponentsCatalog from "./page";
 afterEach(cleanup);
 
 test("catalog renders every design system section", () => {
-  render(<ComponentsCatalog />);
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } })}
+    >
+      <ComponentsCatalog />
+    </QueryClientProvider>,
+  );
   for (const title of [
     "Color",
     "Typography",

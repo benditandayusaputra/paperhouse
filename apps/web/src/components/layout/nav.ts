@@ -7,7 +7,9 @@ import {
   History,
   House,
   LayoutDashboard,
+  MessageSquareText,
   NotebookPen,
+  PiggyBank,
   Search,
   Send,
   User,
@@ -18,7 +20,15 @@ import {
 
 export type Role = "student" | "owner" | "admin";
 
-export type NavItem = { key: string; label: string; href: string; icon: LucideIcon };
+export type Feature = "pasteToPost" | "consent" | "funding";
+
+export type NavItem = {
+  key: string;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  feature?: Feature;
+};
 
 export const sidebarItems: Record<Role, NavItem[]> = {
   student: [
@@ -36,6 +46,20 @@ export const sidebarItems: Record<Role, NavItem[]> = {
     { key: "applicants", label: "Applicants", href: "/owner/applicants", icon: UserCheck },
     { key: "agreements", label: "Agreements", href: "/owner/agreements", icon: Handshake },
     { key: "verify", label: "Verify logs", href: "/owner/verify", icon: CircleCheck },
+    {
+      key: "sessions",
+      label: "Informant sessions",
+      href: "/owner/sessions",
+      icon: MessageSquareText,
+      feature: "consent",
+    },
+    {
+      key: "funding",
+      label: "Funding",
+      href: "/owner/funding",
+      icon: PiggyBank,
+      feature: "funding",
+    },
     { key: "profile", label: "Profile", href: "/profile", icon: User },
   ],
   admin: [
@@ -67,8 +91,12 @@ const tabKeys: Record<Role, { key: string; label: string }[]> = {
   ],
 };
 
-export function tabItems(role: Role) {
-  const items = sidebarItems[role];
+export function visibleItems(role: Role, features?: Partial<Record<Feature, boolean>>) {
+  return sidebarItems[role].filter((item) => !item.feature || features?.[item.feature]);
+}
+
+export function tabItems(role: Role, features?: Partial<Record<Feature, boolean>>) {
+  const items = visibleItems(role, features);
   const tabs = tabKeys[role].map(({ key, label }) => ({
     ...items.find((item) => item.key === key)!,
     label,

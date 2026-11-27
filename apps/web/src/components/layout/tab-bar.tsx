@@ -6,6 +6,7 @@ import { DropdownMenu } from "radix-ui";
 import { cn } from "@/lib/cn";
 import { SignOutMenuItem } from "./account-menu";
 import { tabItems, type Role } from "./nav";
+import { useConfig } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
 
 type TabBarProps = { role: Role; active: string; className?: string };
@@ -14,7 +15,8 @@ const tabClasses =
   "flex h-full min-w-0 flex-col items-center justify-center gap-1 text-caption transition-colors ease-standard";
 
 export function TabBar({ role, active, className }: TabBarProps) {
-  const { tabs, more } = tabItems(role);
+  const config = useConfig();
+  const { tabs, more } = tabItems(role, config.data?.features);
   const moreActive = more.some((item) => item.key === active);
   const t = useT();
   return (

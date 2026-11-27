@@ -7,6 +7,7 @@ import {
   GraduationCap,
   Handshake,
   Info,
+  LayoutDashboard,
   Megaphone,
   NotebookPen,
   QrCode,
@@ -20,6 +21,7 @@ import { recordSurface } from "@/components/domain/record-card";
 import { SealBlock, VerificationSeal } from "@/components/domain/verification-seal";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { sessionHome, useSession } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { demoPortfolioSlug } from "@/lib/demo";
@@ -132,6 +134,7 @@ function Overline({ children }: { children: ReactNode }) {
 
 export default function Home() {
   const t = useT();
+  const session = useSession();
   return (
     <main id="main" className="flex flex-col">
       <section className="dotgrid border-b border-border">
@@ -148,10 +151,17 @@ export default function Home() {
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg">
-                <Link href="/signin">
-                  <GraduationCap aria-hidden size={20} strokeWidth={1.75} />
-                  {t("Sign in with campus Google")}
-                </Link>
+                {session.data ? (
+                  <Link href={sessionHome(session.data)}>
+                    <LayoutDashboard aria-hidden size={20} strokeWidth={1.75} />
+                    {t("Open my dashboard")}
+                  </Link>
+                ) : (
+                  <Link href="/signin">
+                    <GraduationCap aria-hidden size={20} strokeWidth={1.75} />
+                    {t("Sign in with campus Google")}
+                  </Link>
+                )}
               </Button>
               <Button asChild size="lg" variant="secondary">
                 <Link href={verifyHref}>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { useMe } from "@/features/me/queries";
+import { useSession } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
 import type { Me } from "@/lib/api/types";
 
@@ -23,9 +23,9 @@ export function signedInProjectHref(me: Me | undefined, { slug, projectId, owner
 
 export function StudentRedirect(viewer: Viewer) {
   const router = useRouter();
-  const me = useMe();
+  const me = useSession();
   const preview = useSearchParams().get("preview") === "1";
-  const target = preview ? null : signedInProjectHref(me.data, viewer);
+  const target = preview ? null : signedInProjectHref(me.data ?? undefined, viewer);
   useEffect(() => {
     if (target) router.replace(target);
   }, [target, router]);
@@ -34,7 +34,7 @@ export function StudentRedirect(viewer: Viewer) {
 
 export function PreviewBar({ projectId, ownerId }: { projectId: string; ownerId: string }) {
   const t = useT();
-  const me = useMe();
+  const me = useSession();
   const preview = useSearchParams().get("preview") === "1";
   if (!preview || me.data?.id !== ownerId) return null;
   return (

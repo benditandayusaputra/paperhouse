@@ -7,7 +7,7 @@ export function safeReturnTo(path: string | null | undefined) {
 export const demoPersonas = [
   { persona: "student", label: "Demo account: student", home: "/student" },
   { persona: "owner", label: "Demo account: owner", home: "/owner" },
-  { persona: "admin", label: "Demo account: admin", home: "/admin/domains" },
+  { persona: "admin", label: "Demo account: admin", home: "/admin" },
 ] as const;
 
 export type DemoPersona = (typeof demoPersonas)[number]["persona"];

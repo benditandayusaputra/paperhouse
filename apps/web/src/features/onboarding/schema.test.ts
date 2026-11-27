@@ -73,6 +73,6 @@ describe("onboarding schema", () => {
     expect(homeFor({ lastView: "student", capabilities: caps })).toBe("/student");
     expect(
       homeFor({ lastView: "owner", capabilities: { student: false, owner: false, admin: true } }),
-    ).toBe("/admin/domains");
+    ).toBe("/admin");
   });
 });

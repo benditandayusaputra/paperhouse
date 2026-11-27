@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api/client";
+import { api, createApiClient } from "@/lib/api/client";
 import { unwrap } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 import { uploadFile } from "@/features/applications/queries";
+import { homeFor } from "@/features/onboarding/schema";
 
 export function useMe() {
   return useQuery({
@@ -11,6 +12,24 @@ export function useMe() {
     queryFn: async () => unwrap(await api.GET("/me")).data,
     retry: false,
   });
+}
+
+const quietApi = createApiClient({ onUnauthenticated: () => undefined });
+
+export function useSession() {
+  return useQuery({
+    queryKey: ["session"],
+    queryFn: async () => {
+      const result = await quietApi.GET("/me");
+      return result.response.status === 401 ? null : unwrap(result).data;
+    },
+    retry: false,
+    staleTime: 60_000,
+  });
+}
+
+export function sessionHome(me: Schemas["Me"]) {
+  return me.onboardedAt ? homeFor(me) : "/onboarding";
 }
 
 export function useConfig() {

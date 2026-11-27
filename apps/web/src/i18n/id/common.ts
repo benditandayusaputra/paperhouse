@@ -79,4 +79,6 @@ export const common: Record<string, string> = {
   "Good morning": "Selamat pagi",
   "Good afternoon": "Selamat siang",
   "Good evening": "Selamat malam",
+  Dashboard: "Dasbor",
+  "Open my dashboard": "Buka dasbor saya",
 };

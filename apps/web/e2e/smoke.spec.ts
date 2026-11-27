@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signInAs } from "./support/auth";
 import { expectNoSeriousA11yViolations } from "./support/axe";
 
 const apiURL = process.env.E2E_API_URL ?? "";
@@ -18,6 +19,19 @@ test("the sign-in page links back to the landing page", async ({ page }) => {
   await page.goto("/signin");
   await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("F1 a signed-in visitor stays signed in on public pages", async ({ page }) => {
+  await signInAs(page, "owner");
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Dashboard", exact: true })).toHaveAttribute(
+    "href",
+    "/owner",
+  );
+  await expect(page.getByRole("link", { name: "Open my dashboard" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
+  await page.goto("/signin");
+  await expect(page).toHaveURL(/\/owner$/);
 });
 
 test.describe("landing motion", () => {

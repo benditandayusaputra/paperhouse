@@ -65,7 +65,6 @@ export function toOnboardingInput(values: OnboardingValues): Schemas["Onboarding
 }
 
 export function homeFor(me: Pick<Schemas["Me"], "lastView" | "capabilities">) {
-  if (!me.capabilities.student && !me.capabilities.owner && me.capabilities.admin)
-    return "/admin/domains";
+  if (!me.capabilities.student && !me.capabilities.owner && me.capabilities.admin) return "/admin";
   return me.lastView === "owner" ? "/owner" : "/student";
 }

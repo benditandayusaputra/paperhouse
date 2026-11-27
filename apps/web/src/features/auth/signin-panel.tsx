@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Mail, ScanQrCode, ShieldCheck } from "lucide-react";
@@ -10,7 +10,7 @@ import { BrandMark } from "@/components/layout/brand";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useConfig } from "@/features/me/queries";
+import { sessionHome, useConfig, useSession } from "@/features/me/queries";
 import { api } from "@/lib/api/client";
 import { useT } from "@/i18n/i18n";
 import { ApiError, unwrap } from "@/lib/api/errors";
@@ -94,6 +94,12 @@ export function SignInPanel() {
   const returnTo = safeReturnTo(params.get("returnTo"));
   const error = params.get("error");
   const message = error ? (signInErrors[error] ?? signInErrors.failed) : null;
+  const router = useRouter();
+  const session = useSession();
+  const signedIn = session.data ? (returnTo ?? sessionHome(session.data)) : null;
+  useEffect(() => {
+    if (signedIn) router.replace(signedIn);
+  }, [signedIn, router]);
   const googleHref = `/api/v1/auth/google/start${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`;
 
   return (

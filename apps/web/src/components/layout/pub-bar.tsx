@@ -1,7 +1,9 @@
 "use client";
 
+import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { sessionHome, useSession } from "@/features/me/queries";
 import { cn } from "@/lib/cn";
 import { demoProjectSlug } from "@/lib/demo";
 import { BrandMark } from "./brand";
@@ -23,6 +25,7 @@ export function PubBar({
   className?: string;
 }) {
   const t = useT();
+  const session = useSession();
   return (
     <header className={cn("h-bar border-b border-border bg-surface", className)}>
       <div className="mx-auto flex h-full max-w-content items-center gap-1 px-4 sm:gap-2 md:gap-8 md:px-6">
@@ -47,10 +50,20 @@ export function PubBar({
         <div className="grow" />
         <LocaleToggle />
         <ThemeToggle />
-        {showSignIn && (
+        {session.data ? (
           <Button asChild variant="secondary" size="sm">
-            <Link href="/signin">{t("Sign in")}</Link>
+            <Link href={sessionHome(session.data)}>
+              <LayoutDashboard aria-hidden size={16} strokeWidth={1.75} />
+              {t("Dashboard")}
+            </Link>
           </Button>
+        ) : (
+          showSignIn &&
+          !session.isPending && (
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/signin">{t("Sign in")}</Link>
+            </Button>
+          )
         )}
       </div>
     </header>

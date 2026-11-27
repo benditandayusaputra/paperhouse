@@ -15,7 +15,7 @@ const draft: AgreementDraftValues = {
   ],
   hoursPerWeek: 6,
   startDate: "2026-09-01",
-  endDate: "2026-10-27",
+  endDate: "2026-10-26",
   acknowledgement: true,
   coauthor: true,
   coauthorCondition: "if the data chapter is published",
@@ -67,8 +67,10 @@ describe("agreementDraftSchema", () => {
     );
   });
 
-  test("F4.1 the seed period is 8 weeks and maps recognition", () => {
-    expect(weekCount("2026-09-01", "2026-10-27")).toBe(8);
+  test("F4.1 the seed period is 8 weeks like the API counts it and maps recognition", () => {
+    expect(weekCount("2026-09-01", "2026-10-26")).toBe(8);
+    expect(weekCount("2026-09-01", "2026-10-27")).toBe(9);
+    expect(weekCount("2026-09-01", "2026-09-01")).toBe(1);
     expect(toDraftInput(draft).recognition).toEqual({
       acknowledgement: true,
       coauthorCondition: "if the data chapter is published",

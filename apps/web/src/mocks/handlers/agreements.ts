@@ -5,7 +5,7 @@ import { formatDateRange, formatWeeklyHours } from "@/lib/format";
 import { weekCount } from "@/features/agreements/schema";
 import { restoreMockPersona } from "../fixtures/persona";
 import { apiError, apiPath, viewStateResponse } from "../fixtures/respond";
-import { fakeHash, recognitionText, story } from "../fixtures/story";
+import { fakeHash, recognitionText, story, weekOf } from "../fixtures/story";
 
 restoreMockPersona();
 
@@ -67,7 +67,8 @@ function refresh(agreement: Agreement) {
   const active = agreement.versions.find((v) => v.status === "approved");
   agreement.activeVersion = active;
   agreement.activeVersionNo = active?.versionNo ?? null;
-  agreement.pendingVersionNo = latest.status === "approved" ? null : latest.versionNo;
+  agreement.pendingVersionNo =
+    latest.status === "approved" || latest.status === "superseded" ? null : latest.versionNo;
   agreement.status = active
     ? "active"
     : latest.status === "sent"
@@ -75,7 +76,43 @@ function refresh(agreement: Agreement) {
       : latest.status === "change_requested"
         ? "change_requested"
         : "draft";
+  agreement.weekCount = active?.weekCount;
+  agreement.weekNo = active ? currentWeek(active) : undefined;
+  agreement.firstLogDue = active ? weekOf(active.startDate, 1).dueDate : undefined;
   return agreement;
+}
+
+function currentWeek(version: AgreementVersion) {
+  const days = Math.floor((Date.now() - Date.parse(version.startDate)) / 86_400_000);
+  return days < 0 ? undefined : Math.min(Math.floor(days / 7) + 1, version.weekCount);
+}
+
+function summary(agreement: Agreement): Schemas["AgreementSummary"] {
+  const { versions, latestChanges, firstLogDue, ...rest } = refresh(agreement);
+  void versions;
+  void latestChanges;
+  void firstLogDue;
+  return rest;
+}
+
+async function latestFor(
+  agreement: Agreement,
+  request: Request,
+  status: AgreementVersion["status"],
+) {
+  const { version } = (await request.clone().json()) as { version: number };
+  const [latest] = agreement.versions;
+  if (version !== latest.versionNo) {
+    return apiError(
+      409,
+      "version_conflict",
+      "This version is no longer the latest. Reload to see the current one.",
+    );
+  }
+  if (latest.status !== status) {
+    return apiError(409, "invalid_transition", "This action is not possible right now.");
+  }
+  return latest;
 }
 
 const ok = (agreement: Agreement) => HttpResponse.json({ data: refresh(agreement) });
@@ -90,7 +127,7 @@ export const handlers: HttpHandler[] = [
       typeof window !== "undefined" && window.location.pathname.endsWith("/agreements");
     const list = state === "empty" && onListPage ? [] : story.agreements;
     const visible = as === "student" ? list.filter((a) => a.student.name === "Nadia Putri") : list;
-    return HttpResponse.json({ data: visible.map(refresh) });
+    return HttpResponse.json({ data: visible.map(summary) });
   }),
   http.get(apiPath("/agreements/:id"), async ({ params }) => {
     const state = await viewStateResponse();
@@ -125,29 +162,30 @@ export const handlers: HttpHandler[] = [
         status: "draft",
         createdAt: new Date().toISOString(),
       });
-    } else return apiError(409, "version_not_editable", "This version was already sent.");
-    agreement.weekCount = fields.weekCount;
+    } else {
+      return apiError(
+        409,
+        "invalid_transition",
+        "The student is reviewing this version. Wait for their answer before editing.",
+      );
+    }
     return ok(agreement);
   }),
-  http.post(apiPath("/owner/agreements/:id/send"), async ({ params }) => {
+  http.post(apiPath("/owner/agreements/:id/send"), async ({ params, request }) => {
     const agreement = find(String(params.id));
     if (!agreement) return notFound();
-    const [latest] = agreement.versions;
-    if (latest.status !== "draft") {
-      return apiError(409, "version_not_editable", "This version was already sent.");
-    }
+    const latest = await latestFor(agreement, request, "draft");
+    if (latest instanceof Response) return latest;
     latest.status = "sent";
     latest.sentAt = "2026-08-31T02:00:00Z";
     latest.ownerApprovedAt = latest.sentAt;
     return ok(agreement);
   }),
-  http.post(apiPath("/student/agreements/:id/approve"), async ({ params }) => {
+  http.post(apiPath("/student/agreements/:id/approve"), async ({ params, request }) => {
     const agreement = find(String(params.id));
     if (!agreement) return notFound();
-    const [latest] = agreement.versions;
-    if (latest.status !== "sent") {
-      return apiError(409, "version_not_sent", "This version is not waiting for you.");
-    }
+    const latest = await latestFor(agreement, request, "sent");
+    if (latest instanceof Response) return latest;
     for (const v of agreement.versions) if (v.status === "approved") v.status = "superseded";
     latest.status = "approved";
     latest.studentApprovedAt = "2026-09-01T02:00:00Z";
@@ -158,10 +196,14 @@ export const handlers: HttpHandler[] = [
   http.post(apiPath("/student/agreements/:id/request-change"), async ({ params, request }) => {
     const agreement = find(String(params.id));
     if (!agreement) return notFound();
+    const latest = await latestFor(agreement, request, "sent");
+    if (latest instanceof Response) return latest;
     const { note } = (await request.json()) as { note: string };
-    const [latest] = agreement.versions;
-    if (latest.status !== "sent") {
-      return apiError(409, "version_not_sent", "This version is not waiting for you.");
+    const length = note?.trim().length ?? 0;
+    if (length < 10 || length > 500) {
+      return apiError(422, "validation_failed", "Check the highlighted fields.", {
+        note: "Write 10 to 500 characters.",
+      });
     }
     latest.status = "change_requested";
     latest.changeNote = note;

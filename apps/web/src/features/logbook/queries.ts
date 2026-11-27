@@ -1,15 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api/client";
-import { unwrap } from "@/lib/api/errors";
+import { api, readCookie } from "@/lib/api/client";
+import { ApiError, unwrap } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 
 export type Entry = Schemas["Entry"];
 export type QueueItem = Schemas["QueueItem"];
 
+const retryServerErrors = (count: number, error: Error) =>
+  count < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500);
+
 export function useEntries(agreementId: string | undefined) {
   return useQuery({
     queryKey: ["entries", agreementId],
     enabled: Boolean(agreementId),
+    retry: retryServerErrors,
     queryFn: async () =>
       unwrap(
         await api.GET("/student/agreements/{agreementId}/entries", {
@@ -19,10 +23,20 @@ export function useEntries(agreementId: string | undefined) {
   });
 }
 
+export function useEntry(entryId: string) {
+  return useQuery({
+    queryKey: ["entry", entryId],
+    retry: retryServerErrors,
+    queryFn: async () =>
+      unwrap(await api.GET("/entries/{entryId}", { params: { path: { entryId } } })).data,
+  });
+}
+
 function useInvalidateLogbook() {
   const queryClient = useQueryClient();
   return () => {
     queryClient.invalidateQueries({ queryKey: ["entries"] });
+    queryClient.invalidateQueries({ queryKey: ["entry"] });
     queryClient.invalidateQueries({ queryKey: ["verifyQueue"] });
     queryClient.invalidateQueries({ queryKey: ["portfolio"] });
   };
@@ -88,6 +102,16 @@ export function useVerifyEntry() {
       unwrap(await api.POST("/owner/entries/{entryId}/verify", { params: { path: { entryId } } }))
         .data,
     onSettled: invalidate,
+  });
+}
+
+export function verifyOnPageHide(entryId: string) {
+  const token = readCookie("ph_csrf");
+  void fetch(`/api/v1/owner/entries/${entryId}/verify`, {
+    method: "POST",
+    keepalive: true,
+    credentials: "include",
+    headers: token ? { "X-CSRF-Token": token } : {},
   });
 }
 

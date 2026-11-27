@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Send, Trash2 } from "lucide-react";
+import { Check, FilePen, Send, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Controller, useFieldArray, useForm, useWatch, type Control } from "react-hook-form";
@@ -74,7 +74,11 @@ function History({ agreement }: { agreement: Agreement }) {
 
 function Builder({ agreement }: { agreement: Agreement }) {
   const [latest] = agreement.versions;
-  const editable = latest.status === "draft" || latest.status === "change_requested";
+  const [amending, setAmending] = useState(false);
+  const editable =
+    latest.status === "draft" ||
+    latest.status === "change_requested" ||
+    (amending && latest.status === "approved");
   if (editable) return <DraftForm key={latest.versionNo} agreement={agreement} />;
   return (
     <div className="flex flex-col gap-6">
@@ -90,8 +94,18 @@ function Builder({ agreement }: { agreement: Agreement }) {
               change.
             </Alert>
           ) : (
-            <Alert tone="success" title={`Both sides approved version ${latest.versionNo}`}>
-              The agreement is active and signed by PaperHouse.
+            <Alert
+              tone="success"
+              title={`Both sides approved version ${latest.versionNo}`}
+              action={
+                <Button variant="secondary" size="sm" onClick={() => setAmending(true)}>
+                  <FilePen aria-hidden size={16} strokeWidth={1.75} />
+                  Draft version {latest.versionNo + 1}
+                </Button>
+              }
+            >
+              The agreement is active and signed by PaperHouse. Version {latest.versionNo} stays in
+              force until both sides approve a new version.
             </Alert>
           )}
           {latest.status === "sent" && (

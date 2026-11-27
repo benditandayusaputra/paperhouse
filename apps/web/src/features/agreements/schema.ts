@@ -30,7 +30,7 @@ export const agreementDraftSchema = z
     path: ["endDate"],
     message: "End date must be on or after the start date",
   })
-  .refine((v) => weekCount(v.startDate, v.endDate) <= 52, {
+  .refine((v) => Date.parse(v.endDate) - Date.parse(v.startDate) <= 364 * day, {
     path: ["endDate"],
     message: "Keep the period within 52 weeks",
   });
@@ -66,7 +66,7 @@ export function toDraftInput(values: AgreementDraftValues): Schemas["AgreementDr
 
 export function weekCount(startDate: string, endDate: string) {
   const days = (Date.parse(endDate) - Date.parse(startDate)) / day;
-  return Number.isFinite(days) && days >= 0 ? Math.max(1, Math.ceil(days / 7)) : 0;
+  return Number.isFinite(days) && days >= 0 ? Math.ceil((days + 1) / 7) : 0;
 }
 
 export const changeRequestSchema = z.object({

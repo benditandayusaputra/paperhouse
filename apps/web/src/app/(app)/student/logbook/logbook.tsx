@@ -1,6 +1,14 @@
 "use client";
 
-import { Handshake, MessageSquareText, NotebookPen, Plus, RefreshCw, Send } from "lucide-react";
+import {
+  Handshake,
+  MessageSquareText,
+  NotebookPen,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Send,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -25,6 +33,7 @@ import {
   uploadEvidence,
   useCreateEntry,
   useEntries,
+  useEntry,
   useSubmitEntry,
   useUpdateEntry,
   type Entry,
@@ -35,7 +44,7 @@ import {
   todayInJakarta,
   type EntryValues,
 } from "@/features/logbook/schema";
-import { errorCode } from "@/lib/api/errors";
+import { ApiError, errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatHours, formatWeeklyHours } from "@/lib/format";
@@ -43,6 +52,7 @@ import { applyServerErrors, zodResolver } from "@/lib/forms";
 
 type AgreementSummary = Schemas["AgreementSummary"];
 type Totals = Schemas["LogbookTotals"];
+type EntryVersion = Schemas["EntryVersion"];
 
 function LoadingLogbook() {
   return (
@@ -65,6 +75,22 @@ function LoadingLogbook() {
         </div>
       ))}
     </div>
+  );
+}
+
+function NotActive({ agreementId }: { agreementId: string }) {
+  return (
+    <Alert
+      tone="warning"
+      title="Agreement not active yet"
+      action={
+        <Button asChild variant="secondary" size="sm">
+          <Link href={`/student/agreements/${agreementId}`}>Open agreement</Link>
+        </Button>
+      }
+    >
+      You can log work after both sides approve the agreement.
+    </Alert>
   );
 }
 
@@ -111,6 +137,18 @@ export function Logbook() {
       <div className="flex flex-col gap-6">
         {header()}
         <LoadingLogbook />
+      </div>
+    );
+  }
+  if (
+    agreement &&
+    entries.error instanceof ApiError &&
+    entries.error.code === "agreement_not_active"
+  ) {
+    return (
+      <div className="flex flex-col gap-6">
+        {header(agreement.project.title)}
+        <NotActive agreementId={agreement.id} />
       </div>
     );
   }
@@ -163,19 +201,7 @@ export function Logbook() {
   return (
     <div className="flex flex-col gap-6">
       {header(subtitle, newButton)}
-      {!canLog && (
-        <Alert
-          tone="warning"
-          title="Agreement not active yet"
-          action={
-            <Button asChild variant="secondary" size="sm">
-              <Link href={`/student/agreements/${agreement.id}`}>Open agreement</Link>
-            </Button>
-          }
-        >
-          You can log work after both sides approve the agreement.
-        </Alert>
-      )}
+      {!canLog && agreement.status !== "ended" && <NotActive agreementId={agreement.id} />}
       {data.length === 0 ? (
         <EmptyLogbook agreement={agreement} meta={meta} canLog={canLog} />
       ) : (
@@ -216,7 +242,7 @@ function EmptyLogbook({
           )
         }
       />
-      {open && <NewEntryForm agreement={agreement} roles={meta.roles ?? []} autoFocus />}
+      {open && <EntryForm agreement={agreement} roles={meta.roles ?? []} autoFocus />}
     </div>
   );
 }
@@ -264,23 +290,102 @@ function Entries({
           ))}
         </section>
         <div className="flex flex-col gap-4">
-          {selected && <EntryDetail key={selected.id} entry={selected} agreement={agreement} />}
-          {canLog && <NewEntryForm agreement={agreement} roles={meta.roles ?? []} />}
+          {selected && (
+            <EntryDetail
+              key={selected.id}
+              entry={selected}
+              agreement={agreement}
+              roles={meta.roles ?? []}
+              canLog={canLog}
+            />
+          )}
+          {canLog && <EntryForm agreement={agreement} roles={meta.roles ?? []} />}
         </div>
       </div>
     </div>
   );
 }
 
-function EntryDetail({ entry, agreement }: { entry: Entry; agreement: AgreementSummary }) {
+function versionCaption(version: EntryVersion) {
+  if (version.status === "verified" && version.verifiedAt) {
+    return `verified ${formatDate(version.verifiedAt)}`;
+  }
+  if (version.status === "returned" && version.returnedAt) {
+    return `returned ${formatDate(version.returnedAt)}`;
+  }
+  if (version.status === "pending" && version.submittedAt) {
+    return `submitted ${formatDate(version.submittedAt)}`;
+  }
+  return "draft, not submitted";
+}
+
+function EntryVersions({ entryId }: { entryId: string }) {
+  const detail = useEntry(entryId);
+  if (detail.isError) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <FieldError>We could not load the version history.</FieldError>
+        <Button variant="tertiary" size="sm" onClick={() => detail.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  const versions = [...(detail.data?.versions ?? [])].sort((a, b) => b.versionNo - a.versionNo);
+  if (versions.length < 2) return null;
+  return (
+    <section aria-label="Version history" className="flex flex-col gap-2">
+      <h3 className="text-body-sm font-medium">Version history</h3>
+      <ol className="flex flex-col gap-2">
+        {versions.map((version) => (
+          <li
+            key={version.versionNo}
+            className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-body-sm"
+          >
+            <span>
+              Version {version.versionNo} · {formatHours(version.minutes)} ·{" "}
+              <span className="text-text-muted">{versionCaption(version)}</span>
+            </span>
+            <Badge status={version.status} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function EntryDetail({
+  entry,
+  agreement,
+  roles,
+  canLog,
+}: {
+  entry: Entry;
+  agreement: AgreementSummary;
+  roles: Schemas["RoleWithDegree"][];
+  canLog: boolean;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [done, setDone] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const update = useUpdateEntry();
   const submit = useSubmitEntry();
   const { current } = entry;
-  const editable = entry.status === "returned" || entry.status === "draft";
+  const editable = canLog && (entry.status === "returned" || entry.status === "draft");
   const error = update.error ?? submit.error;
+
+  if (editing) {
+    return (
+      <EntryForm
+        agreement={agreement}
+        roles={roles}
+        entry={entry}
+        autoFocus
+        onDone={() => setEditing(false)}
+      />
+    );
+  }
 
   const resubmit = async () => {
     setDone(false);
@@ -362,6 +467,12 @@ function EntryDetail({ entry, agreement }: { entry: Entry; agreement: AgreementS
           {entry.status === "returned" ? "Resubmit for verification" : "Submit entry"}
         </Button>
       )}
+      {canLog && entry.status !== "pending" && (
+        <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>
+          <Pencil aria-hidden size={20} strokeWidth={1.75} />
+          Edit entry
+        </Button>
+      )}
       {error && <FieldError>{error.message}</FieldError>}
       {done && (
         <p aria-live="polite" className="flex flex-col gap-1 text-body-sm text-verified">
@@ -371,59 +482,105 @@ function EntryDetail({ entry, agreement }: { entry: Entry; agreement: AgreementS
           </PrototypeLink>
         </p>
       )}
+      <EntryVersions entryId={entry.id} />
     </Card>
   );
 }
 
-function NewEntryForm({
+const formFields = ["workDate", "hours", "role", "description"] as const;
+
+function EntryForm({
   agreement,
   roles,
+  entry,
   autoFocus,
+  onDone,
 }: {
   agreement: AgreementSummary;
   roles: Schemas["RoleWithDegree"][];
+  entry?: Entry;
   autoFocus?: boolean;
+  onDone?: () => void;
 }) {
   const create = useCreateEntry(agreement.id);
+  const update = useUpdateEntry();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [created, setCreated] = useState<Entry | null>(null);
+  const [existingId, setExistingId] = useState<string>();
   const form = useForm<EntryValues>({
     resolver: zodResolver(entrySchema),
-    defaultValues: { workDate: "", hours: 0, role: "" as EntryValues["role"], description: "" },
+    defaultValues: entry
+      ? {
+          workDate: entry.current.workDate,
+          hours: entry.current.minutes / 60,
+          role: entry.current.role,
+          description: entry.current.description,
+        }
+      : { workDate: "", hours: 0, role: "" as EntryValues["role"], description: "" },
   });
   const { register, control, setError, formState, setValue, reset } = form;
   const hours = useWatch({ control, name: "hours" });
   const description = useWatch({ control, name: "description" });
   const errors = formState.errors;
+  const failure = entry ? update.error : create.error;
+  const busy = create.isPending || update.isPending || uploading;
+  const today = todayInJakarta();
+  const title = entry ? `Edit week ${entry.weekNo}` : "New entry";
 
   const save = (submit: boolean) =>
     form.handleSubmit(async (values) => {
       setCreated(null);
+      setExistingId(undefined);
       try {
-        let fileId: string | undefined;
+        let fileId = entry?.current.file?.id;
         if (file) {
           setUploading(true);
           fileId = (await uploadEvidence(file).finally(() => setUploading(false))).id;
         }
-        const entry = await create.mutateAsync({ ...toEntryInput(values, submit), fileId });
+        const body = {
+          ...toEntryInput(values, submit),
+          fileId,
+          evidenceUrl: entry?.current.evidenceUrl,
+        };
+        if (entry) {
+          await update.mutateAsync({ entryId: entry.id, body });
+          onDone?.();
+          return;
+        }
+        const saved = await create.mutateAsync(body);
         reset();
         setFile(null);
-        setCreated(entry);
+        setCreated(saved);
       } catch (error) {
+        if (error instanceof ApiError && error.code === "entry_exists_for_week") {
+          setExistingId(error.fields.entryId);
+          return;
+        }
+        if (error instanceof ApiError && error.fields.minutes) {
+          setError("hours", { type: "server", message: error.fields.minutes });
+        }
         applyServerErrors(error, setError);
       }
     });
 
   return (
-    <Card id="new" className="flex scroll-mt-24 flex-col gap-4">
-      <h2 className="text-h3">New entry</h2>
-      <form onSubmit={save(true)} noValidate className="flex flex-col gap-4">
+    <Card id={entry ? undefined : "new"} className="flex scroll-mt-24 flex-col gap-4">
+      <h2 className="text-h3">{title}</h2>
+      {entry?.status === "verified" && (
+        <Alert tone="info">
+          Saving creates version {entry.current.versionNo + 1} and sends it to{" "}
+          {agreement.owner.name} for verification. Version {entry.current.versionNo} stays on the
+          record.
+        </Alert>
+      )}
+      <form aria-label={title} onSubmit={save(true)} noValidate className="flex flex-col gap-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Date" error={errors.workDate?.message}>
             <Input
               type="date"
-              max={todayInJakarta()}
+              min={entry?.weekStart}
+              max={entry && entry.weekEnd < today ? entry.weekEnd : today}
               autoFocus={autoFocus}
               {...register("workDate")}
             />
@@ -461,9 +618,21 @@ function NewEntryForm({
             {...register("description")}
           />
         </Field>
+        {entry?.current.file && !file && <FileRow file={entry.current.file} />}
         <EvidencePicker file={file} onFileChange={setFile} />
-        {create.error && !Object.keys(errors).length && (
-          <FieldError>{create.error.message}</FieldError>
+        {existingId ? (
+          <div className="flex flex-wrap items-center gap-x-3">
+            <FieldError>You already have an entry for this week.</FieldError>
+            <Link
+              href={`/student/logbook?agreement=${agreement.id}&entry=${existingId}`}
+              className="inline-flex min-h-11 items-center font-medium text-paper-blue underline-offset-4 hover:underline"
+            >
+              Open that entry
+            </Link>
+          </div>
+        ) : (
+          failure &&
+          !formFields.some((name) => errors[name]) && <FieldError>{failure.message}</FieldError>
         )}
         <p aria-live="polite" className="text-body-sm text-verified empty:hidden">
           {created
@@ -473,11 +642,18 @@ function NewEntryForm({
             : ""}
         </p>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="tertiary" onClick={save(false)} disabled={create.isPending || uploading}>
-            Save draft
-          </Button>
-          <Button type="submit" loading={create.isPending || uploading}>
-            Submit entry
+          {entry && (
+            <Button variant="tertiary" onClick={onDone} disabled={busy}>
+              Cancel
+            </Button>
+          )}
+          {(!entry || entry.status === "draft") && (
+            <Button variant="tertiary" onClick={save(false)} disabled={busy}>
+              Save draft
+            </Button>
+          )}
+          <Button type="submit" loading={busy}>
+            {entry?.status === "returned" ? "Resubmit for verification" : "Submit entry"}
           </Button>
         </div>
       </form>

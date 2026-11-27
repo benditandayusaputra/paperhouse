@@ -15,8 +15,10 @@ function agreementOf(id: string) {
 
 function termsOf(agreementId: string) {
   const agreement = agreementOf(agreementId);
-  return agreement?.activeVersion ?? agreement?.versions.at(-1);
+  return agreement?.versions.find((v) => v.status === "approved");
 }
+
+const notActive = () => apiError(422, "agreement_not_active", "Agreement not active yet.");
 
 function setCurrent(entry: Entry, current: EntryVersion) {
   entry.current = current;
@@ -27,7 +29,7 @@ function setCurrent(entry: Entry, current: EntryVersion) {
 }
 
 function totals(entries: Entry[], agreementId: string): Schemas["LogbookTotals"] {
-  const terms = termsOf(agreementId);
+  const terms = termsOf(agreementId) ?? agreementOf(agreementId)?.versions.at(-1);
   const count = (status: Schemas["EntryStatus"]) =>
     entries.filter((e) => e.status === status).length;
   return {
@@ -49,14 +51,13 @@ function validate(input: Schemas["EntryInput"], agreementId: string) {
   const fields: Record<string, string> = {};
   const terms = termsOf(agreementId);
   if (!terms?.roles.some((r) => r.role === input.role)) {
-    fields.role = "Choose a role from your agreement";
+    fields.role = "Choose one of the roles in your agreement.";
   }
   if (input.minutes < 30 || input.minutes > 2400 || input.minutes % 30 !== 0) {
-    fields.hours = "Enter between 0.5 and 40 hours";
+    fields.minutes = "Enter between 0.5 and 40 hours in steps of 0.5.";
   }
   const length = input.description.trim().length;
-  if (length < 10 || length > 600)
-    fields.description = "Describe your work in 10 to 600 characters";
+  if (length < 10 || length > 600) fields.description = "Write 10 to 600 characters.";
   return Object.keys(fields).length
     ? apiError(422, "validation_failed", "Check the highlighted fields.", fields)
     : null;
@@ -95,16 +96,21 @@ export const handlers: HttpHandler[] = [
     const state = await viewStateResponse();
     if (state instanceof Response) return state;
     const id = String(params.id);
+    if (state !== "empty" && !termsOf(id)) return notActive();
     const entries =
       state === "empty"
         ? []
         : story.entries.filter((e) => e.agreementId === id).sort((a, b) => b.weekNo - a.weekNo);
-    return HttpResponse.json({ data: entries, meta: totals(entries, id) });
+    const list = entries.map(({ versions, ...entry }) => (void versions, entry));
+    return HttpResponse.json({ data: list, meta: totals(entries, id) });
   }),
   http.post(apiPath("/student/agreements/:id/entries"), async ({ params, request }) => {
     const agreementId = String(params.id);
     const terms = termsOf(agreementId);
-    if (!terms) return apiError(404, "not_found", "We could not find this agreement.");
+    if (!agreementOf(agreementId)) {
+      return apiError(404, "not_found", "We could not find this agreement.");
+    }
+    if (!terms) return notActive();
     const input = (await request.json()) as Schemas["EntryInput"];
     const invalid = validate(input, agreementId);
     if (invalid) return invalid;
@@ -112,14 +118,16 @@ export const handlers: HttpHandler[] = [
     const weekNo = Math.floor(days / 7) + 1;
     if (weekNo < 1 || weekNo > terms.weekCount) {
       return apiError(422, "validation_failed", "Check the highlighted fields.", {
-        workDate: "Choose a date inside your agreement period",
+        workDate: "Choose a date inside the agreement period.",
       });
     }
     const existing = story.entries.find(
       (e) => e.agreementId === agreementId && e.weekNo === weekNo,
     );
     if (existing) {
-      return apiError(409, "entry_exists_for_week", `Week ${weekNo} already has an entry.`);
+      return apiError(409, "entry_exists_for_week", "You already have an entry for this week.", {
+        entryId: existing.id,
+      });
     }
     const created = now();
     const current: EntryVersion = {
@@ -162,7 +170,10 @@ export const handlers: HttpHandler[] = [
       file: fileOf(input, entry.current.file),
     };
     if (entry.status === "draft" || entry.status === "returned") {
-      return HttpResponse.json({ data: setCurrent(entry, { ...entry.current, ...fields }) });
+      const submitted = input.submit ? { status: "pending" as const, submittedAt: now() } : {};
+      return HttpResponse.json({
+        data: setCurrent(entry, { ...entry.current, ...fields, ...submitted }),
+      });
     }
     if (entry.status === "verified") {
       return HttpResponse.json({
@@ -175,13 +186,17 @@ export const handlers: HttpHandler[] = [
         }),
       });
     }
-    return apiError(409, "entry_not_editable", "This entry is waiting for verification.");
+    return apiError(
+      409,
+      "invalid_transition",
+      "This entry is waiting for verification and cannot be edited now.",
+    );
   }),
   http.delete(apiPath("/student/entries/:id"), ({ params }) => {
     const entry = findEntry(params.id);
     if (!entry) return entryNotFound();
     if (entry.status !== "draft")
-      return apiError(409, "entry_not_editable", "Only drafts can be deleted.");
+      return apiError(409, "invalid_transition", "Only drafts can be deleted.");
     story.entries.splice(story.entries.indexOf(entry), 1);
     return new HttpResponse(null, { status: 204 });
   }),
@@ -189,7 +204,7 @@ export const handlers: HttpHandler[] = [
     const entry = findEntry(params.id);
     if (!entry) return entryNotFound();
     if (entry.status !== "draft" && entry.status !== "returned") {
-      return apiError(409, "entry_not_editable", "This entry was already submitted.");
+      return apiError(409, "invalid_transition", "This action is not possible right now.");
     }
     return HttpResponse.json({
       data: setCurrent(entry, { ...entry.current, status: "pending", submittedAt: now() }),
@@ -219,7 +234,7 @@ export const handlers: HttpHandler[] = [
     const entry = findEntry(params.id);
     if (!entry) return entryNotFound();
     if (entry.status !== "pending")
-      return apiError(409, "entry_not_pending", "This entry is not pending.");
+      return apiError(409, "invalid_transition", "This action is not possible right now.");
     story.queueCounts.verified += 1;
     return HttpResponse.json({
       data: setCurrent(entry, {
@@ -241,7 +256,7 @@ export const handlers: HttpHandler[] = [
       });
     }
     if (entry.status !== "pending")
-      return apiError(409, "entry_not_pending", "This entry is not pending.");
+      return apiError(409, "invalid_transition", "This action is not possible right now.");
     story.queueCounts.returned += 1;
     return HttpResponse.json({
       data: setCurrent(entry, {

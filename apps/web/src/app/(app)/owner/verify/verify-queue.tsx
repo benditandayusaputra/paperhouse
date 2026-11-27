@@ -14,6 +14,7 @@ import {
   useReturnEntry,
   useVerifyEntry,
   useVerifyQueue,
+  verifyOnPageHide,
   type QueueItem,
 } from "@/features/logbook/queries";
 import { returnNoteSchema } from "@/features/logbook/schema";
@@ -47,6 +48,7 @@ export function VerifyQueue() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [returningId, setReturningId] = useState<string | null>(null);
   const [returnError, setReturnError] = useState<string>();
+  const [verifyError, setVerifyError] = useState<string>();
   const [toast, setToast] = useState<Pending | null>(null);
   const pendingRef = useRef<Pending | null>(null);
   const cards = useRef(new Map<string, HTMLElement>());
@@ -61,16 +63,31 @@ export function VerifyQueue() {
     pendingRef.current = null;
     clearTimeout(pending.timer);
     setToast(null);
-    await verifyAsync(pending.item.entry.id).catch(() => {
-      setHidden((ids) => ids.filter((id) => id !== pending.item.entry.id));
+    const { entry, student } = pending.item;
+    await verifyAsync(entry.id).catch((error: Error) => {
+      setHidden((ids) => ids.filter((id) => id !== entry.id));
+      setVerifyError(`Week ${entry.weekNo} for ${student.name} was not verified. ${error.message}`);
     });
   }, [verifyAsync]);
 
   useEffect(() => () => void commit(), [commit]);
 
+  useEffect(() => {
+    const onPageHide = () => {
+      const pending = pendingRef.current;
+      if (!pending) return;
+      pendingRef.current = null;
+      clearTimeout(pending.timer);
+      verifyOnPageHide(pending.item.entry.id);
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, []);
+
   const startVerify = useCallback(
     (item: QueueItem) => {
       void commit();
+      setVerifyError(undefined);
       setHidden((ids) => [...ids, item.entry.id]);
       setReturningId(null);
       const pending = { item, timer: setTimeout(() => void commit(), undoMs) };
@@ -207,6 +224,12 @@ export function VerifyQueue() {
           </div>
         )}
       </div>
+
+      {verifyError && (
+        <Alert tone="error" title="Not verified">
+          {verifyError}
+        </Alert>
+      )}
 
       {queue.isPending ? (
         <div aria-busy="true" aria-label="Loading queue" className="flex flex-col gap-4">

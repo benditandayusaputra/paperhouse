@@ -80,7 +80,7 @@ function version(overrides: Partial<AgreementVersion> & { versionNo: number }): 
     roles: nadiaRoles,
     hoursPerWeek: 6,
     startDate: "2026-09-01",
-    endDate: "2026-10-27",
+    endDate: "2026-10-26",
     weekCount: 8,
     recognition: { ...recognition, text: recognitionText(recognition) },
     createdAt: "2026-08-31T02:00:00Z",

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import { unwrap } from "@/lib/api/errors";
+import { ApiError, unwrap } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 
 export type Agreement = Schemas["Agreement"];
@@ -33,6 +33,11 @@ function useAgreementMutation<T>(
       queryClient.setQueryData(["agreement", agreementId], agreement);
       queryClient.invalidateQueries({ queryKey: ["agreements"] });
       queryClient.invalidateQueries({ queryKey: ["entries", agreementId] });
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        queryClient.invalidateQueries({ queryKey: ["agreement", agreementId] });
+      }
     },
   });
 }

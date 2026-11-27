@@ -12,7 +12,7 @@ import (
 )
 
 type person struct {
-	id, email, name, title, program, faculty string
+	id, email, name, title, program string
 	semester                                 int
 	student, owner, admin                    bool
 	view                                     string

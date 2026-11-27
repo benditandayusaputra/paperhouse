@@ -19,7 +19,8 @@ function roleFor(pathname: string, me?: Me): Role {
   return me?.lastView ?? "student";
 }
 
-function activeKey(pathname: string, role: Role) {
+function activeKey(rawPath: string, role: Role) {
+  const pathname = rawPath.startsWith("/student/projects/") ? "/student/explore" : rawPath;
   const items = sidebarItems[role];
   const match = [...items]
     .sort((a, b) => b.href.length - a.href.length)

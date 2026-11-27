@@ -185,6 +185,9 @@ func TestDecision_F3_AcceptCreatesAgreementDraftAndRevealsEmail(t *testing.T) {
 	w := newWorld(t)
 	appID := data(w.nadia.do("POST", "/api/v1/needs/"+w.need+"/applications", application()))["id"].(string)
 
+	if got := data(w.owner.do("GET", "/api/v1/owner/projects/"+w.project, nil))["applicantCount"]; got != float64(1) {
+		t.Fatalf("project applicant count: %v", got)
+	}
 	list := w.owner.do("GET", "/api/v1/owner/needs/"+w.need+"/applications", nil)
 	summary := list.body["data"].([]any)[0].(map[string]any)
 	if summary["student"].(map[string]any)["initials"] != "NP" || summary["matchPercent"] != float64(100) {

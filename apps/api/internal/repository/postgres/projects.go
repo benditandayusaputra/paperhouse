@@ -22,7 +22,9 @@ func NewProjects(pool *pgxpool.Pool) *Projects {
 const selectProject = `
 SELECT p.id, p.slug, p.owner_id, p.title, p.abstract, p.faculty, p.program, p.start_date, p.end_date,
        p.status, p.published_at, p.created_at, p.updated_at,
-       o.name, COALESCE(o.title, ''), COALESCE(o.campus, '')
+       o.name, COALESCE(o.title, ''), COALESCE(o.campus, ''),
+       (SELECT count(*) FROM applications a JOIN needs n ON n.id = a.need_id
+         WHERE n.project_id = p.id AND a.status <> 'withdrawn')
 FROM projects p JOIN users o ON o.id = p.owner_id
 WHERE `
 
@@ -31,7 +33,7 @@ func (r *Projects) project(ctx context.Context, where string, arg any) (domain.P
 	err := Conn(ctx, r.pool).QueryRow(ctx, selectProject+where, arg).Scan(
 		&p.ID, &p.Slug, &p.OwnerID, &p.Title, &p.Abstract, &p.Faculty, &p.Program, &p.StartDate, &p.EndDate,
 		&p.Status, &p.PublishedAt, &p.CreatedAt, &p.UpdatedAt,
-		&p.Owner.Name, &p.Owner.Title, &p.Owner.Campus)
+		&p.Owner.Name, &p.Owner.Title, &p.Owner.Campus, &p.ApplicantCount)
 	if err != nil {
 		return domain.Project{}, notFound(err)
 	}

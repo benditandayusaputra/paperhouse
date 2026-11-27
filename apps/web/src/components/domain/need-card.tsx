@@ -1,3 +1,5 @@
+import { CreditRoleChip } from "./credit-role-chip";
+import { creditRoleKeys, creditRoles as creditRoleInfo } from "./credit";
 import {
   Box,
   CalendarDays,
@@ -7,7 +9,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { Tooltip } from "radix-ui";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Chip } from "@/components/ui/chip";
@@ -23,74 +24,7 @@ export type NeedView = Omit<Schemas["NeedInput"], "source"> & {
   resourceQtyOffered?: number;
 };
 
-export const creditRoles: { key: CreditRoleKey; label: string; definition: string }[] = [
-  {
-    key: "conceptualization",
-    label: "Conceptualization",
-    definition: "Ideas; formulating research goals and aims.",
-  },
-  {
-    key: "data_curation",
-    label: "Data curation",
-    definition: "Managing, cleaning and maintaining research data.",
-  },
-  {
-    key: "formal_analysis",
-    label: "Formal analysis",
-    definition: "Applying statistical or computational techniques to data.",
-  },
-  {
-    key: "funding_acquisition",
-    label: "Funding acquisition",
-    definition: "Securing the financial support for the project.",
-  },
-  {
-    key: "investigation",
-    label: "Investigation",
-    definition: "Conducting the research, collecting data or evidence.",
-  },
-  { key: "methodology", label: "Methodology", definition: "Designing the methods and models." },
-  {
-    key: "project_administration",
-    label: "Project administration",
-    definition: "Managing and coordinating research activity.",
-  },
-  {
-    key: "resources",
-    label: "Resources",
-    definition: "Providing materials, instruments, samples or tools.",
-  },
-  {
-    key: "software",
-    label: "Software",
-    definition: "Programming and developing software or code.",
-  },
-  {
-    key: "supervision",
-    label: "Supervision",
-    definition: "Oversight and mentorship of the research.",
-  },
-  {
-    key: "validation",
-    label: "Validation",
-    definition: "Verifying that results are reproducible.",
-  },
-  {
-    key: "visualization",
-    label: "Visualization",
-    definition: "Preparing figures and visual presentation of data.",
-  },
-  {
-    key: "writing_original_draft",
-    label: "Writing: original draft",
-    definition: "Writing the first draft of the work.",
-  },
-  {
-    key: "writing_review_editing",
-    label: "Writing: review & editing",
-    definition: "Critical review, commentary and revision.",
-  },
-];
+export const creditRoles = creditRoleKeys.map((key) => ({ key, ...creditRoleInfo[key] }));
 
 export const needTypes: { type: NeedType; label: string; hint: string; icon: LucideIcon }[] = [
   { type: "assistant", label: "Assistant", hint: "Students who do the work", icon: UserCheck },
@@ -163,29 +97,6 @@ export function NeedTypeChip({ type, className }: { type: NeedType; className?: 
       <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />
       {config.label}
     </span>
-  );
-}
-
-export function CreditRoleChip({ role }: { role: CreditRoleKey }) {
-  const config = creditRoles.find((item) => item.key === role);
-  return (
-    <Tooltip.Provider delayDuration={200}>
-      <Tooltip.Root>
-        <Tooltip.Trigger asChild>
-          <Chip tabIndex={0} className="cursor-help">
-            {config?.label ?? role}
-          </Chip>
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content
-            sideOffset={6}
-            className="z-50 max-w-64 rounded-control bg-ink-navy px-3 py-2 text-body-sm text-surface shadow-modal"
-          >
-            {config?.definition}
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
-    </Tooltip.Provider>
   );
 }
 
@@ -264,3 +175,5 @@ export function NeedCard({
     </Card>
   );
 }
+
+export { CreditRoleChip };

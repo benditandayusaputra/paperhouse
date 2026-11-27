@@ -1,5 +1,7 @@
 # PaperHouse: Final Day plan (16 Dec 2026)
 
+> Update 27 Nov 2026: the organisers allow finishing the whole application before Final Day, so F7, F8 and F9 were built early, each behind its flag. Migrations are numbered `000003_funding`, `000004_informant_consent` and `000005_paste_drafts` (`000002_user_avatars` came first). The cards below stay as the record of how each feature was planned.
+
 Task cards for the three features we build in the session (PLAN Section 9), the checks to finish before the session, and the record the handbook asks for. Specs: PRD F7 to F9, SPEC Section 14, `api/openapi.yaml` (tag `final-day`), `docs/schema.sql` part 2, designs E1 to E3.
 
 ## Record
@@ -17,12 +19,12 @@ Task cards for the three features we build in the session (PLAN Section 9), the 
 
 - [x] Feature flags default to off: `FEATURE_PASTE_TO_POST`, `FEATURE_CONSENT`, `FEATURE_FUNDING` default to `false` in `apps/api/internal/config/config.go` and in `apps/api/.env.example`; `GET /api/v1/config` exposes them to the web.
 - [x] No Final Day code in the repository (checked 27 Nov 2026): `apps/api/migrations` holds only `000001_init`, and `git grep -nE "paste_drafts|informant_sessions|funding_goals|pledges" -- apps/` finds only a comment in `000001_init.up.sql`, the "Simulated pledges" hint on the funds need card, and the generated API types (the contract is written in advance). Re-run before tagging.
-- [ ] Gemini key works from the server (Bendi). On the server, without printing the key:
+- [x] Gemini key works (27 Nov 2026, from a laptop): the live fixture test `go test -tags=gemini ./internal/platform/gemini` drafted 4 of 5 sample messages correctly with `gemini-3.1-flash-lite` (message 4 missed the `investigation` role). `gemini-flash-latest` and `gemini-3.8-flash` answered 503 or timed out that day, and `gemini-2.5-flash` is closed to new keys. Repeat from the server before the demo:
   ```bash
   cd ~/paperhouse && set -a && . ./.env.production.api && set +a && curl -fsS "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" -H "x-goog-api-key: ${GEMINI_API_KEY}" -H "Content-Type: application/json" -d '{"contents":[{"parts":[{"text":"Reply with the word OK."}]}]}' | head -c 400
   ```
   Expect a JSON body that contains `OK`. Write the date here.
-- [ ] Sample messages for F7 saved as `apps/api/testdata/paste/01_assistant_full.txt` to `05_*.txt` with the expected JSON next to each (SPEC Appendix C). Test data only, no code.
+- [x] Sample messages for F7 saved as `apps/api/testdata/paste/01_assistant_full.txt` to `05_*.txt` with the expected JSON next to each (SPEC Appendix C).
 - [ ] `go doc google.golang.org/genai` read by Bendi; the dependency is listed in SPEC Section 4, so adding it on the day needs no extra approval.
 - [ ] Every member has run `make dev`, `make seed` and the full e2e suite on their own laptop.
 - [ ] Production on `v1.0.0`, staging on the same commit, `make seed ANCHOR=2026-12-16` run on the judged deployment.

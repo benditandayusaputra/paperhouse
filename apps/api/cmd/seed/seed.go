@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -79,6 +80,7 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, anchor time.Time, reset bool,
 	s := &seeder{tx: tx, ctx: ctx, anchor: anchor, start: anchor.AddDate(0, 0, -weekday-49)}
 	s.users()
 	s.projects()
+	s.finalDay()
 	s.applications()
 	s.exec(`SELECT setval('agreement_code_seq', 11)`)
 	s.exec(`SELECT setval('record_code_seq', 1, false)`)
@@ -113,6 +115,7 @@ type need struct {
 	id, typ, status, title, description, workMode, coauthor string
 	roles, skills                                           []string
 	hours, weeks, slots, target, minutes, qty               int
+	funds                                                   int64
 	informantMode, item                                     string
 	applyBy                                                 *time.Time
 	ack                                                     bool
@@ -129,12 +132,12 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8::date, $9::date, $10::text, $11::timestam
 		s.exec(`
 INSERT INTO needs (id, project_id, type, status, title, description, hours_per_week, duration_weeks, slots, work_mode, apply_by,
                    recognition_ack, recognition_coauthor, informant_target, session_minutes, informant_mode,
-                   resource_item, resource_qty_needed, created_at)
+                   resource_item, resource_qty_needed, funds_target, created_at)
 VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, 0), NULLIF($8, 0), NULLIF($9, 0), NULLIF($10, ''), $11,
         $12, NULLIF($13, ''), NULLIF($14, 0), NULLIF($15, 0), NULLIF($16, ''), NULLIF($17, ''), NULLIF($18, 0),
-        $19)`,
+        NULLIF($20::bigint, 0), $19)`,
 			n.id, pid, n.typ, n.status, n.title, n.description, n.hours, n.weeks, n.slots, n.workMode, n.applyBy,
-			n.ack, n.coauthor, n.target, n.minutes, n.informantMode, n.item, n.qty, s.anchor.AddDate(0, 0, -30+i))
+			n.ack, n.coauthor, n.target, n.minutes, n.informantMode, n.item, n.qty, s.anchor.AddDate(0, 0, -30+i), n.funds)
 		for j, skill := range n.skills {
 			s.exec(`INSERT INTO skills (name) VALUES ($1) ON CONFLICT (name) DO NOTHING`, skill)
 			s.exec(`INSERT INTO need_skills (need_id, skill_id, position) SELECT $1, id, $3 FROM skills WHERE name = $2`, n.id, skill, j)
@@ -150,6 +153,7 @@ func ptr(t time.Time) *time.Time { return &t }
 const (
 	commuting      = "019a0000-0000-7000-8001-000000000101"
 	commutingNeed  = "019a0000-0000-7000-8001-000000000201"
+	commutingFunds = "019a0000-0000-7000-8001-000000000211"
 	rina           = "019a0000-0000-7000-8000-000000000002"
 	commutingTitle = "Mapping student commuting patterns in Greater Jakarta"
 )
@@ -167,6 +171,8 @@ func (s *seeder) projects() {
 			description: "Students who travel more than 45 minutes to campus.", target: 20, minutes: 30, informantMode: "both"},
 		need{id: id("000000000203"), typ: "resources", status: "open", title: "GPS loggers",
 			description: "Battery-powered GPS loggers lent for two weeks.", item: "GPS logger", qty: 2},
+		need{id: commutingFunds, typ: "funds", status: "open", title: "Field transport",
+			description: "Bus and KRL fares to interview commuters in Bekasi and Depok.", funds: 2_500_000},
 	)
 	s.project(id("000000000102"), "peer-tutoring-attendance-patterns-k8m2", rina, "Peer tutoring attendance patterns",
 		"Which students come to peer tutoring, and what keeps them coming back.",
@@ -268,5 +274,40 @@ VALUES ($1, $2, 1, 'draft', 8, $3, $4, true, 'if the data chapter is published',
 		version, agreement, s.start, s.day(55), rina, decided)
 	for _, role := range []string{"investigation", "data_curation", "visualization"} {
 		s.exec(`INSERT INTO agreement_version_roles (version_id, credit_role, degree) VALUES ($1, $2, 'supporting')`, version, role)
+	}
+}
+
+func (s *seeder) finalDay() {
+	goal := id("000000000301")
+	s.exec(`
+INSERT INTO funding_goals (id, need_id, project_id, title, purpose, target_amount, open_until, status, created_at)
+VALUES ($1, $2, $3, 'Transport for commuter interviews', 'Bus and KRL fares for 20 interviews in Bekasi and Depok.', 2500000, $4, 'open', $5)`,
+		goal, commutingFunds, commuting, s.anchor.AddDate(0, 0, 30), s.anchor.AddDate(0, 0, -10))
+	for i, p := range []struct {
+		name, kind string
+		amount     int64
+	}{{"IS alumni 2019", "alumni", 500_000}, {"", "lab", 250_000}} {
+		s.exec(`
+INSERT INTO pledges (id, goal_id, amount, display_name, anonymous, supporter_type, message, created_at)
+VALUES ($1, $2, $3, NULLIF($4, ''), $4 = '', $5, 'Good luck with the fieldwork.', $6)`,
+			id(fmt.Sprintf("00000000031%d", i)), goal, p.amount, p.name, p.kind, s.anchor.AddDate(0, 0, -8+i*3))
+	}
+	session := id("000000000401")
+	s.exec(`
+INSERT INTO informant_sessions (id, need_id, project_id, slug, topic, place, is_online, starts_at, ends_at, slots, status,
+                                consent_version, consent_why, consent_record, consent_retention, consent_rights, retain_until)
+VALUES ($1, $2, $3, 'commuting-interviews-k7p2qa', 'How you travel to campus', 'Library discussion room 3', false, $4, $5, 20, 'open',
+        'v1.2', 'We map how students travel to campus to improve shuttle routes and class times.',
+        'Audio of the interview and written notes. No names in the notes.',
+        'Audio is deleted after transcription; notes are kept until the thesis defence.',
+        'You can stop at any time and withdraw with your private receipt link.', $6)`,
+		session, id("000000000202"), commuting, s.anchor.AddDate(0, 0, 5).Add(2*time.Hour), s.anchor.AddDate(0, 0, 5).Add(2*time.Hour+45*time.Minute),
+		s.anchor.AddDate(0, 6, 0))
+	for i := 1; i <= 2; i++ {
+		s.exec(`
+INSERT INTO consents (id, session_id, project_id, code, consent_version, agreed_at, receipt_token_hash)
+VALUES ($1, $2, $3, $4, 'v1.2', $5, sha256($6::bytea))`,
+			id(fmt.Sprintf("00000000041%d", i)), session, commuting, fmt.Sprintf("INF-%02d", i), s.anchor.AddDate(0, 0, -3+i),
+			fmt.Sprintf("seed-receipt-%d", i))
 	}
 }

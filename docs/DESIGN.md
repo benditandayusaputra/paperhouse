@@ -240,6 +240,11 @@ The design's prototype note: press Play on D3. Path: **D3 -> C2 -> C3 -> C4 -> D
 | A1 QR pictures | A QR image of the demo link | A QR icon | The landing page is static; a real QR lives on the portfolio and verify pages |
 | A1 heading size | 52 px | `text-display` (40 px) | Only token sizes |
 | Public bar "Projects" | Links to A2 | Links to the seeded demo project page | There is no public project list yet |
+| Language | English copy | Indonesian by default with an EN/ID switch in the top bars; the choice is a `ph_locale` cookie read on the server | The team's request (27 Nov 2026); English stays available for judges |
+| Theme | Light only | Light and dark, switch in the top bars, follows the system until chosen; dark values override the same tokens in `globals.css` | The team's request (27 Nov 2026) |
+| Page changes | Not specified | A 3 px progress bar at the top while a page loads | The team's request (27 Nov 2026) |
+| Public pages | Static | Sections fade in on scroll (GSAP ScrollTrigger), off with reduced motion | The team's request (27 Nov 2026) |
+| C9 photo | Initials avatar | Optional profile photo (PNG, JPG or WebP up to 2 MB), initials when none | The team's request (27 Nov 2026) |
 
 ## 9. Quality bar for every screen
 

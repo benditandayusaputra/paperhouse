@@ -691,11 +691,13 @@ Unauthorised access to an object that exists returns 404 when revealing its exis
 - Files are never public. A file attached to an entry or application is readable only by the parties of that entry or application. A profile photo (`PUT /me/avatar` with an uploaded `avatar` file, migration `000002_user_avatars`) is readable by any signed-in user while it is set.
 - Rate limit: 20 uploads per hour per user.
 
-## 14. Final Day features (specified now, built on 16 Dec 2026)
+## 14. Final Day features (built early, behind flags)
+
+The organisers allowed finishing the application before Final Day (27 Nov 2026). Migrations: `000003_funding`, `000004_informant_consent`, `000005_paste_drafts`. The Gemini client uses API version `v1beta` and `GEMINI_MODEL` (default `gemini-3.1-flash-lite`, which passed the 4 of 5 fixture check). `GET /public/funding-goals/{id}` serves the pledge sheet.
 
 ### 14.1 F7 Paste-to-post
 - `POST /owner/projects/{id}/paste-drafts` with `{ "message": "..." }` (1 to 2,000 characters).
-- Redaction before sending: remove email addresses, Indonesian phone numbers (`(\+62|62|0)8[0-9\- ]{7,13}`), URLs, and any line that starts with `Hubungi`, `Contact`, `CP`, `WA` (case-insensitive). Store the redacted text and the model output in `paste_drafts`.
+- Redaction before sending: remove email addresses, Indonesian phone numbers (`(\+62|62|0)[ -]?8[0-9\- ]{7,13}`), URLs, and any line that starts with `Hubungi`, `Contact`, `CP`, `WA` (case-insensitive). Store the redacted text and the model output in `paste_drafts`.
 - Gemini request: model `GEMINI_MODEL`, temperature 0.2, `responseMimeType: application/json`, `responseSchema` equal to the `PasteDraft` schema in openapi.yaml, timeout 20 s, one retry on 5xx.
 - System instruction (keep in `platform/gemini/prompt.go`): "You extract one research need from an Indonesian or English recruitment message. Return only fields present or clearly implied in the message. For each field give the exact source phrase. Use these CRediT role keys only: <list>. Leave a field empty and add a reason when the message does not say it. Never invent names, contacts or numbers."
 - The API validates and normalises the output (dates to `YYYY-MM-DD` using the current year in WIB, hours 1 to 40, roles from the enum). Invalid fields become empty with reason "Could not read this field".

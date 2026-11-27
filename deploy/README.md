@@ -24,8 +24,8 @@ One-time server setup (Bendi):
    - `GOOGLE_REDIRECT_URL=https://paperhouse.<domain>/api/v1/auth/google/callback`
    - new random `JWT_SECRET`, `COOKIE_SECRET`, `IP_HASH_SALT` (each `openssl rand -base64 48`), never reused from staging
    - `DEMO_LOGIN_ENABLED`: see "Demo sign-in" below
-   - `FEATURE_PASTE_TO_POST`, `FEATURE_CONSENT`, `FEATURE_FUNDING` all `false` until Final Day (FD4 turns them on)
-   - `GEMINI_API_KEY` and `GEMINI_MODEL` (needed on Final Day only)
+   - `FEATURE_PASTE_TO_POST`, `FEATURE_CONSENT`, `FEATURE_FUNDING`: `true` to show F7, F8 and F9
+   - `GEMINI_API_KEY` (secret) and `GEMINI_MODEL=gemini-3.1-flash-lite` for F7
 5. `.env.production.compose` with one line: `RCLONE_DEST=<remote>:paperhouse-backups`.
 6. Off-site copy: create `rclone/rclone.conf` with `rclone config` on your laptop (for example a Google Drive or S3-compatible remote named `offsite`), copy only that file to the server and `chmod 0600` it. It is a secret: never commit it.
 7. Google Cloud console, OAuth client: add `https://paperhouse.<domain>/api/v1/auth/google/callback` and `https://staging-paperhouse.<domain>/api/v1/auth/google/callback` to the authorised redirect URIs, and `https://paperhouse.<domain>` to the authorised JavaScript origins. While the consent screen is in testing mode, add every tester's campus email as a test user.

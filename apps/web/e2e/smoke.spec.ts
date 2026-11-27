@@ -1,0 +1,11 @@
+import { expect, test } from "@playwright/test";
+
+const apiURL = process.env.E2E_API_URL ?? "";
+
+test("smoke: home page and API health", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "PaperHouse" })).toBeVisible();
+
+  const health = await request.get(`${apiURL}/api/v1/healthz`);
+  expect(health.status()).toBe(200);
+});

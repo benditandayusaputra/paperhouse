@@ -1,0 +1,165 @@
+"use client";
+
+import { CircleCheck, Eye, RotateCcw } from "lucide-react";
+import { useState, type Ref } from "react";
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import type { Schemas } from "@/lib/api/types";
+import { cn } from "@/lib/cn";
+import { formatDate, formatDateRange, formatHours, formatWeeklyHours } from "@/lib/format";
+import { degreeLabels, roleLabel } from "./credit";
+import { CreditRoleChip } from "./credit-role-chip";
+import { FileRow } from "./evidence-picker";
+import { recordSurface } from "./record-card";
+
+type QueueItem = Schemas["QueueItem"];
+
+export function waitingText(days: number) {
+  if (days <= 0) return "today";
+  return `waiting ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+type QueueEntryCardProps = {
+  item: QueueItem;
+  selected: boolean;
+  returning: boolean;
+  returnError?: string;
+  busy?: boolean;
+  onSelect: () => void;
+  onVerify: () => void;
+  onStartReturn: () => void;
+  onCancelReturn: () => void;
+  onReturn: (note: string) => void;
+  ref?: Ref<HTMLElement>;
+};
+
+export function QueueEntryCard({
+  item,
+  selected,
+  returning,
+  returnError,
+  busy,
+  onSelect,
+  onVerify,
+  onStartReturn,
+  onCancelReturn,
+  onReturn,
+  ref,
+}: QueueEntryCardProps) {
+  const { entry, student, agreementRole } = item;
+  const [note, setNote] = useState("");
+  const firstName = student.name.split(" ")[0];
+  const submittedAt = entry.current.submittedAt;
+  return (
+    <article
+      ref={ref}
+      tabIndex={-1}
+      aria-current={selected ? "true" : undefined}
+      aria-label={`${student.name}, week ${entry.weekNo}`}
+      onFocus={onSelect}
+      onClick={onSelect}
+      className={cn(
+        recordSurface,
+        "flex flex-col gap-4 p-6 outline-none",
+        selected && "border-paper-blue outline-2 outline-paper-blue",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 pr-4">
+        <div className="flex items-center gap-3">
+          <Avatar initials={student.initials} />
+          <div className="flex flex-col">
+            <span className="text-body-sm font-semibold">
+              {student.name} · Week {entry.weekNo},{" "}
+              {formatDateRange(entry.weekStart, entry.weekEnd)}
+            </span>
+            <span className="text-caption text-text-muted">
+              {submittedAt && `Submitted ${formatDate(submittedAt)} · `}
+              {waitingText(item.waitingDays)}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <CreditRoleChip role={entry.current.role} degree={agreementRole.degree} />
+          <span className="text-h3 text-ink-navy tabular-nums">
+            {formatHours(entry.current.minutes)}
+          </span>
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <span className="text-caption text-text-muted">Description</span>
+          <p className="text-body-sm whitespace-pre-line">{entry.current.description}</p>
+          {item.agreedHoursPerWeek !== undefined && (
+            <span className="text-caption text-text-muted">
+              Agreement: {formatWeeklyHours(item.agreedHoursPerWeek)} ·{" "}
+              {roleLabel(agreementRole.role)} ({degreeLabels[agreementRole.degree]})
+            </span>
+          )}
+        </div>
+        {entry.current.file && (
+          <div className="flex flex-col gap-2">
+            <span className="text-caption text-text-muted">Attachment</span>
+            <FileRow file={entry.current.file} />
+            <Button asChild variant="tertiary" size="sm" className="self-start">
+              <a href={`/api/v1/files/${entry.current.file.id}`} target="_blank" rel="noreferrer">
+                <Eye aria-hidden size={16} strokeWidth={1.75} />
+                Open
+              </a>
+            </Button>
+          </div>
+        )}
+      </div>
+      {returning ? (
+        <form
+          noValidate
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onReturn(note);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onCancelReturn();
+          }}
+        >
+          <Field label={`Note to ${firstName} (required to return)`} error={returnError}>
+            <Textarea
+              autoFocus
+              rows={3}
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={`What should ${firstName} fix or add?`}
+            />
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button variant="tertiary" onClick={onCancelReturn}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="destructive" loading={busy}>
+              <RotateCcw aria-hidden size={20} strokeWidth={1.75} />
+              Return with note
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-caption text-text-muted">
+            Verifying signs this entry with your name and today&apos;s date.
+          </span>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={onStartReturn}>
+              <RotateCcw aria-hidden size={20} strokeWidth={1.75} />
+              Return
+            </Button>
+            <Button onClick={onVerify}>
+              <CircleCheck aria-hidden size={20} strokeWidth={1.75} />
+              Verify
+            </Button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}

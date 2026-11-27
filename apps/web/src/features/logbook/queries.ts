@@ -1,0 +1,106 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api/client";
+import { unwrap } from "@/lib/api/errors";
+import type { Schemas } from "@/lib/api/types";
+
+export type Entry = Schemas["Entry"];
+export type QueueItem = Schemas["QueueItem"];
+
+export function useEntries(agreementId: string | undefined) {
+  return useQuery({
+    queryKey: ["entries", agreementId],
+    enabled: Boolean(agreementId),
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/student/agreements/{agreementId}/entries", {
+          params: { path: { agreementId: agreementId! } },
+        }),
+      ),
+  });
+}
+
+function useInvalidateLogbook() {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: ["entries"] });
+    queryClient.invalidateQueries({ queryKey: ["verifyQueue"] });
+    queryClient.invalidateQueries({ queryKey: ["portfolio"] });
+  };
+}
+
+export function useCreateEntry(agreementId: string) {
+  const invalidate = useInvalidateLogbook();
+  return useMutation({
+    mutationFn: async (body: Schemas["EntryInput"]) =>
+      unwrap(
+        await api.POST("/student/agreements/{agreementId}/entries", {
+          params: { path: { agreementId }, header: { "Idempotency-Key": crypto.randomUUID() } },
+          body,
+        }),
+      ).data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateEntry() {
+  const invalidate = useInvalidateLogbook();
+  return useMutation({
+    mutationFn: async ({ entryId, body }: { entryId: string; body: Schemas["EntryInput"] }) =>
+      unwrap(await api.PATCH("/student/entries/{entryId}", { params: { path: { entryId } }, body }))
+        .data,
+    onSuccess: invalidate,
+  });
+}
+
+export function useSubmitEntry() {
+  const invalidate = useInvalidateLogbook();
+  return useMutation({
+    mutationFn: async (entryId: string) =>
+      unwrap(await api.POST("/student/entries/{entryId}/submit", { params: { path: { entryId } } }))
+        .data,
+    onSuccess: invalidate,
+  });
+}
+
+export async function uploadEvidence(file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("purpose", "evidence");
+  return unwrap(
+    await api.POST("/files", {
+      body: { file: "", purpose: "evidence" },
+      bodySerializer: () => body,
+    }),
+  ).data;
+}
+
+export function useVerifyQueue() {
+  return useQuery({
+    queryKey: ["verifyQueue"],
+    queryFn: async () => unwrap(await api.GET("/owner/verify-queue")),
+  });
+}
+
+export function useVerifyEntry() {
+  const invalidate = useInvalidateLogbook();
+  return useMutation({
+    mutationFn: async (entryId: string) =>
+      unwrap(await api.POST("/owner/entries/{entryId}/verify", { params: { path: { entryId } } }))
+        .data,
+    onSettled: invalidate,
+  });
+}
+
+export function useReturnEntry() {
+  const invalidate = useInvalidateLogbook();
+  return useMutation({
+    mutationFn: async ({ entryId, note }: { entryId: string; note: string }) =>
+      unwrap(
+        await api.POST("/owner/entries/{entryId}/return", {
+          params: { path: { entryId } },
+          body: { note },
+        }),
+      ).data,
+    onSettled: invalidate,
+  });
+}

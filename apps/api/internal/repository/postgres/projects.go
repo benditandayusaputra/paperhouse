@@ -127,7 +127,11 @@ SELECT n.id, n.project_id, n.type, n.status, n.source, n.title, n.description,
        COALESCE(ARRAY(SELECT s.name::text FROM need_skills ns JOIN skills s ON s.id = ns.skill_id
                       WHERE ns.need_id = n.id ORDER BY ns.position), '{}'),
        COALESCE(ARRAY(SELECT r.credit_role FROM need_credit_roles r WHERE r.need_id = n.id), '{}'),
-       (SELECT count(*) FROM applications a WHERE a.need_id = n.id AND a.status = 'accepted')
+       (SELECT count(*) FROM applications a WHERE a.need_id = n.id AND a.status = 'accepted'),
+       COALESCE((SELECT g.id::text FROM funding_goals g WHERE g.need_id = n.id ORDER BY g.created_at LIMIT 1), ''),
+       COALESCE((SELECT sum(p.amount) FROM pledges p JOIN funding_goals g ON g.id = p.goal_id WHERE g.need_id = n.id), 0)::bigint,
+       COALESCE((SELECT s.slug FROM informant_sessions s WHERE s.need_id = n.id AND s.status = 'open' ORDER BY s.starts_at LIMIT 1), ''),
+       (SELECT count(*) FROM consents c JOIN informant_sessions s ON s.id = c.session_id WHERE s.need_id = n.id AND c.withdrawn_at IS NULL)::int
 FROM needs n
 WHERE `
 
@@ -138,7 +142,8 @@ func scanNeed(row pgx.Row) (domain.Need, error) {
 		&n.Recognition.Acknowledgement, &n.Recognition.CoauthorCondition, &n.Recognition.Certificate,
 		&n.InformantTarget, &n.SessionMinutes, &n.InformantMode,
 		&n.FundsTarget, &n.ResourceItem, &n.ResourceQtyNeeded, &n.ResourceQtyOffered, &n.CreatedAt,
-		&n.Skills, &n.CreditRoles, &n.FilledSlots)
+		&n.Skills, &n.CreditRoles, &n.FilledSlots,
+		&n.FundingGoalID, &n.FundsPledged, &n.ConsentSessionSlug, &n.InformantConsented)
 	slices.SortFunc(n.CreditRoles, func(a, b string) int { return domain.CreditRoleIndex(a) - domain.CreditRoleIndex(b) })
 	return n, err
 }

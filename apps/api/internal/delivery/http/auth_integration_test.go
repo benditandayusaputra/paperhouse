@@ -31,9 +31,12 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/consent"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/funding"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/paste"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -58,26 +61,33 @@ func testSigner(t *testing.T) *signer.Signer {
 }
 
 type harness struct {
-	t      *testing.T
-	app    *fiber.App
-	pool   *pgxpool.Pool
-	google *fakeGoogle
-	clock  *clock.Fixed
+	t       *testing.T
+	app     *fiber.App
+	pool    *pgxpool.Pool
+	google  *fakeGoogle
+	clock   *clock.Fixed
+	drafter *fakeDrafter
 }
 
 func newHarness(t *testing.T) *harness {
+	t.Helper()
+	return newHarnessWith(t, config.Features{PasteToPost: true, Consent: true, Funding: true})
+}
+
+func newHarnessWith(t *testing.T, features config.Features) *harness {
 	t.Helper()
 	pool, _ := pgtest.NewDatabase(t)
 	clk := &clock.Fixed{At: time.Date(2026, 11, 27, 3, 0, 0, 0, time.UTC)}
 	cfg := config.Config{
 		AppBaseURL: "http://web.test", DemoLoginEnabled: true, RateLimitAuthPerMin: 1000, RateLimitPublicPerMin: 1000, MaxUploadMB: 10,
-		RefreshTokenTTL: 336 * time.Hour,
+		RefreshTokenTTL: 336 * time.Hour, Features: features,
 	}
 	issuer, _ := token.NewIssuer(bytes.Repeat([]byte("j"), 32), 15*time.Minute)
 	sealer, _ := token.NewSealer(bytes.Repeat([]byte("c"), 32))
 	tx := postgres.NewTxManager(pool)
 	users := postgres.NewUsers(pool)
 	google := &fakeGoogle{}
+	drafter := &fakeDrafter{}
 	app := NewRouter(Deps{
 		Config: cfg, Logger: slog.New(slog.DiscardHandler), Clock: clk,
 		Issuer: issuer, Sealer: sealer, Google: google,
@@ -88,6 +98,9 @@ func newHarness(t *testing.T) *harness {
 		},
 		Account: &account.Service{Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
 		Admin:   &admin.Service{Repo: postgres.NewAdmin(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
+		Funding: &funding.Service{Repo: postgres.NewFunding(pool), Projects: postgres.NewProjects(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
+		Consent: &consent.Service{Repo: postgres.NewConsent(pool), Projects: postgres.NewProjects(pool), Users: users, Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk, BaseURL: "http://web.test"},
+		Paste:   &paste.Service{Repo: postgres.NewPasteDrafts(pool), Projects: postgres.NewProjects(pool), Drafter: drafter, Clock: clk},
 		Projects: &projects.Service{
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},
@@ -117,7 +130,7 @@ func newHarness(t *testing.T) *harness {
 			Repo: postgres.NewFiles(pool), Storage: storage.Disk{Dir: t.TempDir()}, Clock: clk, MaxUploadMB: 10,
 		},
 	})
-	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk}
+	h := &harness{t: t, app: app, pool: pool, google: google, clock: clk, drafter: drafter}
 	for _, k := range testSigner(t).PublicKeys() {
 		h.exec(`INSERT INTO signing_keys (key_id, algorithm, public_key, fingerprint) VALUES ($1, $2, $3, $4)`, k.KeyID, k.Algorithm, k.Bytes, k.Fingerprint)
 	}

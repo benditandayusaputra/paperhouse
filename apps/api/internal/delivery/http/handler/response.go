@@ -42,6 +42,7 @@ var statusByCode = map[string]int{
 	"agreement_not_active":             fiber.StatusUnprocessableEntity,
 	"portfolio_empty":                  fiber.StatusUnprocessableEntity,
 	"portfolio_has_unverified_entries": fiber.StatusUnprocessableEntity,
+	"simulation_not_acknowledged":      fiber.StatusUnprocessableEntity,
 	"rate_limited":                     fiber.StatusTooManyRequests,
 	"upstream_failed":                  fiber.StatusBadGateway,
 }

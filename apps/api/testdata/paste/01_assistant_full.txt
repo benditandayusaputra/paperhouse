@@ -1,0 +1,4 @@
+Dicari 2 asisten riset untuk proyek pemetaan pola komuter mahasiswa Jabodetabek.
+Tugas: survei dan wawancara, rapikan data di Google Sheets. Lebih baik kalau bisa Python dasar.
+6 jam per minggu, 8 minggu, mulai 1 September. Daftar sebelum 29 Agustus.
+Hubungi Bu Rina.

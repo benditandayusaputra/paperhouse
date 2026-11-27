@@ -101,6 +101,10 @@ type needDTO struct {
 	ResourceQtyNeeded  int             `json:"resourceQtyNeeded,omitempty"`
 	ResourceQtyOffered *int            `json:"resourceQtyOffered,omitempty"`
 	FilledSlots        int             `json:"filledSlots"`
+	FundingGoalID      string          `json:"fundingGoalId,omitempty"`
+	FundsPledged       *int64          `json:"fundsPledged,omitempty"`
+	ConsentSessionSlug string          `json:"consentSessionSlug,omitempty"`
+	InformantConsented *int            `json:"informantConsented,omitempty"`
 	CreatedAt          time.Time       `json:"createdAt"`
 }
 
@@ -123,6 +127,12 @@ func toNeed(n domain.Need) needDTO {
 	case domain.NeedResources:
 		offered := n.ResourceQtyOffered
 		out.ResourceQtyOffered = &offered
+	case domain.NeedFunds:
+		pledged := n.FundsPledged
+		out.FundingGoalID, out.FundsPledged = n.FundingGoalID, &pledged
+	case domain.NeedInformant:
+		consented := n.InformantConsented
+		out.ConsentSessionSlug, out.InformantConsented = n.ConsentSessionSlug, &consented
 	}
 	return out
 }

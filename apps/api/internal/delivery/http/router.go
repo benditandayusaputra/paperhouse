@@ -2,6 +2,7 @@ package http
 
 import (
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/gofiber/fiber/v3"
@@ -20,9 +21,12 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/consent"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/funding"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/paste"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -47,6 +51,9 @@ type Deps struct {
 	Portfolio       *portfolio.Service
 	Notifications   *notifications.Service
 	Admin           *admin.Service
+	Funding         *funding.Service
+	Consent         *consent.Service
+	Paste           *paste.Service
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -178,6 +185,30 @@ func NewRouter(deps Deps) *fiber.App {
 	adminG.Get("/users", adminH.Users)
 	adminG.Get("/audit", adminH.Audit)
 	adminG.Get("/audit.csv", adminH.AuditCSV)
+
+	fundingH := handler.Funding{Service: deps.Funding, Cookies: cookies}
+	fundingOn := middleware.RequireFeature(deps.Config.Features.Funding)
+	owner.Get("/projects/:projectId/funding-goals", fundingOn, fundingH.Goals)
+	owner.Post("/projects/:projectId/funding-goals", fundingOn, fundingH.CreateGoal)
+	owner.Patch("/funding-goals/:goalId", fundingOn, fundingH.UpdateGoal)
+	owner.Get("/funding-goals/:goalId/pledges", fundingOn, fundingH.Pledges)
+	v1.Get("/public/funding-goals/:goalId", fundingOn, publicLimit, fundingH.PublicGoal)
+	v1.Post("/public/funding-goals/:goalId/pledges", fundingOn, ipLimit(5, 10*time.Minute, "pledge"), fundingH.Pledge)
+
+	consentH := handler.Consent{Service: deps.Consent, Clock: deps.Clock}
+	consentOn := middleware.RequireFeature(deps.Config.Features.Consent)
+	owner.Get("/projects/:projectId/sessions", consentOn, consentH.Sessions)
+	owner.Post("/projects/:projectId/sessions", consentOn, consentH.CreateSession)
+	owner.Patch("/sessions/:sessionId", consentOn, consentH.UpdateSession)
+	owner.Get("/projects/:projectId/consents", consentOn, consentH.Consents)
+	owner.Get("/projects/:projectId/consents.csv", consentOn, consentH.ConsentsCSV)
+	v1.Get("/public/sessions/:slug", consentOn, publicLimit, consentH.PublicSession)
+	v1.Post("/public/sessions/:slug/consents", consentOn, ipLimit(5, 10*time.Minute, "consent"), consentH.Give)
+	v1.Get("/public/consents/:token", consentOn, publicLimit, consentH.Receipt)
+	v1.Post("/public/consents/:token/withdraw", consentOn, publicLimit, consentH.Withdraw)
+
+	pasteH := handler.Paste{Service: deps.Paste}
+	owner.Post("/projects/:projectId/paste-drafts", middleware.RequireFeature(deps.Config.Features.PasteToPost), userLimit(10, time.Hour, "paste"), pasteH.Draft)
 	return app
 }
 
@@ -189,6 +220,30 @@ func uploadLimit() fiber.Handler {
 		LimitReached: func(c fiber.Ctx) error {
 			c.Set(fiber.HeaderRetryAfter, "3600")
 			return &domain.Error{Code: "rate_limited", Message: "Too many uploads. Try again later."}
+		},
+	})
+}
+
+func ipLimit(max int, window time.Duration, scope string) fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:          max,
+		Expiration:   window,
+		KeyGenerator: func(c fiber.Ctx) string { return scope + ":" + c.IP() },
+		LimitReached: func(c fiber.Ctx) error {
+			c.Set(fiber.HeaderRetryAfter, strconv.Itoa(int(window.Seconds())))
+			return &domain.Error{Code: "rate_limited", Message: "Too many attempts. Wait a few minutes and try again."}
+		},
+	})
+}
+
+func userLimit(max int, window time.Duration, scope string) fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:          max,
+		Expiration:   window,
+		KeyGenerator: func(c fiber.Ctx) string { return scope + ":" + handler.ActorOf(c).UserID },
+		LimitReached: func(c fiber.Ctx) error {
+			c.Set(fiber.HeaderRetryAfter, strconv.Itoa(int(window.Seconds())))
+			return &domain.Error{Code: "rate_limited", Message: "Too many drafts. Try again later."}
 		},
 	})
 }

@@ -1737,6 +1737,24 @@ paths:
                 required: [data]
                 properties:
                   data: { type: array, items: { $ref: '#/components/schemas/Pledge' } }
+  /public/funding-goals/{goalId}:
+    parameters:
+      - { $ref: '#/components/parameters/GoalId' }
+    get:
+      tags: [final-day]
+      security: []
+      summary: F9 Goal shown on the pledge sheet (only for public projects)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/FundingGoal' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /public/funding-goals/{goalId}/pledges:
     parameters:
       - { $ref: '#/components/parameters/GoalId' }

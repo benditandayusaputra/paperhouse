@@ -124,6 +124,10 @@ type Need struct {
 	ResourceQtyNeeded  int
 	ResourceQtyOffered int
 	FilledSlots        int
+	FundingGoalID      string
+	FundsPledged       int64
+	ConsentSessionSlug string
+	InformantConsented int
 	CreatedAt          time.Time
 }
 

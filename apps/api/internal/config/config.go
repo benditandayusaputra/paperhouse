@@ -36,6 +36,8 @@ type Config struct {
 	RateLimitAuthPerMin   int
 	RateLimitPublicPerMin int
 	IPHashSalt            string
+	GeminiAPIKey          string
+	GeminiModel           string
 	UploadDir             string
 	MaxUploadMB           int
 	GeneratedSecrets      bool
@@ -100,6 +102,8 @@ func Load() (Config, error) {
 		RateLimitAuthPerMin:   intEnv("RATE_LIMIT_AUTH_PER_MIN", 10),
 		RateLimitPublicPerMin: intEnv("RATE_LIMIT_PUBLIC_PER_MIN", 60),
 		IPHashSalt:            os.Getenv("IP_HASH_SALT"),
+		GeminiAPIKey:          os.Getenv("GEMINI_API_KEY"),
+		GeminiModel:           stringEnv("GEMINI_MODEL", "gemini-flash-latest"),
 		UploadDir:             stringEnv("UPLOAD_DIR", "./.uploads"),
 		MaxUploadMB:           intEnv("MAX_UPLOAD_MB", 10),
 	}

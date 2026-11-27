@@ -19,6 +19,7 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/handler"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/clock"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/gemini"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/oidc"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/storage"
@@ -29,10 +30,13 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/agreements"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/applications"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/auth"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/consent"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/files"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/funding"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/logbook"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/notifications"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/paste"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/portfolio"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/projects"
 )
@@ -120,6 +124,15 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 	}
 	notifier.Start(ctx, time.Hour, func(err error) { logger.Error("log due reminders failed", "error", err) })
 
+	var drafter paste.Drafter
+	if cfg.GeminiAPIKey != "" {
+		g, err := gemini.New(ctx, cfg.GeminiAPIKey, cfg.GeminiModel)
+		if err != nil {
+			return fmt.Errorf("gemini client: %w", err)
+		}
+		drafter = g
+	}
+
 	app := httpdelivery.NewRouter(httpdelivery.Deps{
 		Config:          cfg,
 		Logger:          logger,
@@ -136,6 +149,9 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 		},
 		Account: &account.Service{Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
 		Admin:   &admin.Service{Repo: postgres.NewAdmin(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
+		Funding: &funding.Service{Repo: postgres.NewFunding(pool), Projects: postgres.NewProjects(pool), Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk},
+		Consent: &consent.Service{Repo: postgres.NewConsent(pool), Projects: postgres.NewProjects(pool), Users: users, Notify: postgres.NewNotifications(pool), Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk, BaseURL: cfg.AppBaseURL},
+		Paste:   &paste.Service{Repo: postgres.NewPasteDrafts(pool), Projects: postgres.NewProjects(pool), Drafter: drafter, Clock: clk},
 		Projects: &projects.Service{
 			Repo: postgres.NewProjects(pool), Users: users, Audit: postgres.NewAudit(pool), Tx: tx, Clock: clk,
 		},

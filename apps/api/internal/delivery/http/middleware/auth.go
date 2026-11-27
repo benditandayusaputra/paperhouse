@@ -64,3 +64,12 @@ func RequireCap(cap string) fiber.Handler {
 		return c.Next()
 	}
 }
+
+func RequireFeature(enabled bool) fiber.Handler {
+	return func(c fiber.Ctx) error {
+		if !enabled {
+			return domain.ErrFeatureDisabled
+		}
+		return c.Next()
+	}
+}

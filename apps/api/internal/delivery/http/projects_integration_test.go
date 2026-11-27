@@ -44,8 +44,8 @@ func fieldErrors(r response) map[string]any {
 func assistantNeed() map[string]any {
 	return map[string]any{
 		"type": "assistant", "title": "Research assistant, survey fieldwork",
-		"creditRoles": []string{"investigation", "data_curation", "visualization"},
-		"skills":      []string{"Python", "Survey design"},
+		"creditRoles":  []string{"investigation", "data_curation", "visualization"},
+		"skills":       []string{"Python", "Survey design"},
 		"hoursPerWeek": 6, "durationWeeks": 8, "slots": 2, "workMode": "both", "applyBy": "2026-12-10",
 		"recognition": map[string]any{"acknowledgement": true, "coauthorCondition": "if the data chapter is published", "certificate": false},
 	}

@@ -21,6 +21,13 @@ backups/
 *.pem
 *.seed
 
+# tracked despite common global ignores
+!.github/
+!.claude/
+!AGENTS.md
+!CLAUDE.md
+!GEMINI.md
+
 # tools
 .claude/settings.local.json
 .vscode/*
@@ -28,3 +35,4 @@ backups/
 .idea/
 *.log
 .DS_Store
+.vitest/

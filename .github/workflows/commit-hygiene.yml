@@ -1,0 +1,41 @@
+name: commit-hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  no-ai-attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject AI attribution in commit messages and PR text
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by:.*(claude|anthropic|chatgpt|openai|codex|gemini|copilot|cursor)|noreply@anthropic\.com|generated with \[?(claude|chatgpt|codex|gemini|copilot|cursor)|claude-session:'
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            range="$HEAD_SHA"
+          else
+            range="$BASE_SHA..$HEAD_SHA"
+          fi
+          if git log --format=%B "$range" | grep -Eiq "$pattern"; then
+            echo "::error::AI attribution found in a commit message. Reword the commits (see AGENTS.md section 2)."
+            git log --format='%h %s' "$range"
+            exit 1
+          fi
+          if printf '%s\n%s' "$PR_TITLE" "$PR_BODY" | grep -Eiq "$pattern"; then
+            echo "::error::AI attribution found in the pull request title or body."
+            exit 1
+          fi
+          echo "No AI attribution found."

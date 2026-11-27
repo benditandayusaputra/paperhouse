@@ -28,6 +28,7 @@ services:
       MIGRATE_ON_START: "true"
       DEMO_LOGIN_ENABLED: "true"
       RATE_LIMIT_AUTH_PER_MIN: "600"
+      RATE_LIMIT_PUBLIC_PER_MIN: "600"
       SIGNING_KEY_DIR: /run/secrets/paperhouse
       UPLOAD_DIR: /data/uploads
     volumes:

@@ -1,0 +1,6 @@
+.next
+node_modules
+src/lib/api/schema.d.ts
+public/mockServiceWorker.js
+playwright-report
+test-results

@@ -25,22 +25,37 @@ Team **AICE - Braga** (Universitas Bina Nusantara) for **STACK 2026**, Case 1: S
 
 Next.js web front end and a Go API (Fiber v3, clean architecture) on one PostgreSQL database, behind Caddy on the team server. Sign-in with campus Google accounts (OpenID Connect), short-lived JWT access and rotating refresh tokens in HTTP-only cookies. Details in [docs/SPEC.md](docs/SPEC.md).
 
-## Getting started (*to be completed in T0.2*)
+## Getting started
 
-Prerequisites: Docker, Node.js 24 LTS with pnpm, Go 1.27.
+Prerequisites: Docker, Node.js 24 LTS, pnpm 12 (`npm install -g pnpm`), Go 1.27 (the `toolchain` line in `go.mod` downloads the exact patch release).
 
 ```bash
 git clone git@github.com:benditandayusaputra/paperhouse.git
 cd paperhouse
 make hooks        # installs the commit-msg hook (required)
+pnpm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
-make keygen       # creates local signing keys in apps/api/.keys
-make dev          # database, API and web with live reload
-make seed         # synthetic demo data
+make keygen       # creates local signing keys in apps/api/.keys (from T1.9)
+make dev          # database in Docker, API and web on this machine
+make seed         # synthetic demo data (from T1.8)
 ```
 
-Open http://localhost:3000 and use a demo account on the sign-in page.
+Open http://localhost:3000 and use a demo account on the sign-in page. The API answers on http://localhost:8080/api/v1/healthz.
+
+| Command | What it does |
+|---|---|
+| `make db` | Starts PostgreSQL in Docker on `127.0.0.1:54329` (change with `DB_PORT`) |
+| `make api` / `make web` | Runs one side only (the web dev server reloads on save; restart `make api` after Go changes) |
+| `make migrate` / `make migrate-down` | Applies all migrations / rolls back the last one |
+| `make test` | Go unit tests and Vitest |
+| `make test-integration` | Go integration tests against the Docker database |
+| `make lint` | `go vet`, ESLint and TypeScript |
+| `make gen-api` | Regenerates `apps/web/src/lib/api/schema.d.ts` from `api/openapi.yaml` |
+| `make up` / `make down` | Runs the whole stack in containers (the local fallback, SPEC 18.4) |
+| `make e2e` | Playwright against a running stack |
+
+Mock mode: `NEXT_PUBLIC_API_MOCK=1 pnpm dev` serves `/api/v1/*` from MSW fixtures (`apps/web/src/mocks`), so screens work without the API.
 
 ## Demo access (*to be completed in T3.8*)
 
@@ -55,7 +70,7 @@ All demo data is synthetic.
 ## Contributing
 
 - Read [AGENTS.md](AGENTS.md) and [docs/PLAN.md](docs/PLAN.md) Section 3.
-- Humans commit and push; AI tools never do. No AI attribution lines in commits or pull requests (enforced by `.githooks/commit-msg` and the `commit-hygiene` workflow).
+- AI tools commit and push only when a member asks; the member stays responsible for the change. No AI attribution lines in commits or pull requests (enforced by `.githooks/commit-msg` and the `commit-hygiene` workflow).
 - Commit messages: gitmoji plus an imperative English sentence, for example `✨ Add Google sign-in with campus domain allowlist`.
 
 ## AI assistance (*kept up to date in every pull request*)

@@ -1,0 +1,65 @@
+name: paperhouse
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: paperhouse
+      POSTGRES_PASSWORD: paperhouse
+      POSTGRES_DB: paperhouse
+    ports:
+      - "127.0.0.1:${DB_PORT:-54329}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperhouse -d paperhouse"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./apps/api
+    env_file:
+      - path: ./apps/api/.env
+        required: false
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgres://paperhouse:paperhouse@db:5432/paperhouse?sslmode=disable
+      MIGRATE_ON_START: "true"
+      DEMO_LOGIN_ENABLED: "true"
+      SIGNING_KEY_DIR: /run/secrets/paperhouse
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - ./apps/api/.keys:/run/secrets/paperhouse:ro
+      - uploads:/data/uploads
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "/api", "healthcheck"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_INTERNAL_URL: http://api:8080
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  uploads:

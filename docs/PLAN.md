@@ -41,7 +41,7 @@ If the team is not in the Top 10 on 7 Dec, continue P3 at a lighter pace; the pr
 ### 3.1 Branches, commits, pull requests
 - `main` is protected: pull request required, 1 approval from the reviewer in Section 1, CI must pass, no force pushes.
 - Branch names: `feat/T1.3-projects-api`, `fix/T2.4-queue-shortcuts`, `docs/T0.1-plan`.
-- **Humans commit and push. AI tools never run `git commit`, `git push`, `git tag`, `git merge` or `git rebase`.** This is enforced three ways: `.claude/settings.json` denies those commands for Claude Code, `.githooks/commit-msg` rejects AI attribution lines, and `commit-hygiene.yml` fails the pull request if any slipped through. Run `make hooks` (or `git config core.hooksPath .githooks`) once after cloning.
+- **AI tools commit and push only when the member asks, and never run `git tag`, `git merge`, `git rebase` or force pushes.** This is enforced three ways: `.claude/settings.json` denies the history-rewriting commands for Claude Code, `.githooks/commit-msg` rejects AI attribution lines, and `commit-hygiene.yml` fails the pull request if any slipped through. Run `make hooks` (or `git config core.hooksPath .githooks`) once after cloning.
 - Commit messages: gitmoji, then an imperative English sentence about the real change. No task-number-only messages, no AI trailers, no em dashes.
   - `✨ Add Google sign-in with campus domain allowlist`
   - `🐛 Keep the active agreement version while v3 is pending`
@@ -70,8 +70,8 @@ Read AGENTS.md first and follow it strictly. Then read docs/PRD.md, docs/SPEC.md
 docs/DESIGN.md and the task below from docs/PLAN.md. Work only on this task.
 Task: T2.3 (logbook and verification API).
 Before coding, list the files you will create or change and the tests you will add.
-Do not run git commit, git push or any command that changes git history.
-When finished, print a summary and a suggested gitmoji commit message for me to use.
+Do not commit or push unless I ask, and never rewrite git history.
+When finished, print a summary and a gitmoji commit message.
 ```
 
 For UI tasks add: "The design for this screen is design/claude-design/project/<FILE>.dc.html. Match how it looks using our components in apps/web/src/components and the tokens in apps/web/src/styles/globals.css. Do not copy the .dc.html markup."

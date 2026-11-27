@@ -16,6 +16,7 @@ type Deps struct {
 	Config          config.Config
 	Logger          *slog.Logger
 	ReadinessChecks []handler.ReadinessCheck
+	Keys            handler.KeyLister
 }
 
 func NewRouter(deps Deps) *fiber.App {
@@ -32,5 +33,8 @@ func NewRouter(deps Deps) *fiber.App {
 	v1.Get("/healthz", system.Healthz)
 	v1.Get("/readyz", system.Readyz)
 	v1.Get("/config", system.PublicConfig)
+
+	public := handler.Public{Keys: deps.Keys}
+	v1.Get("/public/keys", public.SigningKeys)
 	return app
 }

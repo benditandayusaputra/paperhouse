@@ -17,7 +17,10 @@ import (
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
 	httpdelivery "github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/handler"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/platform/signer"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/repository/postgres"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/usecase/keys"
 )
 
 func main() {
@@ -69,19 +72,37 @@ func serve(cfg config.Config, logger *slog.Logger) error {
 			return err
 		}
 	}
+	sign, err := signer.Load(cfg.SigningKeyDir)
+	if err != nil {
+		return err
+	}
 	pool, err := postgres.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
 
+	keyService := keys.NewService(postgres.NewSigningKeys(pool))
+	if err := keyService.Bootstrap(ctx, signingKeys(sign)); err != nil {
+		return fmt.Errorf("store signing public keys: %w", err)
+	}
+
 	app := httpdelivery.NewRouter(httpdelivery.Deps{
 		Config:          cfg,
 		Logger:          logger,
 		ReadinessChecks: []handler.ReadinessCheck{pool.Ping},
+		Keys:            keyService,
 	})
 	logger.Info("api listening", "addr", cfg.Addr, "env", cfg.AppEnv)
 	return app.Listen(cfg.Addr, fiber.ListenConfig{GracefulContext: ctx, DisableStartupMessage: true})
+}
+
+func signingKeys(s *signer.Signer) []domain.SigningKey {
+	var out []domain.SigningKey
+	for _, k := range s.PublicKeys() {
+		out = append(out, domain.SigningKey{KeyID: k.KeyID, Algorithm: k.Algorithm, PublicKey: k.Bytes, Fingerprint: k.Fingerprint})
+	}
+	return out
 }
 
 func healthcheck() error {

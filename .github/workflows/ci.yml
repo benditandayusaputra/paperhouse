@@ -73,7 +73,13 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
       - run: pnpm install --frozen-lockfile
+      - name: Throwaway signing keys readable by the container user
+        run: make keygen && chmod a+r apps/api/.keys/*
       - name: Start the stack
         run: docker compose up -d --build --wait
       - run: pnpm --filter web exec playwright install --with-deps chromium

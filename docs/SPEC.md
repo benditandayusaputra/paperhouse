@@ -455,7 +455,7 @@ Created inside the same transaction as the event that causes them.
 - Payloads are JSON objects canonicalised with **RFC 8785 (JCS)**: UTF-8, keys sorted by UTF-16 code units, no insignificant whitespace. Payloads contain only strings, integers, booleans, arrays and objects (no floats, no nulls; omit absent optional fields).
 - `contentHash` = lowercase hex SHA-256 of the canonical bytes.
 - The signed message is `"PaperHouse/v1/" + kind + "\n"` followed by the canonical bytes, where `kind` is `portfolio`, `entry` or `agreement` (domain separation).
-- Ed25519: `ed25519.Sign(priv, message)`. ML-DSA-65: sign `message` with the standard library API; if the API supports a context string, use `"paperhouse-v1"` and record that choice in this section.
+- Ed25519: `ed25519.Sign(priv, message)`. ML-DSA-65: `(*mldsa.PrivateKey).Sign` from `crypto/mldsa` with `&mldsa.Options{Context: "paperhouse-v1"}` (the Go 1.27 API supports a context string, so it is used); verification passes the same context.
 - Store: canonical bytes as `text` (never as `jsonb`, which reorders keys), `contentHash`, `sigEd25519`, `sigMldsa` (bytea), `keyIdEd25519`, `keyIdMldsa`, `signedAt`.
 - A signature set is **valid only if both signatures verify** with the keys referenced by their key IDs.
 

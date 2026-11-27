@@ -18,6 +18,7 @@ type Config struct {
 	AppBaseURL       string
 	Addr             string
 	DatabaseURL      string
+	SigningKeyDir    string
 	MigrateOnStart   bool
 	DemoLoginEnabled bool
 	Features         Features
@@ -42,6 +43,7 @@ func Load() (Config, error) {
 		AppBaseURL:       stringEnv("APP_BASE_URL", "http://localhost:3000"),
 		Addr:             stringEnv("API_ADDR", ":8080"),
 		DatabaseURL:      stringEnv("DATABASE_URL", ""),
+		SigningKeyDir:    stringEnv("SIGNING_KEY_DIR", "./.keys"),
 		MigrateOnStart:   boolEnv("MIGRATE_ON_START", false),
 		DemoLoginEnabled: boolEnv("DEMO_LOGIN_ENABLED", false),
 		Features: Features{

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/config"
+	"github.com/benditandayusaputra/paperhouse/apps/api/internal/domain"
 	"github.com/benditandayusaputra/paperhouse/apps/api/internal/delivery/http/handler"
 )
 
@@ -62,6 +63,20 @@ func TestUnknownRoute_UsesErrorEnvelope(t *testing.T) {
 	status, body, _ := get(t, newTestRouter(), "/api/v1/nope")
 	e := body["error"].(map[string]any)
 	if status != 404 || e["code"] != "not_found" || e["requestId"] == "" {
+		t.Fatalf("status %d, body %v", status, body)
+	}
+}
+
+type fakeKeys []domain.SigningKey
+
+func (f fakeKeys) List(context.Context) ([]domain.SigningKey, error) { return f, nil }
+
+func TestPublicKeys_ReturnsBase64KeysAndFingerprints(t *testing.T) {
+	deps := newTestRouter()
+	deps.Keys = fakeKeys{{KeyID: "1be5ea4a55dabc27", Algorithm: "ed25519", PublicKey: []byte{0xfb, 0xff}, Fingerprint: "1B:E5"}}
+	status, body, _ := get(t, deps, "/api/v1/public/keys")
+	key := body["data"].([]any)[0].(map[string]any)
+	if status != 200 || key["publicKey"] != "+/8=" || key["fingerprint"] != "1B:E5" || key["retiredAt"] != nil {
 		t.Fatalf("status %d, body %v", status, body)
 	}
 }

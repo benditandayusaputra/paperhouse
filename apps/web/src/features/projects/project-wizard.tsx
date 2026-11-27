@@ -1,0 +1,410 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, ExternalLink, FolderOpen, Megaphone, Pencil } from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { ZodType } from "zod";
+import { NeedCard, NeedTypeChip, needMeta } from "@/components/domain/need-card";
+import { ProjectBody } from "@/components/domain/project-body";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { useMe } from "@/features/me/queries";
+import { Stepper } from "@/features/onboarding/stepper";
+import { ApiError, errorCode } from "@/lib/api/errors";
+import { applyServerErrors, zodResolver } from "@/lib/forms";
+import { toPublicPreview } from "./preview";
+import {
+  emptyNeed,
+  fromNeed,
+  needSchema,
+  previewNeed,
+  projectSchema,
+  toNeedInput,
+  toProjectInput,
+  type NeedFormValues,
+  type ProjectValues,
+} from "./schema";
+import { NeedForm } from "./need-form";
+import {
+  useOwnerProject,
+  usePublishProject,
+  useSaveNeed,
+  useSaveProject,
+  type OwnerProject,
+} from "./queries";
+
+const steps = ["Project info", "Needs", "Review and publish"];
+
+function messageOf(error: unknown) {
+  return error instanceof ApiError ? error.message : "Something went wrong. Try again.";
+}
+
+function parseStep(value: string | null): 1 | 2 | 3 {
+  const n = Number(value);
+  return n === 2 || n === 3 ? n : 1;
+}
+
+function Header({ project, step }: { project?: OwnerProject; step: number }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        {project && <span className="text-body-sm text-text-muted">{project.title}</span>}
+        <h1 className="text-h2 md:text-h1">Post what your project needs</h1>
+      </div>
+      <Stepper steps={steps} current={step} />
+    </div>
+  );
+}
+
+export function ProjectWizard() {
+  const params = useParams<{ id?: string }>();
+  const id = params.id;
+  const search = useSearchParams();
+  const step = id ? parseStep(search.get("step")) : 1;
+  const project = useOwnerProject(id);
+
+  if (id && project.isPending) {
+    return (
+      <div aria-busy="true" aria-label="Loading project" className="flex flex-col gap-6">
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-96 w-full rounded-card" />
+      </div>
+    );
+  }
+
+  if (id && project.isError) {
+    if (project.error instanceof ApiError && project.error.status === 404) {
+      return (
+        <EmptyState
+          icon={FolderOpen}
+          title="Project not found"
+          description="It may have been deleted, or it belongs to another owner."
+          action={
+            <Button asChild variant="secondary">
+              <Link href="/owner/projects">Back to my projects</Link>
+            </Button>
+          }
+        />
+      );
+    }
+    return (
+      <ErrorState
+        title="We could not load this project"
+        description="Check your connection and try again."
+        code={errorCode("PRJ", project.error)}
+        action={
+          <Button variant="secondary" size="sm" onClick={() => project.refetch()}>
+            Try again
+          </Button>
+        }
+      />
+    );
+  }
+
+  const data = project.data;
+  return (
+    <div className="flex flex-col gap-6">
+      <Header project={data} step={step} />
+      {step === 1 && <ProjectInfoStep project={data} />}
+      {step === 2 && data && <NeedsStep project={data} />}
+      {step === 3 && data && <ReviewStep project={data} />}
+    </div>
+  );
+}
+
+function ProjectInfoStep({ project }: { project?: OwnerProject }) {
+  const router = useRouter();
+  const save = useSaveProject(project?.id);
+  const [formError, setFormError] = useState<string | null>(null);
+  const { register, handleSubmit, watch, setError, formState } = useForm<ProjectValues>({
+    resolver: zodResolver(projectSchema),
+    defaultValues: {
+      title: project?.title ?? "",
+      abstract: project?.abstract ?? "",
+      faculty: project?.faculty ?? "",
+      program: project?.program ?? "",
+      startDate: project?.startDate ?? "",
+      endDate: project?.endDate ?? "",
+    },
+  });
+  const errors = formState.errors;
+  const abstract = watch("abstract") ?? "";
+
+  const onSubmit = handleSubmit((values) => {
+    setFormError(null);
+    save.mutate(toProjectInput(values), {
+      onSuccess: (saved) => router.push(`/owner/projects/${saved.id}/edit?step=2`),
+      onError: (error) => {
+        if (!applyServerErrors(error, setError)) setFormError(messageOf(error));
+      },
+    });
+  });
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+      <Card className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-h3">Project info</h2>
+          <span className="text-body-sm text-text-muted">
+            Students see this on the public page and on Explore needs.
+          </span>
+        </div>
+        <Field label="Project title" error={errors.title?.message}>
+          <Input {...register("title")} />
+        </Field>
+        <Field
+          label="Abstract"
+          error={errors.abstract?.message}
+          counter={`${abstract.length} / 1500`}
+        >
+          <Textarea rows={6} {...register("abstract")} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Faculty" error={errors.faculty?.message}>
+            <Input {...register("faculty")} />
+          </Field>
+          <Field label="Study program" error={errors.program?.message}>
+            <Input {...register("program")} />
+          </Field>
+          <Field label="Start date" error={errors.startDate?.message}>
+            <Input type="date" {...register("startDate")} />
+          </Field>
+          <Field label="End date" error={errors.endDate?.message}>
+            <Input type="date" {...register("endDate")} />
+          </Field>
+        </div>
+      </Card>
+      {formError && <Alert tone="error">{formError}</Alert>}
+      <div className="flex items-center justify-between gap-3">
+        <Button asChild variant="tertiary">
+          <Link href="/owner/projects">Cancel</Link>
+        </Button>
+        <Button type="submit" loading={save.isPending}>
+          Continue
+          <ArrowRight aria-hidden size={20} strokeWidth={1.75} />
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function PublishPanel({ project }: { project: OwnerProject }) {
+  const router = useRouter();
+  const publish = usePublishProject(project.id);
+  const count = project.needs.length;
+
+  if (project.status !== "draft") {
+    return (
+      <div className="flex flex-col gap-3">
+        <Alert tone="success" title="Your project is published">
+          Students can find it on Explore needs. Applicants are told about changes you make.
+        </Alert>
+        <Button asChild variant="secondary" className="w-full">
+          <Link href={`/projects/${project.slug}`}>
+            <ExternalLink aria-hidden size={20} strokeWidth={1.75} />
+            View public page
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {count > 0 ? (
+        <div className="flex flex-col gap-2 rounded-card border border-blue-100 bg-blue-50 p-4">
+          <span className="text-body-sm font-semibold text-ink-navy">Ready to publish</span>
+          <span className="text-body-sm text-ink-navy">
+            {count} {count === 1 ? "need" : "needs"} · public page and Explore. You can edit after
+            publishing; applicants are told about changes.
+          </span>
+        </div>
+      ) : (
+        <Alert tone="warning">Add at least one need before you publish.</Alert>
+      )}
+      {publish.isError && <Alert tone="error">{messageOf(publish.error)}</Alert>}
+      <Button
+        className="w-full"
+        disabled={count === 0}
+        loading={publish.isPending}
+        onClick={() =>
+          publish.mutate(undefined, {
+            onSuccess: () => router.push(`/owner/projects/${project.id}/edit?step=3`),
+          })
+        }
+      >
+        {!publish.isPending && <Megaphone aria-hidden size={20} strokeWidth={1.75} />}
+        Publish project
+      </Button>
+      <Button asChild variant="tertiary" className="w-full">
+        <Link href="/owner/projects">Save draft</Link>
+      </Button>
+    </div>
+  );
+}
+
+function NeedsList({ project, onEdit }: { project: OwnerProject; onEdit: (id: string) => void }) {
+  return (
+    <Card variant="flat" className="flex flex-col gap-1">
+      <h2 className="mb-2 text-h3">Needs on this project</h2>
+      {project.needs.length === 0 ? (
+        <p className="text-body-sm text-text-muted">
+          No needs yet. Add at least one need before you publish.
+        </p>
+      ) : (
+        <ul className="flex flex-col">
+          {project.needs.map((need) => (
+            <li
+              key={need.id}
+              className="flex flex-wrap items-center gap-3 border-b border-border py-3 last:border-b-0"
+            >
+              <NeedTypeChip type={need.type} />
+              <span className="min-w-0 grow text-body-sm">
+                {need.title}
+                <span className="text-text-muted"> · {needMeta(need)}</span>
+              </span>
+              {need.type === "funds" && <Chip variant="simulation">Simulation</Chip>}
+              <Button
+                variant="tertiary"
+                size="sm"
+                onClick={() => onEdit(need.id)}
+                aria-label={`Edit ${need.title}`}
+              >
+                <Pencil aria-hidden size={16} strokeWidth={1.75} />
+                Edit
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+function NeedsStep({ project }: { project: OwnerProject }) {
+  const me = useMe();
+  const saveNeed = useSaveNeed(project.id);
+  const [editingId, setEditingId] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | null>(null);
+  const form = useForm<NeedFormValues>({
+    resolver: zodResolver(needSchema as unknown as ZodType<NeedFormValues>),
+    defaultValues: emptyNeed,
+  });
+  const values = form.watch();
+
+  const startEdit = (needId: string) => {
+    const need = project.needs.find((n) => n.id === needId);
+    if (!need) return;
+    setEditingId(needId);
+    setFormError(null);
+    form.reset(fromNeed(need));
+    window.scrollTo({ top: 0 });
+  };
+
+  const cancel = () => {
+    setEditingId(undefined);
+    setFormError(null);
+    form.reset(emptyNeed);
+  };
+
+  const onSubmit = form.handleSubmit((v) => {
+    setFormError(null);
+    saveNeed.mutate(
+      { needId: editingId, body: toNeedInput(v) },
+      {
+        onSuccess: cancel,
+        onError: (error) => {
+          if (!applyServerErrors(error, form.setError)) setFormError(messageOf(error));
+        },
+      },
+    );
+  });
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="flex min-w-0 flex-col gap-6">
+        <NeedForm
+          form={form}
+          editing={Boolean(editingId)}
+          saving={saveNeed.isPending}
+          formError={formError}
+          onSubmit={onSubmit}
+          onCancel={cancel}
+        />
+        <NeedsList project={project} onEdit={startEdit} />
+        <div className="flex items-center justify-between gap-3">
+          <Button asChild variant="tertiary">
+            <Link href={`/owner/projects/${project.id}/edit?step=1`}>
+              <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
+              Back
+            </Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href={`/owner/projects/${project.id}/edit?step=3`}>
+              Review
+              <ArrowRight aria-hidden size={20} strokeWidth={1.75} />
+            </Link>
+          </Button>
+        </div>
+      </div>
+      <aside aria-label="Live preview" className="flex flex-col gap-3">
+        <span className="text-overline text-text-muted uppercase">Live preview</span>
+        <NeedCard
+          need={previewNeed(values)}
+          project={project}
+          owner={{ name: me.data?.name ?? project.owner.name }}
+          headingLevel="h3"
+          actions={
+            <span aria-hidden className={buttonVariants({ size: "sm" })}>
+              Apply
+            </span>
+          }
+        />
+        <span className="text-body-sm text-text-muted">
+          This is how students see it on Explore needs.
+        </span>
+        <PublishPanel project={project} />
+      </aside>
+    </div>
+  );
+}
+
+function ReviewStep({ project }: { project: OwnerProject }) {
+  const me = useMe();
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <Card variant="flat" className="flex flex-col gap-4">
+          <h2 className="text-h3">Review and publish</h2>
+          <p className="text-body-sm text-text-muted">
+            This is the public page students and visitors see. Check the abstract and each need
+            before you publish.
+          </p>
+          <div>
+            <Button asChild variant="tertiary" size="sm">
+              <Link href={`/owner/projects/${project.id}/edit?step=2`}>
+                <ArrowLeft aria-hidden size={16} strokeWidth={1.75} />
+                Back to needs
+              </Link>
+            </Button>
+          </div>
+        </Card>
+        <PublishPanel project={project} />
+      </div>
+      <div className="rounded-card border border-dashed border-border p-4 md:p-6">
+        <ProjectBody project={toPublicPreview(project, me.data?.campus)} needAction={() => null} />
+      </div>
+    </div>
+  );
+}

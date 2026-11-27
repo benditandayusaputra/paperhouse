@@ -1,0 +1,125 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Mail, ScanQrCode, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { BrandMark } from "@/components/layout/brand";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useConfig } from "@/features/me/queries";
+import { api } from "@/lib/api/client";
+import { ApiError, unwrap } from "@/lib/api/errors";
+import { demoPersonas, safeReturnTo, signInErrors, type DemoPersona } from "./return-to";
+
+export function AuthPage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="dotgrid flex min-h-dvh flex-col bg-canvas">
+      <main id="main" className="grid flex-1 place-items-center px-4 py-12">
+        {children}
+      </main>
+      <footer className="px-6 py-4 text-caption text-text-muted">
+        PaperHouse · STACK 2026 prototype · Demo uses synthetic data
+      </footer>
+    </div>
+  );
+}
+
+function DemoButtons({ returnTo }: { returnTo?: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const demo = useMutation({
+    mutationFn: async (persona: DemoPersona) =>
+      unwrap(await api.POST("/auth/demo", { body: { persona } })).data,
+    onSuccess: (me, persona) => {
+      queryClient.clear();
+      queryClient.setQueryData(["me"], me);
+      const home = demoPersonas.find((p) => p.persona === persona)?.home ?? "/";
+      router.replace(returnTo ?? home);
+    },
+  });
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex items-center gap-3 text-caption text-text-muted">
+        <span aria-hidden className="h-px grow bg-border" />
+        Prototype
+        <span aria-hidden className="h-px grow bg-border" />
+      </div>
+      {demoPersonas.map(({ persona, label }) => (
+        <Button
+          key={persona}
+          variant="secondary"
+          className="w-full"
+          loading={demo.isPending && demo.variables === persona}
+          disabled={demo.isPending}
+          onClick={() => demo.mutate(persona)}
+        >
+          {label}
+        </Button>
+      ))}
+      {demo.isError && (
+        <Alert tone="error" className="text-left">
+          {demo.error instanceof ApiError
+            ? demo.error.message
+            : "We could not sign you in. Try again."}
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+export function SignInPanel() {
+  const params = useSearchParams();
+  const config = useConfig();
+  const returnTo = safeReturnTo(params.get("returnTo"));
+  const error = params.get("error");
+  const message = error ? (signInErrors[error] ?? signInErrors.failed) : null;
+  const googleHref = `/api/v1/auth/google/start${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`;
+
+  return (
+    <AuthPage>
+      <Card className="flex w-full max-w-[440px] flex-col items-center gap-6 px-6 py-10 text-center shadow-modal sm:px-8">
+        <BrandMark className="size-16 rounded-card [&_svg]:size-8" />
+        <div className="flex flex-col gap-2">
+          <h1 className="text-h2">Sign in with your campus Google account</h1>
+          <p className="text-body-sm text-text-muted">
+            Use your @student.demo.ac.id or @demo.ac.id address.
+          </p>
+        </div>
+        {message && (
+          <Alert tone="error" className="w-full text-left">
+            {message}
+          </Alert>
+        )}
+        <Button asChild size="lg" className="w-full">
+          <a href={googleHref}>
+            <Mail aria-hidden size={20} strokeWidth={1.75} />
+            Continue with campus Google
+          </a>
+        </Button>
+        <Alert icon={ShieldCheck} className="w-full text-left">
+          Only approved campus domains can sign in. We never store passwords.
+        </Alert>
+        {config.data?.demoLogin && <DemoButtons returnTo={returnTo} />}
+        <hr className="w-full border-border" />
+        <p className="flex items-start gap-3 text-left text-body-sm text-text-muted">
+          <ScanQrCode
+            aria-hidden
+            size={20}
+            strokeWidth={1.75}
+            className="shrink-0 text-paper-blue"
+          />
+          <span>
+            Checking a portfolio? You do not need an account.{" "}
+            <Link href="/verify" className="text-paper-blue underline">
+              Open the verify page
+            </Link>
+            .
+          </span>
+        </p>
+      </Card>
+    </AuthPage>
+  );
+}

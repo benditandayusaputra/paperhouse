@@ -144,7 +144,7 @@ func (s *Service) Create(ctx context.Context, actor domain.Actor, agreementID st
 	if err != nil {
 		return domain.Entry{}, err
 	}
-	v, fields := domain.NormalizeEntryVersion(in, active, s.today())
+	v, fields := domain.NormalizeEntryVersion(in, active)
 	s.checkFile(ctx, actor, &v, fields)
 	if len(fields) > 0 {
 		return domain.Entry{}, domain.Validation(fields)
@@ -197,7 +197,7 @@ func (s *Service) Update(ctx context.Context, actor domain.Actor, id string, in 
 		if err != nil {
 			return err
 		}
-		v, fields := domain.NormalizeEntryVersion(in, active, s.today())
+		v, fields := domain.NormalizeEntryVersion(in, active)
 		s.checkFile(ctx, actor, &v, fields)
 		if len(fields) == 0 && domain.WeekNoFor(active.StartDate, v.WorkDate) != e.WeekNo {
 			fields["workDate"] = fmt.Sprintf("Keep the date inside week %d.", e.WeekNo)

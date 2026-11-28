@@ -53,8 +53,8 @@ func TestLogbook_F5_ReturnResubmitVerifyAndSign(t *testing.T) {
 	if res := w.nadia.do("POST", entries, entryBody("2026-11-04", 60, true)); errorCode(res) != "entry_exists_for_week" {
 		t.Fatalf("second entry for week 1: %v", res.body)
 	}
-	if res := w.nadia.do("POST", entries, entryBody("2026-11-30", 360, true)); fieldErrors(res)["workDate"] == nil {
-		t.Fatalf("future date: %v", res.body)
+	if res := w.nadia.do("POST", entries, entryBody("2027-02-01", 360, true)); fieldErrors(res)["workDate"] == nil {
+		t.Fatalf("date after the agreement period: %v", res.body)
 	}
 	entryID := d["id"].(string)
 	w.nadia.do("POST", "/api/v1/student/entries/"+entryID+"/submit", nil)

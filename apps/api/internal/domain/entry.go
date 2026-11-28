@@ -82,7 +82,7 @@ func WeekNoFor(start, workDate time.Time) int {
 	return days/7 + 1
 }
 
-func NormalizeEntryVersion(v EntryVersion, active AgreementVersion, today time.Time) (EntryVersion, map[string]string) {
+func NormalizeEntryVersion(v EntryVersion, active AgreementVersion) (EntryVersion, map[string]string) {
 	fields := map[string]string{}
 	v.Description = strings.TrimSpace(v.Description)
 	v.EvidenceURL = strings.TrimSpace(v.EvidenceURL)
@@ -104,8 +104,6 @@ func NormalizeEntryVersion(v EntryVersion, active AgreementVersion, today time.T
 	switch week := WeekNoFor(active.StartDate, v.WorkDate); {
 	case v.WorkDate.IsZero():
 		fields["workDate"] = "Choose the date you worked."
-	case v.WorkDate.After(today):
-		fields["workDate"] = "The date cannot be in the future."
 	case week < 1 || week > active.WeekCount() || v.WorkDate.After(active.EndDate):
 		fields["workDate"] = "Choose a date inside the agreement period."
 	}

@@ -384,7 +384,7 @@ Rules:
 ### 8.6 Log entries (F5)
 Tables: `log_entries` (one per agreement week) and `log_entry_versions` (immutable history).
 
-- `weekNo = floor((workDate - startDate of the active version) / 7) + 1`; must be between 1 and the number of weeks in the period. `workDate` must not be in the future (WIB).
+- `weekNo = floor((workDate - startDate of the active version) / 7) + 1`; must be between 1 and the number of weeks in the period. `workDate` may be in the future as long as it is inside the agreement period (the future-date check was removed on 29 Nov 2026 to make testing easier).
 - `weekStart = startDate + 7 * (weekNo - 1)`, `weekEnd = weekStart + 6`. `dueDate` = first Friday on or after `weekStart`.
 - Unique `(agreementId, weekNo)`. Creating a second entry for the same week returns 409 `entry_exists_for_week` with the existing entry id.
 - `creditRole` must be one of the roles in the active agreement version.

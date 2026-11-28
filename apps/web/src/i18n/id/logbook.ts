@@ -139,7 +139,6 @@ export const logbook: Record<string, string> = {
   // Form validation (features/logbook/schema.ts)
   "Enter between 0.5 and 40 hours": "Masukkan 0,5 sampai 40 jam",
   "Choose the date you worked": "Pilih tanggal Anda bekerja",
-  "The date cannot be in the future": "Tanggal tidak boleh di masa depan",
   "Use steps of 0.5 hours": "Gunakan kelipatan 0,5 jam",
   "Describe your work in at least 10 characters": "Jelaskan pekerjaan Anda minimal 10 karakter",
   "Keep the description under 600 characters": "Batasi deskripsi di bawah 600 karakter",
@@ -154,7 +153,6 @@ export const logbook: Record<string, string> = {
   "Choose one of the roles in your agreement.": "Pilih salah satu peran di perjanjian Anda.",
   "Use an https:// link up to 500 characters.": "Gunakan tautan https:// maksimal 500 karakter.",
   "Choose the date you worked.": "Pilih tanggal Anda bekerja.",
-  "The date cannot be in the future.": "Tanggal tidak boleh di masa depan.",
   "Choose a date inside the agreement period.": "Pilih tanggal di dalam periode perjanjian.",
   "Upload the attachment again.": "Unggah lampiran sekali lagi.",
   "This entry is waiting for verification and cannot be edited now.":

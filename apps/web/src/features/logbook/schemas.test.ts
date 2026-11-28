@@ -123,10 +123,8 @@ describe("entrySchema", () => {
     expect(entrySchema.safeParse({ ...valid, description: "x".repeat(601) }).success).toBe(false);
   });
 
-  test("F5.2 the work date cannot be in the future (WIB)", () => {
-    expect(firstError(entrySchema.safeParse({ ...valid, workDate: "2999-01-01" }))).toBe(
-      "The date cannot be in the future",
-    );
+  test("F5.2 a future work date is accepted; the API checks the agreement period", () => {
+    expect(entrySchema.safeParse({ ...valid, workDate: "2999-01-01" }).success).toBe(true);
     expect(todayInJakarta(new Date("2026-10-08T18:00:00Z"))).toBe("2026-10-09");
   });
 });

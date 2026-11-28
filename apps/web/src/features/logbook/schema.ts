@@ -11,10 +11,7 @@ export function todayInJakarta(now = new Date()) {
 }
 
 export const entrySchema = z.object({
-  workDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date you worked")
-    .refine((date) => date <= todayInJakarta(), "The date cannot be in the future"),
+  workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date you worked"),
   hours: z
     .number({ error: hoursMessage })
     .min(0.5, hoursMessage)

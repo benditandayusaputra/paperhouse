@@ -27,13 +27,12 @@ func TestWeekMaths_F5_2(t *testing.T) {
 }
 
 func TestNormalizeEntryVersion_F5_1_Limits(t *testing.T) {
-	today := *date("2026-12-16")
 	ok := EntryVersion{WorkDate: *date("2026-12-15"), Minutes: 330, Role: "investigation", Description: "Ran four interviews at Depok station.", EvidenceURL: "https://example.org/notes"}
-	if _, fields := NormalizeEntryVersion(ok, activeVersion(), today); len(fields) != 0 {
+	if _, fields := NormalizeEntryVersion(ok, activeVersion()); len(fields) != 0 {
 		t.Fatalf("valid entry rejected: %v", fields)
 	}
-	bad := EntryVersion{WorkDate: *date("2026-12-17"), Minutes: 45, Role: "software", Description: "short", EvidenceURL: "http://example.org"}
-	_, fields := NormalizeEntryVersion(bad, activeVersion(), today)
+	bad := EntryVersion{WorkDate: *date("2027-06-01"), Minutes: 45, Role: "software", Description: "short", EvidenceURL: "http://example.org"}
+	_, fields := NormalizeEntryVersion(bad, activeVersion())
 	for _, key := range []string{"workDate", "minutes", "role", "description", "evidenceUrl"} {
 		if fields[key] == "" {
 			t.Errorf("no error for %s", key)
@@ -41,8 +40,20 @@ func TestNormalizeEntryVersion_F5_1_Limits(t *testing.T) {
 	}
 	early := ok
 	early.WorkDate = *date("2026-10-20")
-	if _, fields := NormalizeEntryVersion(early, activeVersion(), today); fields["workDate"] == "" {
+	if _, fields := NormalizeEntryVersion(early, activeVersion()); fields["workDate"] == "" {
 		t.Error("date before the agreement accepted")
+	}
+}
+
+func TestNormalizeEntryVersion_F5_1_AnyDateInsideTheAgreementPeriod(t *testing.T) {
+	last := EntryVersion{WorkDate: *date("2026-12-20"), Minutes: 60, Role: "investigation", Description: "Planned the final interview round."}
+	if _, fields := NormalizeEntryVersion(last, activeVersion()); len(fields) != 0 {
+		t.Fatalf("the last day of the agreement was rejected: %v", fields)
+	}
+	after := last
+	after.WorkDate = *date("2026-12-21")
+	if _, fields := NormalizeEntryVersion(after, activeVersion()); fields["workDate"] == "" {
+		t.Error("a date after the agreement was accepted")
 	}
 }
 

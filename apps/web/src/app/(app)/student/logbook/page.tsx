@@ -1,14 +1,15 @@
-"use client";
-
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
-import { useT } from "@/i18n/i18n";
 import { Logbook } from "./logbook";
 
+export const instant = false;
+
+export const metadata: Metadata = { title: "Logbook · PaperHouse" };
+
 export default function LogbookPage() {
-  const t = useT();
   return (
-    <Suspense fallback={<PageSkeleton label={t("Loading logbook")} />}>
+    <Suspense fallback={<PageSkeleton label="Loading logbook" />}>
       <Logbook />
     </Suspense>
   );

@@ -75,6 +75,7 @@ function AddDomain() {
       >
         <Field
           label={t("Domain")}
+          required
           hint="Only add domains your university controls."
           error={fields.domain}
         >
@@ -239,6 +240,7 @@ function RemoveDomain({ domain, onClose }: { domain: CampusDomain; onClose: () =
     >
       <Field
         label={t("Type the domain to confirm")}
+        required
         error={
           (tried || typed.length >= domain.domain.length) && !matches
             ? "The domain does not match yet."

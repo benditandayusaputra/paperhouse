@@ -632,7 +632,7 @@ function EntryForm({
       )}
       <form aria-label={title} onSubmit={save(true)} noValidate className="flex flex-col gap-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t("Date")} error={errors.workDate?.message}>
+          <Field label={t("Date")} required error={errors.workDate?.message}>
             <Input
               type="date"
               min={entry?.weekStart}
@@ -641,7 +641,7 @@ function EntryForm({
               {...register("workDate")}
             />
           </Field>
-          <Field label={t("Hours")} error={errors.hours?.message}>
+          <Field label={t("Hours")} required error={errors.hours?.message}>
             <HoursStepper
               step={0.5}
               min={0}
@@ -653,7 +653,7 @@ function EntryForm({
             />
           </Field>
         </div>
-        <Field label={t("Agreed role")} error={errors.role?.message}>
+        <Field label={t("Agreed role")} required error={errors.role?.message}>
           <select className={cn(controlClasses, "h-12 md:h-10")} {...register("role")}>
             <option value="">{t("Choose a role from your agreement")}</option>
             {roles.map((r) => (
@@ -665,6 +665,7 @@ function EntryForm({
         </Field>
         <Field
           label={t("What did you do?")}
+          required
           error={errors.description?.message}
           counter={`${description.length} / 600`}
         >

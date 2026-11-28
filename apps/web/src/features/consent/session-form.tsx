@@ -74,7 +74,7 @@ export function SessionForm({
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           {!session && (
-            <Field label={t("Informant need")} error={errors.needId?.message}>
+            <Field label={t("Informant need")} required error={errors.needId?.message}>
               <select className={cn(controlClasses, "h-12 md:h-10")} {...register("needId")}>
                 {needs.map((n) => (
                   <option key={n.id} value={n.id}>
@@ -84,7 +84,7 @@ export function SessionForm({
               </select>
             </Field>
           )}
-          <Field label={t("Topic")} error={errors.topic?.message}>
+          <Field label={t("Topic")} required error={errors.topic?.message}>
             <Input {...register("topic")} />
           </Field>
         </div>
@@ -110,6 +110,7 @@ export function SessionForm({
         <div className="grid gap-4 md:grid-cols-2">
           <Field
             label={online ? t("Place (optional)") : t("Place")}
+            required={!online}
             hint="Shown to informants only after they agree."
             error={errors.place?.message}
           >
@@ -118,6 +119,7 @@ export function SessionForm({
           {online && (
             <Field
               label={t("Meeting link")}
+              required
               hint="Starts with https://. Shown only after they agree."
               error={errors.onlineLink?.message}
             >
@@ -126,13 +128,13 @@ export function SessionForm({
           )}
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <Field label={t("Starts (WIB)")} error={errors.startsAt?.message}>
+          <Field label={t("Starts (WIB)")} required error={errors.startsAt?.message}>
             <Input type="datetime-local" {...register("startsAt")} />
           </Field>
-          <Field label={t("Ends (WIB)")} error={errors.endsAt?.message}>
+          <Field label={t("Ends (WIB)")} required error={errors.endsAt?.message}>
             <Input type="datetime-local" {...register("endsAt")} />
           </Field>
-          <Field label={t("Slots")} error={errors.slots?.message}>
+          <Field label={t("Slots")} required error={errors.slots?.message}>
             <Input type="number" min={1} max={50} {...register("slots", { valueAsNumber: true })} />
           </Field>
         </div>
@@ -140,27 +142,32 @@ export function SessionForm({
         <p className="-mt-2 text-body-sm text-text-muted">
           {t("Informants read this before they agree. Write it in the language they use.")}
         </p>
-        <Field label={t("Why we are asking")} error={errors.consent?.why?.message}>
+        <Field label={t("Why we are asking")} required error={errors.consent?.why?.message}>
           <Textarea rows={3} {...register("consent.why")} />
         </Field>
-        <Field label={t("What we record")} error={errors.consent?.whatWeRecord?.message}>
+        <Field label={t("What we record")} required error={errors.consent?.whatWeRecord?.message}>
           <Textarea rows={3} {...register("consent.whatWeRecord")} />
         </Field>
-        <Field label={t("How long we keep it")} error={errors.consent?.retention?.message}>
+        <Field label={t("How long we keep it")} required error={errors.consent?.retention?.message}>
           <Textarea rows={3} {...register("consent.retention")} />
         </Field>
-        <Field label={t("Your rights")} error={errors.consent?.rights?.message}>
+        <Field label={t("Your rights")} required error={errors.consent?.rights?.message}>
           <Textarea rows={3} {...register("consent.rights")} />
         </Field>
         <div className="grid gap-4 md:grid-cols-2">
           <Field
             label={t("Consent version")}
+            required
             hint="Change it when you edit the text, for example v1.2."
             error={errors.consent?.version?.message}
           >
             <Input {...register("consent.version")} className="font-mono" />
           </Field>
-          <Field label={t("Keep records until")} error={errors.consent?.retainUntil?.message}>
+          <Field
+            label={t("Keep records until")}
+            required
+            error={errors.consent?.retainUntil?.message}
+          >
             <Input type="date" {...register("consent.retainUntil")} />
           </Field>
         </div>

@@ -234,7 +234,7 @@ function ProfileCard({ me }: { me: Me }) {
       </div>
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("Full name")} error={errors.name?.message}>
+          <Field label={t("Full name")} required error={errors.name?.message}>
             <Input autoComplete="name" {...register("name")} />
           </Field>
           {isOwner && (

@@ -265,6 +265,7 @@ function RequestChangeDialog({
           <form onSubmit={submit} noValidate className="flex flex-col gap-4">
             <Field
               label={t("What should change?")}
+              required
               error={formState.errors.note?.message}
               counter={`${note.length} / 500`}
             >

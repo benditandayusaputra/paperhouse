@@ -20,7 +20,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
-import { Field, FieldError } from "@/components/ui/field";
+import { Field, FieldError, RequiredMark } from "@/components/ui/field";
 import { controlClasses, Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -211,7 +211,10 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
               </p>
             </div>
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-body-sm font-medium">{t("Role")}</legend>
+              <legend className="mb-3 text-body-sm font-medium">
+                {t("Role")}
+                <RequiredMark />
+              </legend>
               {roles.map(({ value, label, text, icon: Icon }) => (
                 <label
                   key={value}
@@ -256,6 +259,7 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 label={t("Full name")}
+                required
                 hint="From your Google account"
                 error={errors.name?.message}
               >

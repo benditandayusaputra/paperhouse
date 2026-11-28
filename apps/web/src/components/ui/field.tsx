@@ -11,10 +11,17 @@ type FieldProps = {
   hint?: ReactNode;
   error?: ReactNode;
   counter?: ReactNode;
+  required?: boolean;
   id?: string;
   className?: string;
   children: ReactNode;
 };
+
+export function RequiredMark() {
+  return (
+    <span aria-hidden data-required-mark className="ml-0.5 text-returned after:content-['*']" />
+  );
+}
 
 export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   const t = useT();
@@ -26,7 +33,16 @@ export function FieldError({ id, children }: { id?: string; children: ReactNode 
   );
 }
 
-export function Field({ label, hint, error, counter, id, className, children }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  counter,
+  required,
+  id,
+  className,
+  children,
+}: FieldProps) {
   const t = useT();
   const autoId = useId();
   const controlId = id ?? autoId;
@@ -38,11 +54,13 @@ export function Field({ label, hint, error, counter, id, className, children }: 
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={controlId} className="text-body-sm font-medium text-text">
         {label}
+        {required && <RequiredMark />}
       </label>
       <Slot.Root
         id={controlId}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
+        aria-required={required || undefined}
       >
         {children}
       </Slot.Root>

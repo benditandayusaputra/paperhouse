@@ -257,7 +257,7 @@ function GoalForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-      <Field label={t("Goal title")} error={errors.title}>
+      <Field label={t("Goal title")} required error={errors.title}>
         <Input
           value={values.title}
           onChange={(e) => set("title")(e.target.value)}
@@ -275,6 +275,7 @@ function GoalForm({
       <div className="grid gap-4 md:grid-cols-2">
         <Field
           label={t("Target in rupiah")}
+          required
           hint="Between Rp10.000 and Rp1.000.000.000."
           error={errors.targetAmount}
         >
@@ -285,7 +286,7 @@ function GoalForm({
             placeholder="4500000"
           />
         </Field>
-        <Field label={t("Open until")} error={errors.openUntil}>
+        <Field label={t("Open until")} required error={errors.openUntil}>
           <Input
             type="date"
             value={values.openUntil}

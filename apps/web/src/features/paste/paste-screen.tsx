@@ -119,6 +119,7 @@ function PasteWorkspace({ projectId }: { projectId: string }) {
         <h2 className="text-h3">{t("Your message")}</h2>
         <Field
           label={t("Paste the recruitment message you already sent on WhatsApp")}
+          required
           hint={t(
             "Phone numbers, emails, links and contact lines are removed before anything is sent to Gemini.",
           )}
@@ -341,7 +342,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
         {drafted(
           "type",
           t("Need type"),
-          <Field label={t("Need type")} error={errors.type?.message}>
+          <Field label={t("Need type")} required error={errors.type?.message}>
             <select className={selectClasses} {...register("type")}>
               {needTypes.map((n) => (
                 <option key={n.type} value={n.type}>
@@ -355,7 +356,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
         {drafted(
           "title",
           titleLabel,
-          <Field label={titleLabel} error={errors.title?.message}>
+          <Field label={titleLabel} required error={errors.title?.message}>
             <Input {...register("title")} />
           </Field>,
         )}
@@ -439,7 +440,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
               {drafted(
                 "hoursPerWeek",
                 t("Hours per week"),
-                <Field label={t("Hours per week")} error={errors.hoursPerWeek?.message}>
+                <Field label={t("Hours per week")} required error={errors.hoursPerWeek?.message}>
                   <Input
                     type="number"
                     min={1}
@@ -451,7 +452,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
               {drafted(
                 "durationWeeks",
                 t("Duration (weeks)"),
-                <Field label={t("Duration (weeks)")} error={errors.durationWeeks?.message}>
+                <Field label={t("Duration (weeks)")} required error={errors.durationWeeks?.message}>
                   <Input
                     type="number"
                     min={1}
@@ -463,7 +464,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
               {drafted(
                 "slots",
                 t("Slots"),
-                <Field label={t("Slots")} error={errors.slots?.message}>
+                <Field label={t("Slots")} required error={errors.slots?.message}>
                   <Input
                     type="number"
                     min={1}
@@ -483,7 +484,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
                 </Field>,
               )}
               <div className="pl-3.5">
-                <Field label={t("Where")} error={errors.workMode?.message}>
+                <Field label={t("Where")} required error={errors.workMode?.message}>
                   <select className={selectClasses} {...register("workMode")}>
                     <option value="onsite">{t("Onsite")}</option>
                     <option value="remote">{t("Remote")}</option>
@@ -513,7 +514,11 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
               {drafted(
                 "informantTarget",
                 t("Informants needed"),
-                <Field label={t("Informants needed")} error={errors.informantTarget?.message}>
+                <Field
+                  label={t("Informants needed")}
+                  required
+                  error={errors.informantTarget?.message}
+                >
                   <Input
                     type="number"
                     min={1}
@@ -525,7 +530,11 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
               {drafted(
                 "sessionMinutes",
                 t("Minutes per session"),
-                <Field label={t("Minutes per session")} error={errors.sessionMinutes?.message}>
+                <Field
+                  label={t("Minutes per session")}
+                  required
+                  error={errors.sessionMinutes?.message}
+                >
                   <Input
                     type="number"
                     min={5}
@@ -538,7 +547,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
             {drafted(
               "informantMode",
               t("Where"),
-              <Field label={t("Where")} error={errors.informantMode?.message}>
+              <Field label={t("Where")} required error={errors.informantMode?.message}>
                 <select className={selectClasses} {...register("informantMode")}>
                   <option value="online">{t("Online")}</option>
                   <option value="onsite">{t("At campus")}</option>
@@ -552,7 +561,7 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
         {type === "funds" && (
           <>
             <Alert tone="warning">{t("Simulation: no real money moves")}</Alert>
-            <Field label={t("Target (Rp)")} error={errors.fundsTarget?.message}>
+            <Field label={t("Target (Rp)")} required error={errors.fundsTarget?.message}>
               <Input
                 type="number"
                 min={10000}
@@ -568,14 +577,18 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
             {drafted(
               "resourceItem",
               t("Item"),
-              <Field label={t("Item")} error={errors.resourceItem?.message}>
+              <Field label={t("Item")} required error={errors.resourceItem?.message}>
                 <Input {...register("resourceItem")} />
               </Field>,
             )}
             {drafted(
               "resourceQtyNeeded",
               t("Quantity needed"),
-              <Field label={t("Quantity needed")} error={errors.resourceQtyNeeded?.message}>
+              <Field
+                label={t("Quantity needed")}
+                required
+                error={errors.resourceQtyNeeded?.message}
+              >
                 <Input
                   type="number"
                   min={1}

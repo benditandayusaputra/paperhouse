@@ -241,7 +241,11 @@ function PledgeForm({
         </Field>
       )}
 
-      <Field label={t("Name shown to the project")} error={errors.displayName}>
+      <Field
+        label={t("Name shown to the project")}
+        required={!anonymous}
+        error={errors.displayName}
+      >
         <Input
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
@@ -257,7 +261,7 @@ function PledgeForm({
         <Switch id={`${ids}-anon`} checked={anonymous} onCheckedChange={setAnonymous} />
       </div>
 
-      <Field label={t("You are")} error={errors.supporterType}>
+      <Field label={t("You are")} required error={errors.supporterType}>
         <select
           value={supporterType}
           onChange={(e) => setSupporterType(e.target.value as SupporterType)}

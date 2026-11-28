@@ -60,6 +60,19 @@ describe("Field", () => {
     const input = screen.getByLabelText("Full name");
     expect(input).not.toHaveAttribute("aria-invalid");
     expect(input).not.toHaveAttribute("aria-describedby");
+    expect(input).not.toHaveAttribute("aria-required");
+  });
+
+  test("marks a required field with an asterisk and aria-required", () => {
+    render(
+      <Field label="Project title" required>
+        <Input />
+      </Field>,
+    );
+    const input = screen.getByLabelText("Project title");
+    expect(input).toHaveAttribute("aria-required", "true");
+    const mark = screen.getByText("Project title").querySelector("[data-required-mark]");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
   });
 });
 

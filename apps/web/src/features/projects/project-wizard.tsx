@@ -185,7 +185,7 @@ function ProjectInfoStep({ project }: { project?: OwnerProject }) {
             {t("You can add an optional cover photo after you save the project info.")}
           </p>
         )}
-        <Field label={t("Project title")} error={errors.title?.message}>
+        <Field label={t("Project title")} required error={errors.title?.message}>
           <Input {...register("title")} />
         </Field>
         <Field

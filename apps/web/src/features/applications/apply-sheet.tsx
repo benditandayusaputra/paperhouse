@@ -10,7 +10,7 @@ import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { Field, FieldError } from "@/components/ui/field";
+import { Field, FieldError, RequiredMark } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -229,6 +229,7 @@ function ApplyForm({
 
       <Field
         label={t("Motivation")}
+        required
         hint="Why this role fits you. The owner reads this first."
         counter={`${motivation.length} / 500`}
         error={errors.motivation?.message}
@@ -243,6 +244,7 @@ function ApplyForm({
           render={({ field }) => (
             <Field
               label={t("Hours you can give")}
+              required
               hint="Per week"
               error={errors.hoursPerWeek?.message}
             >
@@ -257,7 +259,7 @@ function ApplyForm({
             </Field>
           )}
         />
-        <Field label={t("Available from")} error={errors.availableFrom?.message}>
+        <Field label={t("Available from")} required error={errors.availableFrom?.message}>
           <Input type="date" min={today()} {...register("availableFrom")} />
         </Field>
       </div>
@@ -266,7 +268,10 @@ function ApplyForm({
         className="flex flex-col gap-1"
         aria-describedby={errors.preferredDays ? "days-error" : undefined}
       >
-        <legend className="mb-1 text-body-sm font-medium">{t("Preferred days")}</legend>
+        <legend className="mb-1 text-body-sm font-medium">
+          {t("Preferred days")}
+          <RequiredMark />
+        </legend>
         <div className="flex flex-wrap gap-x-6">
           {preferredDays.map((day) => (
             <label

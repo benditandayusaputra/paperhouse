@@ -349,6 +349,7 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
             <div className="grid gap-3 sm:grid-cols-3">
               <Field
                 label={t("Hours per week")}
+                required
                 hint={
                   compareTo
                     ? t("Was {hours} h in v{version}", {
@@ -368,10 +369,10 @@ function DraftForm({ agreement }: { agreement: Agreement }) {
                   }
                 />
               </Field>
-              <Field label={t("Start")} error={errors.startDate?.message}>
+              <Field label={t("Start")} required error={errors.startDate?.message}>
                 <Input type="date" {...register("startDate")} />
               </Field>
-              <Field label={t("End")} error={errors.endDate?.message}>
+              <Field label={t("End")} required error={errors.endDate?.message}>
                 <Input type="date" {...register("endDate")} />
               </Field>
             </div>

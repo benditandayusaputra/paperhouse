@@ -25,4 +25,6 @@ test("A1 landing leads to sign-in and to the demo verify page", () => {
     "href",
     "/verify",
   );
+  expect(screen.getByText("6 h/week")).toBeInTheDocument();
+  expect(screen.getAllByText("6 h")).toHaveLength(3);
 });

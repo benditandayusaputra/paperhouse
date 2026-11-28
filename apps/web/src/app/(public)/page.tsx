@@ -25,6 +25,7 @@ import { sessionHome, useSession } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { demoPortfolioSlug } from "@/lib/demo";
+import { formatHours, formatWeeklyHours } from "@/lib/format";
 
 const verifyHref = "/verify";
 
@@ -197,7 +198,7 @@ export default function Home() {
                 <span className="grow text-body-sm font-semibold text-ink-navy">
                   {t("Logged every week")}
                 </span>
-                <span className="pr-4 text-caption text-text-muted">6 h/week</span>
+                <span className="pr-4 text-caption text-text-muted">{formatWeeklyHours(6)}</span>
               </div>
               <ul className="flex flex-col">
                 {weeks.map((week) => (
@@ -212,7 +213,9 @@ export default function Home() {
                       className="text-text-muted"
                     />
                     <span className="grow text-body-sm">{t(week)}</span>
-                    <span className="text-body-sm font-semibold tabular-nums">6 h</span>
+                    <span className="text-body-sm font-semibold tabular-nums">
+                      {formatHours(360)}
+                    </span>
                     <BadgeCheck
                       role="img"
                       aria-label={t("Verified")}

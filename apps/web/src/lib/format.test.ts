@@ -6,6 +6,7 @@ import {
   formatRupiah,
   formatTime,
   formatWeeklyHours,
+  setFormatLocale,
   shortHash,
 } from "./format";
 
@@ -31,4 +32,15 @@ test("money, hours and hashes", () => {
   expect(formatHours(330)).toBe("5.5 h");
   expect(formatWeeklyHours(6)).toBe("6 h/week");
   expect(shortHash("a3f9b0c1d2e3c21e")).toBe("a3f9...c21e");
+});
+
+test("hours use Indonesian units in the Indonesian locale", () => {
+  setFormatLocale("id");
+  try {
+    expect(formatHours(360)).toBe("6 jam");
+    expect(formatHours(330)).toBe("5,5 jam");
+    expect(formatWeeklyHours(6)).toBe("6 jam/minggu");
+  } finally {
+    setFormatLocale("en");
+  }
 });

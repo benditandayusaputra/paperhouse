@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ExternalLink, FileQuestion, Pencil, Plus } from "lucide-react";
+import { ArrowRight, ExternalLink, FileQuestion, History, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
@@ -186,6 +186,24 @@ export function OwnerProjectDetail() {
         <Card variant="flat" className="flex flex-col gap-3">
           <h2 className="text-h3">{t("Abstract")}</h2>
           <p className="whitespace-pre-line text-text-muted">{p.abstract}</p>
+        </Card>
+      )}
+      {!draft && (
+        <Card variant="flat" className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex grow flex-col gap-1">
+            <h2 className="text-h3">{t("Work log history")}</h2>
+            <p className="text-body-sm text-text-muted">
+              {t(
+                "See the weekly logs students sent for this project: verified, returned and waiting.",
+              )}
+            </p>
+          </div>
+          <Button asChild variant="secondary" className="shrink-0 self-start sm:self-auto">
+            <Link href={`/owner/verify?status=verified&project=${p.id}`}>
+              <History aria-hidden size={20} strokeWidth={1.75} />
+              {t("View work log history")}
+            </Link>
+          </Button>
         </Card>
       )}
       <p className="text-caption text-text-muted">

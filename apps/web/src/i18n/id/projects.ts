@@ -321,4 +321,8 @@ export const projects: Record<string, string> = {
   "Complete agreement": "Lengkapi perjanjian",
   "Revise agreement": "Revisi perjanjian",
   "Review log": "Tinjau logbook",
+  "Work log history": "Riwayat log pekerjaan",
+  "See the weekly logs students sent for this project: verified, returned and waiting.":
+    "Lihat log mingguan yang dikirim mahasiswa untuk proyek ini: terverifikasi, dikembalikan, dan menunggu.",
+  "View work log history": "Lihat riwayat log pekerjaan",
 };

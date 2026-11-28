@@ -99,3 +99,12 @@ export function stepState(status: ApplicationStatus): TimelineItem["state"] {
   if (status === "declined") return "bad";
   return "done";
 }
+
+export function DeclineReasonNote({ label, reason }: { label: string; reason: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-control border border-border bg-canvas p-3">
+      <span className="text-caption text-text-muted">{label}</span>
+      <p className="text-body-sm break-words whitespace-pre-line">{reason}</p>
+    </div>
+  );
+}

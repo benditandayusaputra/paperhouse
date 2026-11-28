@@ -249,6 +249,7 @@ The design's prototype note: press Play on D3. Path: **D3 -> C2 -> C3 -> C4 -> D
 | Form labels | No required marker | A red asterisk after the label of every required field, with `aria-required` on the control | Required and optional fields looked the same; the team's request (28 Nov 2026) |
 | Skills inputs | No hint | "Separate skills with a comma or press Enter." under every skills field | The team's request (28 Nov 2026) |
 | Need form "Apply by" | Free date | Any date can be picked; the hint "Within the project period: {period}" shows the allowed range and the API rejects dates outside it | Apply-by must fall within the project dates (SPEC 8.2); the team's request (28 Nov 2026) |
+| D4 decisions | Accept and Decline act at once | A confirmation dialog before accept and decline (single and bulk); declining asks for a required reason the student sees under "Reason from {owner}" | The team's request (28 Nov 2026); SPEC 8.4 |
 | D3 review and publish step | Publish panel only | A sticky bar with the project title and "Publish project" once the publish panel scrolls away | The team's request (28 Nov 2026) |
 
 ## 9. Quality bar for every screen

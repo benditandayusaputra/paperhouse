@@ -131,7 +131,7 @@ VALUES ($1, $2, $3, 'submitted', $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, 
 const selectApplication = `
 SELECT a.id, a.need_id, a.student_id, a.status, a.motivation, a.hours_per_week, a.available_from, a.preferred_days,
        COALESCE(a.cv_file_id::text, ''), a.share_profile, a.match_percent, a.submitted_at, a.shortlisted_at,
-       a.decided_at, a.withdrawn_at, COALESCE(g.id::text, ''),
+       a.decided_at, a.withdrawn_at, COALESCE(g.id::text, ''), COALESCE(a.decline_reason, ''),
        s.name, s.email, COALESCE(s.program, ''), COALESCE(s.semester, 0),
        COALESCE(ARRAY(SELECT k.name::text FROM user_skills us JOIN skills k ON k.id = us.skill_id
                       WHERE us.user_id = s.id ORDER BY us.position), '{}'),
@@ -148,7 +148,7 @@ func scanApplication(row pgx.Row) (domain.Application, error) {
 	var a domain.Application
 	err := row.Scan(&a.ID, &a.NeedID, &a.StudentID, &a.Status, &a.Motivation, &a.HoursPerWeek, &a.AvailableFrom, &a.PreferredDays,
 		&a.CVFileID, &a.ShareProfile, &a.MatchPercent, &a.SubmittedAt, &a.ShortlistedAt,
-		&a.DecidedAt, &a.WithdrawnAt, &a.AgreementID,
+		&a.DecidedAt, &a.WithdrawnAt, &a.AgreementID, &a.DeclineReason,
 		&a.Student.Name, &a.Email, &a.Student.Program, &a.Student.Semester, &a.Skills,
 		&a.Project.ID, &a.Project.Slug, &a.Project.Title, &a.Project.Program, &a.Project.OwnerID,
 		&a.Project.Owner.Name, &a.Project.Owner.Title)
@@ -230,6 +230,11 @@ func (r *Applications) UpdateApplicationStatus(ctx context.Context, id, from, to
 	tag, err := Conn(ctx, r.pool).Exec(ctx,
 		`UPDATE applications SET status = $3, `+column+` = $4, updated_at = $4 WHERE id = $1 AND status = $2`, id, from, to, at)
 	return tag.RowsAffected() == 1, err
+}
+
+func (r *Applications) SetDeclineReason(ctx context.Context, id, reason string) error {
+	_, err := Conn(ctx, r.pool).Exec(ctx, `UPDATE applications SET decline_reason = $2 WHERE id = $1`, id, reason)
+	return err
 }
 
 func (r *Applications) SetNeedStatus(ctx context.Context, needID, status string) error {

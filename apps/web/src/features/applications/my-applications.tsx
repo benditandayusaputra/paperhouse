@@ -24,6 +24,7 @@ import {
 import {
   ApplicationStatusBadge,
   ApplicationTimeline,
+  DeclineReasonNote,
   applicationStatuses,
   stepState,
   type TimelineItem,
@@ -67,6 +68,12 @@ function ApplicationCard({
         <ApplicationStatusBadge status={application.status} />
       </div>
       <ApplicationTimeline items={timelineItems(application)} />
+      {application.status === "declined" && application.declineReason && (
+        <DeclineReasonNote
+          label={t("Reason from {owner}", { owner: application.owner.name })}
+          reason={application.declineReason}
+        />
+      )}
       {application.canWithdraw ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-body-sm text-text-muted">

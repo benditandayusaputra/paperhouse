@@ -186,11 +186,11 @@ function useInvalidateApplicants() {
 export function useDecide(applicationId: string) {
   const done = useInvalidateApplicants();
   return useMutation({
-    mutationFn: async (action: "shortlist" | "decline" | "accept") =>
+    mutationFn: async (body: { action: "shortlist" | "decline" | "accept"; reason?: string }) =>
       unwrap(
         await api.POST("/owner/applications/{applicationId}/decision", {
           params: { path: { applicationId } },
-          body: { action },
+          body,
         }),
       ).data,
     onSuccess: done,
@@ -200,7 +200,7 @@ export function useDecide(applicationId: string) {
 export function useBulkDecide() {
   const done = useInvalidateApplicants();
   return useMutation({
-    mutationFn: async (body: { ids: string[]; action: "shortlist" | "decline" }) =>
+    mutationFn: async (body: { ids: string[]; action: "shortlist" | "decline"; reason?: string }) =>
       unwrap(await api.POST("/owner/applications/bulk-decision", { body })).data,
     onSuccess: done,
   });

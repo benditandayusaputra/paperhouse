@@ -232,4 +232,20 @@ export const applications: Record<string, string> = {
   "Already handled": "Sudah diproses",
   "Accepted, declined or withdrawn. Open one to see the details.":
     "Diterima, ditolak, atau ditarik. Buka salah satunya untuk melihat detail.",
+  "this applicant": "pelamar ini",
+  "Accept {name}?": "Terima {name}?",
+  "{name} is told they are accepted, their email is shown to you and a Research Agreement draft is created. You cannot undo this.":
+    "{name} diberi tahu bahwa lamarannya diterima, email-nya ditampilkan kepada Anda, dan draf Perjanjian Riset dibuat. Tindakan ini tidak bisa dibatalkan.",
+  "Decline {name}?": "Tolak {name}?",
+  "{name} is told the application was declined. You cannot undo this.":
+    "{name} diberi tahu bahwa lamarannya ditolak. Tindakan ini tidak bisa dibatalkan.",
+  "Decline {count} applicant?": "Tolak {count} pelamar?",
+  "Decline {count} applicants?": "Tolak {count} pelamar?",
+  "Each applicant is told the application was declined. You cannot undo this.":
+    "Setiap pelamar diberi tahu bahwa lamarannya ditolak. Tindakan ini tidak bisa dibatalkan.",
+  Reason: "Alasan",
+  "The student sees this reason.": "Mahasiswa melihat alasan ini.",
+  "Write a reason between 5 and 500 characters.": "Tulis alasan antara 5 dan 500 karakter.",
+  "Reason from {owner}": "Alasan dari {owner}",
+  "Reason you gave": "Alasan yang Anda berikan",
 };

@@ -185,6 +185,7 @@ CREATE TABLE applications (
     shortlisted_at  timestamptz,
     decided_at      timestamptz,
     withdrawn_at    timestamptz,
+    decline_reason  text CHECK (decline_reason IS NULL OR char_length(decline_reason) BETWEEN 5 AND 500),
     updated_at      timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX applications_active_unique ON applications (need_id, student_id)

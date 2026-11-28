@@ -4,6 +4,7 @@ import { Bookmark, Check, CircleX, Download, Paperclip, UserCheck, Users } from 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/domain/confirm-dialog";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -26,8 +27,14 @@ import {
   type ApplicantSummary,
 } from "./queries";
 import { daysLabel } from "./schema";
+import { DeclineDialog } from "./decline-dialog";
 import { Sheet } from "./sheet";
-import { ApplicationStatusBadge, ApplicationTimeline, type TimelineItem } from "./status";
+import {
+  ApplicationStatusBadge,
+  ApplicationTimeline,
+  DeclineReasonNote,
+  type TimelineItem,
+} from "./status";
 
 const decidable = (status: ApplicantSummary["status"]) =>
   status === "submitted" || status === "shortlisted";
@@ -244,16 +251,23 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useT();
   const detail = useApplicant(id);
   const decide = useDecide(id);
+  const [confirming, setConfirming] = useState<"accept" | "decline" | null>(null);
   const a = detail.data;
   const agreementId = decide.data?.agreementId ?? a?.agreementId;
+  const name = a?.student.name ?? t("this applicant");
+
+  const confirmDecision = (reason?: string) => {
+    if (!confirming) return;
+    decide.mutate({ action: confirming, reason }, { onSettled: () => setConfirming(null) });
+  };
 
   const footer =
     a && decidable(a.status) ? (
       <>
         <Button
           variant="destructive"
-          loading={decide.isPending && decide.variables === "decline"}
-          onClick={() => decide.mutate("decline")}
+          disabled={decide.isPending}
+          onClick={() => setConfirming("decline")}
         >
           {t("Decline")}
         </Button>
@@ -261,17 +275,14 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
         {a.status === "submitted" && (
           <Button
             variant="secondary"
-            loading={decide.isPending && decide.variables === "shortlist"}
-            onClick={() => decide.mutate("shortlist")}
+            loading={decide.isPending && decide.variables?.action === "shortlist"}
+            onClick={() => decide.mutate({ action: "shortlist" })}
           >
             <Bookmark aria-hidden size={20} strokeWidth={1.75} />
             {t("Shortlist")}
           </Button>
         )}
-        <Button
-          loading={decide.isPending && decide.variables === "accept"}
-          onClick={() => decide.mutate("accept")}
-        >
+        <Button disabled={decide.isPending} onClick={() => setConfirming("accept")}>
           <UserCheck aria-hidden size={20} strokeWidth={1.75} />
           {t("Accept and draft agreement")}
         </Button>
@@ -395,8 +406,35 @@ function ApplicantPanel({ id, onClose }: { id: string; onClose: () => void }) {
             </div>
           )}
           <ApplicationTimeline items={detailTimeline(a)} />
+          {a.status === "declined" && a.declineReason && (
+            <DeclineReasonNote label={t("Reason you gave")} reason={a.declineReason} />
+          )}
         </>
       ) : null}
+      <ConfirmDialog
+        open={confirming === "accept"}
+        onOpenChange={(open) => !open && setConfirming(null)}
+        icon={UserCheck}
+        tone="primary"
+        title={t("Accept {name}?", { name })}
+        description={t(
+          "{name} is told they are accepted, their email is shown to you and a Research Agreement draft is created. You cannot undo this.",
+          { name },
+        )}
+        confirmLabel={t("Accept and draft agreement")}
+        onConfirm={() => confirmDecision()}
+        pending={decide.isPending}
+      />
+      <DeclineDialog
+        open={confirming === "decline"}
+        onOpenChange={(open) => !open && setConfirming(null)}
+        title={t("Decline {name}?", { name })}
+        description={t("{name} is told the application was declined. You cannot undo this.", {
+          name,
+        })}
+        onConfirm={confirmDecision}
+        pending={decide.isPending}
+      />
     </Sheet>
   );
 }
@@ -409,6 +447,7 @@ export function Applicants() {
   const owned = useOwnerAssistantNeeds();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const bulk = useBulkDecide();
+  const [confirmBulkDecline, setConfirmBulkDecline] = useState(false);
 
   const current =
     owned.needs.find((n) => n.need.id === search.get("need")) ??
@@ -434,8 +473,14 @@ export function Applicants() {
       return next;
     });
 
-  const runBulk = (action: "shortlist" | "decline") =>
-    bulk.mutate({ ids: [...selected], action }, { onSuccess: () => setSelected(new Set()) });
+  const runBulk = (action: "shortlist" | "decline", reason?: string) =>
+    bulk.mutate(
+      { ids: [...selected], action, reason },
+      {
+        onSuccess: () => setSelected(new Set()),
+        onSettled: () => setConfirmBulkDecline(false),
+      },
+    );
   const failed = bulk.data?.filter((r) => !r.ok).length ?? 0;
 
   if (owned.isPending) return <PageSkeleton label={t("Loading applicants")} />;
@@ -523,8 +568,8 @@ export function Applicants() {
                 <Button
                   variant="destructive"
                   size="sm"
-                  loading={bulk.isPending && bulk.variables?.action === "decline"}
-                  onClick={() => runBulk("decline")}
+                  disabled={bulk.isPending}
+                  onClick={() => setConfirmBulkDecline(true)}
                 >
                   <CircleX aria-hidden size={16} strokeWidth={1.75} />
                   {t("Decline")}
@@ -581,6 +626,21 @@ export function Applicants() {
           )}
         </>
       )}
+
+      <DeclineDialog
+        open={confirmBulkDecline}
+        onOpenChange={setConfirmBulkDecline}
+        title={
+          selected.size === 1
+            ? t("Decline {count} applicant?", { count: selected.size })
+            : t("Decline {count} applicants?", { count: selected.size })
+        }
+        description={t(
+          "Each applicant is told the application was declined. You cannot undo this.",
+        )}
+        onConfirm={(reason) => runBulk("decline", reason)}
+        pending={bulk.isPending}
+      />
 
       {appId && (
         <ApplicantPanel

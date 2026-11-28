@@ -1767,6 +1767,8 @@ export interface paths {
                     "application/json": {
                         /** @enum {string} */
                         action: "shortlist" | "decline" | "accept";
+                        /** @description Required when action is decline. Shown to the student. */
+                        reason?: string;
                     };
                 };
             };
@@ -1821,6 +1823,8 @@ export interface paths {
                         ids: string[];
                         /** @enum {string} */
                         action: "shortlist" | "decline";
+                        /** @description Required when action is decline. Sent to every declined student. */
+                        reason?: string;
                     };
                 };
             };
@@ -4510,6 +4514,8 @@ export interface components {
             canWithdraw: boolean;
             /** Format: uuid */
             agreementId?: string;
+            /** @description The owner's reason when status is declined */
+            declineReason?: string;
         };
         ApplicantSummary: {
             /** Format: uuid */
@@ -4543,6 +4549,8 @@ export interface components {
             decidedAt?: string;
             /** Format: uuid */
             agreementId?: string;
+            /** @description The reason given when status is declined */
+            declineReason?: string;
         };
         FileMeta: {
             /** Format: uuid */

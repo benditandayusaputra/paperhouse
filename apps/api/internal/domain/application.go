@@ -39,6 +39,7 @@ type Application struct {
 	DecidedAt     *time.Time
 	WithdrawnAt   *time.Time
 	AgreementID   string
+	DeclineReason string
 
 	Need    Need
 	Project Project
@@ -46,6 +47,17 @@ type Application struct {
 	Email   string
 	Skills  []string
 	CV      *File
+}
+
+func NormalizeDeclineReason(action, reason string) (string, map[string]string) {
+	if action != "decline" {
+		return "", nil
+	}
+	reason = strings.TrimSpace(reason)
+	if l := utf8.RuneCountInString(reason); l < 5 || l > 500 {
+		return "", map[string]string{"reason": "Write a reason between 5 and 500 characters."}
+	}
+	return reason, nil
 }
 
 func (a Application) Active() bool {

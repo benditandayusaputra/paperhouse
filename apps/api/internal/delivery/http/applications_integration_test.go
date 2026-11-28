@@ -237,8 +237,31 @@ func TestDecision_F3_AcceptCreatesAgreementDraftAndRevealsEmail(t *testing.T) {
 	if studentView["status"] != "accepted" || len(timeline) != 3 || timeline[2].(map[string]any)["hint"] != "Next: review the Research Agreement." {
 		t.Fatalf("student sees accepted: %v", studentView)
 	}
-	if res := w.owner.do("POST", "/api/v1/owner/applications/"+appID+"/decision", map[string]any{"action": "decline"}); res.status != 409 {
+	if res := w.owner.do("POST", "/api/v1/owner/applications/"+appID+"/decision", map[string]any{"action": "decline", "reason": "Too late, already accepted."}); res.status != 409 {
 		t.Fatalf("decline after accept: %d", res.status)
+	}
+}
+
+func TestDecision_F3_DeclineNeedsAReasonTheStudentCanRead(t *testing.T) {
+	w := newWorld(t)
+	appID := data(w.nadia.do("POST", "/api/v1/needs/"+w.need+"/applications", application()))["id"].(string)
+	path := "/api/v1/owner/applications/" + appID + "/decision"
+	for _, reason := range []string{"", "   ", "no"} {
+		res := w.owner.do("POST", path, map[string]any{"action": "decline", "reason": reason})
+		if res.status != 422 || fieldErrors(res)["reason"] == nil {
+			t.Fatalf("decline with reason %q: %d %v", reason, res.status, res.body)
+		}
+	}
+	if res := w.owner.do("POST", "/api/v1/owner/applications/bulk-decision", map[string]any{"ids": []string{appID}, "action": "decline"}); res.status != 422 || fieldErrors(res)["reason"] == nil {
+		t.Fatalf("bulk decline without reason: %d %v", res.status, res.body)
+	}
+	declined := w.owner.do("POST", path, map[string]any{"action": "decline", "reason": "  We need someone with field experience in Bekasi.  "})
+	if app := data(declined)["application"].(map[string]any); declined.status != 200 || app["declineReason"] != "We need someone with field experience in Bekasi." {
+		t.Fatalf("decline: %d %v", declined.status, declined.body)
+	}
+	studentView := data(w.nadia.do("GET", "/api/v1/student/applications", nil).bodyItem(0))
+	if studentView["status"] != "declined" || studentView["declineReason"] != "We need someone with field experience in Bekasi." {
+		t.Fatalf("student sees the reason: %v", studentView)
 	}
 }
 
@@ -273,7 +296,7 @@ func TestDecision_SlotsFillAndBulkDecline(t *testing.T) {
 	if n := w.h.count(`SELECT count(*) FROM needs WHERE id = $1 AND status = 'filled'`, w.need); n != 1 {
 		t.Fatal("need should be filled")
 	}
-	bulk := w.owner.do("POST", "/api/v1/owner/applications/bulk-decision", map[string]any{"ids": []string{ids[2], ids[0], "019a0000-0000-7000-8000-0000000000ff"}, "action": "decline"})
+	bulk := w.owner.do("POST", "/api/v1/owner/applications/bulk-decision", map[string]any{"ids": []string{ids[2], ids[0], "019a0000-0000-7000-8000-0000000000ff"}, "action": "decline", "reason": "All slots are filled."})
 	results := bulk.body["data"].([]any)
 	if results[0].(map[string]any)["ok"] != true || results[1].(map[string]any)["errorCode"] != "invalid_transition" || results[2].(map[string]any)["errorCode"] != "not_found" {
 		t.Fatalf("bulk: %v", bulk.body)

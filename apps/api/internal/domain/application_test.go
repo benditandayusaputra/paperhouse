@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -78,5 +79,20 @@ func TestAgreementPeriod_FromProjectAndDuration(t *testing.T) {
 	start, end = AgreementPeriod(Project{EndDate: date("2026-12-10")}, Need{DurationWeeks: 8}, today)
 	if start != today || end.Format(DateLayout) != "2026-12-10" {
 		t.Fatalf("project end should cap: %s %s", start.Format(DateLayout), end.Format(DateLayout))
+	}
+}
+
+func TestNormalizeDeclineReason_F3_4_DeclineNeedsAReason(t *testing.T) {
+	if _, fields := NormalizeDeclineReason("decline", "  no "); fields["reason"] == "" {
+		t.Error("a 2-character reason was accepted")
+	}
+	if _, fields := NormalizeDeclineReason("decline", strings.Repeat("a", 501)); fields["reason"] == "" {
+		t.Error("a 501-character reason was accepted")
+	}
+	if got, fields := NormalizeDeclineReason("decline", "  Slots are filled.  "); fields != nil || got != "Slots are filled." {
+		t.Errorf("valid reason: %q %v", got, fields)
+	}
+	if got, fields := NormalizeDeclineReason("accept", "ignored"); fields != nil || got != "" {
+		t.Errorf("only declines keep a reason: %q %v", got, fields)
 	}
 }

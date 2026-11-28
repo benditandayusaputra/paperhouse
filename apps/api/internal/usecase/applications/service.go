@@ -22,6 +22,7 @@ type Repository interface {
 	ListStudentApplications(ctx context.Context, studentID string) ([]domain.Application, error)
 	ListApplicants(ctx context.Context, needID, status string) ([]domain.Application, error)
 	UpdateApplicationStatus(ctx context.Context, id, from, to string, at time.Time) (bool, error)
+	SetDeclineReason(ctx context.Context, id, reason string) error
 	SetNeedStatus(ctx context.Context, needID, status string) error
 	CreateAgreementDraft(ctx context.Context, d domain.NewAgreement) error
 }
@@ -259,9 +260,13 @@ func (s *Service) Applicant(ctx context.Context, actor domain.Actor, id string) 
 	return a, nil
 }
 
-func (s *Service) Decide(ctx context.Context, actor domain.Actor, id, action string) (domain.Application, error) {
+func (s *Service) Decide(ctx context.Context, actor domain.Actor, id, action, reason string) (domain.Application, error) {
 	if action != "shortlist" && action != "decline" && action != "accept" {
 		return domain.Application{}, domain.Validation(map[string]string{"action": "Choose shortlist, decline or accept."})
+	}
+	reason, fields := domain.NormalizeDeclineReason(action, reason)
+	if fields != nil {
+		return domain.Application{}, domain.Validation(fields)
 	}
 	a, err := s.Applicant(ctx, actor, id)
 	if err != nil {
@@ -274,7 +279,13 @@ func (s *Service) Decide(ctx context.Context, actor domain.Actor, id, action str
 	err = s.Tx.WithinTx(ctx, func(ctx context.Context) error {
 		now := s.Clock.Now()
 		if next != domain.AppAccepted {
-			return s.transition(ctx, a, next, now)
+			if err := s.transition(ctx, a, next, now); err != nil {
+				return err
+			}
+			if next == domain.AppDeclined {
+				return s.Repo.SetDeclineReason(ctx, a.ID, reason)
+			}
+			return nil
 		}
 		need, err := s.Repo.LockNeed(ctx, a.NeedID)
 		if err != nil {
@@ -342,9 +353,12 @@ type BulkResult struct {
 	ErrorCode string
 }
 
-func (s *Service) BulkDecide(ctx context.Context, actor domain.Actor, ids []string, action string) ([]BulkResult, error) {
+func (s *Service) BulkDecide(ctx context.Context, actor domain.Actor, ids []string, action, reason string) ([]BulkResult, error) {
 	if action != "shortlist" && action != "decline" {
 		return nil, domain.Validation(map[string]string{"action": "Choose shortlist or decline."})
+	}
+	if _, fields := domain.NormalizeDeclineReason(action, reason); fields != nil {
+		return nil, domain.Validation(fields)
 	}
 	if len(ids) == 0 || len(ids) > 50 {
 		return nil, domain.Validation(map[string]string{"ids": "Choose 1 to 50 applicants."})
@@ -352,7 +366,7 @@ func (s *Service) BulkDecide(ctx context.Context, actor domain.Actor, ids []stri
 	out := make([]BulkResult, len(ids))
 	for i, id := range ids {
 		out[i] = BulkResult{ID: id, OK: true}
-		if _, err := s.Decide(ctx, actor, id, action); err != nil {
+		if _, err := s.Decide(ctx, actor, id, action, reason); err != nil {
 			var de *domain.Error
 			if !errors.As(err, &de) {
 				return nil, err

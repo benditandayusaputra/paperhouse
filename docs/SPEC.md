@@ -354,6 +354,7 @@ submitted|shortlisted --withdraw (student)--> withdrawn
 - Owners cannot apply to needs of projects they own (`cannot_apply_own_project`).
 - `matchPercent` is stored at submission time for stable sorting.
 - The student's email is returned to the owner only when status is `accepted`.
+- Declining (single or bulk) requires a `reason` of 5 to 500 characters after trimming, stored in `applications.decline_reason` and returned as `declineReason` to the owner and the student. The web asks for confirmation before accept and decline (decided 28 Nov 2026).
 - CV: optional file with purpose `cv`, PDF only, up to 5 MB.
 
 ### 8.5 Research Agreements (F4)

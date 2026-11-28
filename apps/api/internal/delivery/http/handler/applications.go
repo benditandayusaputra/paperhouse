@@ -118,16 +118,17 @@ type timelineStepDTO struct {
 }
 
 type studentApplicationDTO struct {
-	ID           string            `json:"id"`
-	Status       string            `json:"status"`
-	Need         fiber.Map         `json:"need"`
-	Project      projectRefDTO     `json:"project"`
-	Owner        personDTO         `json:"owner"`
-	MatchPercent int               `json:"matchPercent"`
-	SubmittedAt  time.Time         `json:"submittedAt"`
-	Timeline     []timelineStepDTO `json:"timeline"`
-	CanWithdraw  bool              `json:"canWithdraw"`
-	AgreementID  string            `json:"agreementId,omitempty"`
+	ID            string            `json:"id"`
+	Status        string            `json:"status"`
+	Need          fiber.Map         `json:"need"`
+	Project       projectRefDTO     `json:"project"`
+	Owner         personDTO         `json:"owner"`
+	MatchPercent  int               `json:"matchPercent"`
+	SubmittedAt   time.Time         `json:"submittedAt"`
+	Timeline      []timelineStepDTO `json:"timeline"`
+	CanWithdraw   bool              `json:"canWithdraw"`
+	AgreementID   string            `json:"agreementId,omitempty"`
+	DeclineReason string            `json:"declineReason,omitempty"`
 }
 
 func utc(t *time.Time) *time.Time {
@@ -162,7 +163,7 @@ func toStudentApplication(a domain.Application) studentApplicationDTO {
 		Project:      projectRefDTO{ID: a.Project.ID, Slug: a.Project.Slug, Title: a.Project.Title},
 		Owner:        toPerson(a.Project.Owner),
 		MatchPercent: a.MatchPercent, SubmittedAt: a.SubmittedAt.UTC(), Timeline: timeline(a),
-		CanWithdraw: a.Active(), AgreementID: a.AgreementID,
+		CanWithdraw: a.Active(), AgreementID: a.AgreementID, DeclineReason: a.DeclineReason,
 	}
 }
 
@@ -277,6 +278,7 @@ type applicantDetailDTO struct {
 	ShortlistedAt     *time.Time      `json:"shortlistedAt,omitempty"`
 	DecidedAt         *time.Time      `json:"decidedAt,omitempty"`
 	AgreementID       string          `json:"agreementId,omitempty"`
+	DeclineReason     string          `json:"declineReason,omitempty"`
 }
 
 func toApplicantDetail(a domain.Application) applicantDetailDTO {
@@ -290,6 +292,7 @@ func toApplicantDetail(a domain.Application) applicantDetailDTO {
 		Motivation:          a.Motivation, HoursPerWeek: a.HoursPerWeek,
 		AvailableFrom: a.AvailableFrom.Format(domain.DateLayout), PreferredDays: a.PreferredDays,
 		SkillsAgainstNeed: skills, ShortlistedAt: utc(a.ShortlistedAt), DecidedAt: utc(a.DecidedAt), AgreementID: a.AgreementID,
+		DeclineReason: a.DeclineReason,
 	}
 	if a.CV != nil {
 		cv := toFileMeta(*a.CV)
@@ -336,11 +339,12 @@ func (h Applications) Decide(c fiber.Ctx) error {
 	}
 	var in struct {
 		Action string `json:"action"`
+		Reason string `json:"reason"`
 	}
 	if err := bind(c, &in); err != nil {
 		return err
 	}
-	a, err := h.Service.Decide(c.Context(), ActorOf(c), id, in.Action)
+	a, err := h.Service.Decide(c.Context(), ActorOf(c), id, in.Action, in.Reason)
 	if err != nil {
 		return err
 	}
@@ -355,11 +359,12 @@ func (h Applications) BulkDecide(c fiber.Ctx) error {
 	var in struct {
 		IDs    []string `json:"ids"`
 		Action string   `json:"action"`
+		Reason string   `json:"reason"`
 	}
 	if err := bind(c, &in); err != nil {
 		return err
 	}
-	results, err := h.Service.BulkDecide(c.Context(), ActorOf(c), in.IDs, in.Action)
+	results, err := h.Service.BulkDecide(c.Context(), ActorOf(c), in.IDs, in.Action, in.Reason)
 	if err != nil {
 		return err
 	}

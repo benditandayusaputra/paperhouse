@@ -770,6 +770,7 @@ paths:
               required: [action]
               properties:
                 action: { type: string, enum: [shortlist, decline, accept] }
+                reason: { type: string, minLength: 5, maxLength: 500, description: Required when action is decline. Shown to the student. }
       responses:
         '200':
           description: OK
@@ -800,6 +801,7 @@ paths:
               properties:
                 ids: { type: array, minItems: 1, maxItems: 50, items: { type: string, format: uuid } }
                 action: { type: string, enum: [shortlist, decline] }
+                reason: { type: string, minLength: 5, maxLength: 500, description: Required when action is decline. Sent to every declined student. }
       responses:
         '200':
           description: Per-item results
@@ -2294,6 +2296,7 @@ components:
         timeline: { type: array, items: { $ref: '#/components/schemas/TimelineStep' } }
         canWithdraw: { type: boolean }
         agreementId: { type: string, format: uuid }
+        declineReason: { type: string, description: The owner's reason when status is declined }
     ApplicantSummary:
       type: object
       required: [id, student, matchPercent, status, motivationExcerpt, submittedAt]
@@ -2327,6 +2330,7 @@ components:
             shortlistedAt: { type: string, format: date-time }
             decidedAt: { type: string, format: date-time }
             agreementId: { type: string, format: uuid }
+            declineReason: { type: string, description: The reason given when status is declined }
 
     FileMeta:
       type: object

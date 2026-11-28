@@ -144,7 +144,7 @@ function toStudent(a: Application): Schemas["StudentApplication"] {
 const notFound = () => apiError(404, "not_found", "We could not find that.");
 const find = (id: unknown) => applications.find((a) => a.id === String(id));
 
-function decide(a: Application, action: string) {
+function decide(a: Application, action: string, reason?: string) {
   const next = { shortlist: "shortlisted", decline: "declined", accept: "accepted" }[action] as
     Application["status"] | undefined;
   if (!next || (a.status !== "submitted" && a.status !== "shortlisted")) return false;
@@ -152,6 +152,7 @@ function decide(a: Application, action: string) {
   a.status = next;
   if (next === "shortlisted") a.shortlistedAt = new Date().toISOString();
   else a.decidedAt = new Date().toISOString();
+  if (next === "declined") a.declineReason = reason;
   if (next === "accepted") {
     a.agreementId = storyIds.agreement;
     a.email = isStudent(a) ? personas.student.email : "bima.santoso@student.demo.ac.id";
@@ -292,17 +293,21 @@ export const handlers: HttpHandler[] = [
   http.post(apiPath("/owner/applications/:id/decision"), async ({ params, request }) => {
     const a = find(params.id);
     if (!a) return notFound();
-    const { action } = (await request.json()) as { action: string };
-    if (!decide(a, action))
+    const { action, reason } = (await request.json()) as { action: string; reason?: string };
+    if (!decide(a, action, reason))
       return apiError(409, "invalid_transition", "This application can no longer change.");
     return HttpResponse.json({ data: { application: a, agreementId: a.agreementId } });
   }),
   http.post(apiPath("/owner/applications/bulk-decision"), async ({ request }) => {
-    const { ids, action } = (await request.json()) as { ids: string[]; action: string };
+    const { ids, action, reason } = (await request.json()) as {
+      ids: string[];
+      action: string;
+      reason?: string;
+    };
     return HttpResponse.json({
       data: ids.map((id) => {
         const a = find(id);
-        const ok = Boolean(a && decide(a, action));
+        const ok = Boolean(a && decide(a, action, reason));
         return ok ? { id, ok } : { id, ok, errorCode: "invalid_transition" };
       }),
     });

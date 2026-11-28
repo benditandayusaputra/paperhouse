@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { ZodType } from "zod";
 import { NeedCard, NeedTypeChip, needMeta } from "@/components/domain/need-card";
@@ -45,13 +45,8 @@ import {
   type ProjectValues,
 } from "./schema";
 import { NeedForm } from "./need-form";
-import {
-  useOwnerProject,
-  usePublishProject,
-  useSaveNeed,
-  useSaveProject,
-  type OwnerProject,
-} from "./queries";
+import { PublishBar, usePublishAction, useScrolledPast, type PublishAction } from "./publish-bar";
+import { useOwnerProject, useSaveNeed, useSaveProject, type OwnerProject } from "./queries";
 
 const steps = ["Project info", "Needs", "Review and publish"];
 
@@ -224,9 +219,8 @@ function ProjectInfoStep({ project }: { project?: OwnerProject }) {
   );
 }
 
-function PublishPanel({ project }: { project: OwnerProject }) {
-  const router = useRouter();
-  const publish = usePublishProject(project.id);
+function PublishPanel({ project, action }: { project: OwnerProject; action: PublishAction }) {
+  const publish = action.mutation;
   const t = useT();
   const count = project.needs.length;
 
@@ -271,11 +265,7 @@ function PublishPanel({ project }: { project: OwnerProject }) {
         className="w-full"
         disabled={count === 0}
         loading={publish.isPending}
-        onClick={() =>
-          publish.mutate(undefined, {
-            onSuccess: () => router.push(`/owner/projects/${project.id}/edit?step=3`),
-          })
-        }
+        onClick={action.publish}
       >
         {!publish.isPending && <Megaphone aria-hidden size={20} strokeWidth={1.75} />}
         {t("Publish project")}
@@ -331,6 +321,7 @@ function NeedsStep({ project }: { project: OwnerProject }) {
   const pasteToPost = useConfig().data?.features.pasteToPost;
   const t = useT();
   const saveNeed = useSaveNeed(project.id);
+  const publishAction = usePublishAction(project);
   const [editingId, setEditingId] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<NeedFormValues>({
@@ -419,7 +410,7 @@ function NeedsStep({ project }: { project: OwnerProject }) {
         <span className="text-body-sm text-text-muted">
           {t("This is how students see it on Explore needs.")}
         </span>
-        <PublishPanel project={project} />
+        <PublishPanel project={project} action={publishAction} />
       </aside>
     </div>
   );
@@ -428,8 +419,14 @@ function NeedsStep({ project }: { project: OwnerProject }) {
 function ReviewStep({ project }: { project: OwnerProject }) {
   const me = useMe();
   const t = useT();
+  const publishAction = usePublishAction(project);
+  const panel = useRef<HTMLDivElement>(null);
+  const scrolledPast = useScrolledPast(panel);
   return (
     <div className="flex flex-col gap-6">
+      {project.status === "draft" && (
+        <PublishBar project={project} action={publishAction} visible={scrolledPast} />
+      )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Card variant="flat" className="flex flex-col gap-4">
           <h2 className="text-h3">{t("Review and publish")}</h2>
@@ -447,7 +444,9 @@ function ReviewStep({ project }: { project: OwnerProject }) {
             </Button>
           </div>
         </Card>
-        <PublishPanel project={project} />
+        <div ref={panel}>
+          <PublishPanel project={project} action={publishAction} />
+        </div>
       </div>
       <div className="rounded-card border border-dashed border-border p-4 md:p-6">
         <ProjectBody project={toPublicPreview(project, me.data?.campus)} needAction={() => null} />

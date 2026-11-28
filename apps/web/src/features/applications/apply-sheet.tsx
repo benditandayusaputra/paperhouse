@@ -260,7 +260,7 @@ function ApplyForm({
           )}
         />
         <Field label={t("Available from")} required error={errors.availableFrom?.message}>
-          <Input type="date" min={today()} {...register("availableFrom")} />
+          <Input type="date" {...register("availableFrom")} />
         </Field>
       </div>
 

@@ -756,7 +756,6 @@ function EntryForm({
   const errors = formState.errors;
   const failure = uploadError ?? (entry ? update.error : create.error);
   const busy = create.isPending || update.isPending || uploading;
-  const today = todayInJakarta();
   const title = entry ? t("Edit week {week}", { week: entry.weekNo }) : t("New entry");
 
   const save = (submit: boolean) =>
@@ -824,8 +823,6 @@ function EntryForm({
           <Field label={t("Date")} required error={errors.workDate?.message}>
             <Input
               type="date"
-              min={entry?.weekStart}
-              max={entry && entry.weekEnd < today ? entry.weekEnd : today}
               autoFocus={autoFocus}
               {...register("workDate")}
             />

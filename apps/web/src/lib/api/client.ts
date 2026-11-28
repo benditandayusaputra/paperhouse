@@ -32,6 +32,7 @@ async function errorCode(response: Response): Promise<string | undefined> {
 }
 
 function redirectToSignIn() {
+  if (window.location.pathname === "/signin") return;
   const returnTo = window.location.pathname + window.location.search;
   window.location.assign(`/signin?returnTo=${encodeURIComponent(returnTo)}`);
 }
@@ -69,7 +70,12 @@ export function createApiClient({
     },
     async onResponse({ request, response, schemaPath }) {
       if (response.status !== 401 || schemaPath === "/auth/refresh") return response;
-      if ((await errorCode(response)) !== "token_expired") return response;
+      const code = await errorCode(response);
+      if (code === "unauthenticated") {
+        onUnauthenticated();
+        return response;
+      }
+      if (code !== "token_expired") return response;
       const original = originals.get(request);
       if (!original || !(await refresh())) {
         onUnauthenticated();

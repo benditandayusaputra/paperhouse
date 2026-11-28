@@ -79,6 +79,21 @@ test("a failed refresh sends the user to sign in without retrying", async () => 
   expect(onUnauthenticated).toHaveBeenCalledOnce();
 });
 
+test("an invalid session token sends the user to sign in", async () => {
+  server.use(
+    http.get(`${baseUrl}/me`, () =>
+      HttpResponse.json(
+        { error: { code: "unauthenticated", message: "Sign in to continue.", requestId: "t" } },
+        { status: 401 },
+      ),
+    ),
+  );
+  const onUnauthenticated = vi.fn();
+  const { response } = await createApiClient({ baseUrl, onUnauthenticated }).GET("/me");
+  expect(response.status).toBe(401);
+  expect(onUnauthenticated).toHaveBeenCalledOnce();
+});
+
 test("a request that never answers fails after the timeout instead of loading forever", async () => {
   server.use(http.get(`${baseUrl}/me`, () => new Promise<never>(() => {})));
   await expect(createApiClient({ baseUrl, timeoutMs: 50 }).GET("/me")).rejects.toMatchObject({

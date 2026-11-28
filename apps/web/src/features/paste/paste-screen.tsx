@@ -21,7 +21,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useConfig } from "@/features/me/queries";
 import { SkillsInput } from "@/features/onboarding/skills-input";
 import { useOwnerProject, useSaveNeed } from "@/features/projects/queries";
-import { needSchema, toNeedInput, type NeedFormValues } from "@/features/projects/schema";
+import { ApplyByField } from "@/features/projects/need-form";
+import { needSchemaFor, toNeedInput, type NeedFormValues } from "@/features/projects/schema";
 import { useT } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
@@ -233,11 +234,12 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
   const t = useT();
   const router = useRouter();
   const saveNeed = useSaveNeed(projectId);
+  const period = useOwnerProject(projectId).data ?? {};
   const [initial] = useState(() => fromDraft(draft));
   const [confirmed, setConfirmed] = useState<ReadonlySet<DraftKey>>(new Set());
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<NeedFormValues>({
-    resolver: zodResolver(needSchema as unknown as ZodType<NeedFormValues>),
+    resolver: zodResolver(needSchemaFor(period) as unknown as ZodType<NeedFormValues>),
     defaultValues: initial.values,
   });
   const { register, control, watch, formState } = form;
@@ -484,9 +486,11 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
               {drafted(
                 "applyBy",
                 t("Apply by"),
-                <Field label={t("Apply by")} error={errors.applyBy?.message}>
-                  <Input type="date" {...register("applyBy")} />
-                </Field>,
+                <ApplyByField
+                  period={period}
+                  error={errors.applyBy?.message}
+                  {...register("applyBy")}
+                />,
               )}
               <div className="pl-3.5">
                 <Field label={t("Where")} required error={errors.workMode?.message}>

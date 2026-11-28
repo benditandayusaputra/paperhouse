@@ -125,3 +125,30 @@ func TestNormalizeProject_F2_1_Limits(t *testing.T) {
 		t.Fatalf("got %v", fields)
 	}
 }
+
+func TestApplyByOutsideProject_F2_2_ApplyByStaysWithinProjectPeriod(t *testing.T) {
+	p := Project{StartDate: date("2026-12-01"), EndDate: date("2027-01-26")}
+	cases := map[string]bool{
+		"2026-11-30": true,
+		"2026-12-01": false,
+		"2026-12-10": false,
+		"2027-01-26": false,
+		"2027-01-27": true,
+	}
+	for day, outside := range cases {
+		n := validAssistant()
+		n.ApplyBy = date(day)
+		if got := ApplyByOutsideProject(n, p) != ""; got != outside {
+			t.Errorf("%s: outside = %v, want %v", day, got, outside)
+		}
+	}
+	n := validAssistant()
+	n.ApplyBy = date("2030-01-01")
+	if msg := ApplyByOutsideProject(n, Project{}); msg != "" {
+		t.Errorf("project without dates must not limit apply-by: %q", msg)
+	}
+	informant := Need{Type: NeedInformant, ApplyBy: date("2030-01-01")}
+	if msg := ApplyByOutsideProject(informant, p); msg != "" {
+		t.Errorf("only assistant needs have an apply-by date: %q", msg)
+	}
+}

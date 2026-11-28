@@ -252,6 +252,19 @@ func NormalizeNeed(n Need, today time.Time) (Need, map[string]string) {
 	return kept, fields
 }
 
+func ApplyByOutsideProject(n Need, p Project) string {
+	if n.Type != NeedAssistant || n.ApplyBy == nil {
+		return ""
+	}
+	if p.StartDate != nil && n.ApplyBy.Before(*p.StartDate) {
+		return "Choose a date on or after the project start date."
+	}
+	if p.EndDate != nil && n.ApplyBy.After(*p.EndDate) {
+		return "Choose a date on or before the project end date."
+	}
+	return ""
+}
+
 func uniqueCreditRoles(roles []string) []string {
 	out := []string{}
 	for _, r := range roles {

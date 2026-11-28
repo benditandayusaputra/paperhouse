@@ -159,6 +159,9 @@ func (s *Service) AddNeed(ctx context.Context, actor domain.Actor, projectID str
 	}
 	in.ID = ""
 	need, fields := domain.NormalizeNeed(in, s.today())
+	if msg := domain.ApplyByOutsideProject(need, p); msg != "" && fields["applyBy"] == "" {
+		fields["applyBy"] = msg
+	}
 	if len(fields) > 0 {
 		return domain.Need{}, domain.Validation(fields)
 	}
@@ -205,6 +208,9 @@ func (s *Service) UpdateNeed(ctx context.Context, actor domain.Actor, needID str
 	need, fields := domain.NormalizeNeed(in, s.today())
 	if in.Type == domain.NeedAssistant && need.Slots > 0 && need.Slots < current.FilledSlots {
 		fields["slots"] = "Slots cannot be fewer than the people already accepted."
+	}
+	if msg := domain.ApplyByOutsideProject(need, p); msg != "" && fields["applyBy"] == "" {
+		fields["applyBy"] = msg
 	}
 	if len(fields) > 0 {
 		return domain.Need{}, domain.Validation(fields)

@@ -36,7 +36,7 @@ import { toPublicPreview } from "./preview";
 import {
   emptyNeed,
   fromNeed,
-  needSchema,
+  needSchemaFor,
   previewNeed,
   projectSchema,
   toNeedInput,
@@ -334,7 +334,7 @@ function NeedsStep({ project }: { project: OwnerProject }) {
   const [editingId, setEditingId] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<NeedFormValues>({
-    resolver: zodResolver(needSchema as unknown as ZodType<NeedFormValues>),
+    resolver: zodResolver(needSchemaFor(project) as unknown as ZodType<NeedFormValues>),
     defaultValues: emptyNeed,
   });
   const values = form.watch();
@@ -380,6 +380,7 @@ function NeedsStep({ project }: { project: OwnerProject }) {
         )}
         <NeedForm
           form={form}
+          period={project}
           editing={Boolean(editingId)}
           saving={saveNeed.isPending}
           formError={formError}

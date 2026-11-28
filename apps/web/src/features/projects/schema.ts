@@ -97,6 +97,25 @@ export const needSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
+export type ProjectPeriod = { startDate?: string; endDate?: string };
+
+export function applyByProblem(applyBy: string, period: ProjectPeriod) {
+  if (!applyBy) return null;
+  if (period.startDate && applyBy < period.startDate)
+    return "Choose a date on or after the project start date.";
+  if (period.endDate && applyBy > period.endDate)
+    return "Choose a date on or before the project end date.";
+  return null;
+}
+
+export function needSchemaFor(period: ProjectPeriod) {
+  return needSchema.superRefine((need, ctx) => {
+    if (need.type !== "assistant") return;
+    const problem = applyByProblem(need.applyBy, period);
+    if (problem) ctx.addIssue({ code: "custom", path: ["applyBy"], message: problem });
+  });
+}
+
 export type NeedFormValues = {
   type: Schemas["NeedType"];
   title: string;

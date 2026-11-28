@@ -318,6 +318,7 @@ open --close--> closed
 - `slug` = kebab-case of the title (max 60 characters) + `-` + 4 random characters from `abcdefghjkmnpqrstuvwxyz23456789`. Immutable after publish.
 - Needs belong to a project; `need.status`: `draft` (project is draft), `open`, `filled` (assistant slots all accepted), `closed` (project closed or ongoing, or owner closed it).
 - Assistant needs accept applications only when project is `open`, need is `open`, and `applyBy >= today (WIB)`.
+- An assistant need's `applyBy` must fall within the project period: on or after the project `startDate` and on or before its `endDate`, when those dates are set. The API checks this on create and edit and returns a field error on `applyBy` (decided 28 Nov 2026).
 - Editing a published need writes an audit event `edited` and notifies applicants with active applications.
 - A need with applications cannot be deleted; it can be closed.
 

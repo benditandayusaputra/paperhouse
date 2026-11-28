@@ -13,7 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { SkillsInput } from "@/features/onboarding/skills-input";
 import { useT } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
-import type { NeedFormValues } from "./schema";
+import { formatDateRange } from "@/lib/format";
+import type { NeedFormValues, ProjectPeriod } from "./schema";
 
 type NumberStepperProps = Omit<ComponentProps<"input">, "value" | "onChange" | "min" | "max"> & {
   value: number;
@@ -123,8 +124,28 @@ function RadioRow({
   );
 }
 
+export function ApplyByField({
+  period,
+  error,
+  ...input
+}: ComponentProps<typeof Input> & { period: ProjectPeriod; error?: string }) {
+  const t = useT();
+  const hint =
+    period.startDate && period.endDate
+      ? t("Within the project period: {period}", {
+          period: formatDateRange(period.startDate, period.endDate),
+        })
+      : undefined;
+  return (
+    <Field label={t("Apply by")} required hint={hint} error={error}>
+      <Input type="date" {...input} />
+    </Field>
+  );
+}
+
 type NeedFormProps = {
   form: UseFormReturn<NeedFormValues>;
+  period: ProjectPeriod;
   editing: boolean;
   saving: boolean;
   formError?: string | null;
@@ -132,7 +153,15 @@ type NeedFormProps = {
   onCancel: () => void;
 };
 
-export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel }: NeedFormProps) {
+export function NeedForm({
+  form,
+  period,
+  editing,
+  saving,
+  formError,
+  onSubmit,
+  onCancel,
+}: NeedFormProps) {
   const { register, control, watch, formState } = form;
   const errors = formState.errors;
   const type = watch("type");
@@ -337,9 +366,11 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
                 ]}
                 {...register("workMode")}
               />
-              <Field label={t("Apply by")} error={errors.applyBy?.message}>
-                <Input type="date" {...register("applyBy")} />
-              </Field>
+              <ApplyByField
+                period={period}
+                error={errors.applyBy?.message}
+                {...register("applyBy")}
+              />
             </div>
 
             <fieldset className="flex flex-col gap-1.5">

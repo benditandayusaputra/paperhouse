@@ -257,6 +257,11 @@ export const projects: Record<string, string> = {
   "Choose onsite, remote or both.": "Pilih di lokasi, jarak jauh, atau keduanya.",
   "Choose an apply-by date.": "Pilih tanggal batas lamaran.",
   "Choose a date from today onwards.": "Pilih tanggal mulai hari ini.",
+  "Choose a date on or after the project start date.":
+    "Pilih tanggal pada atau setelah tanggal mulai proyek.",
+  "Choose a date on or before the project end date.":
+    "Pilih tanggal pada atau sebelum tanggal selesai proyek.",
+  "Within the project period: {period}": "Dalam periode proyek: {period}",
   "Use 200 characters or fewer.": "Gunakan paling banyak 200 karakter.",
   "Enter between 1 and 500 informants.": "Masukkan antara 1 dan 500 informan.",
   "Enter between 5 and 240 minutes.": "Masukkan antara 5 dan 240 menit.",

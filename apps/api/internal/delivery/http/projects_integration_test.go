@@ -117,6 +117,27 @@ func TestProjects_F2_2_EachNeedTypeRequiresItsFields(t *testing.T) {
 	}
 }
 
+func TestProjects_F2_2_ApplyByMustFallWithinProjectPeriod(t *testing.T) {
+	h := newHarness(t)
+	owner := h.signedIn("owner")
+	id := createProject(t, owner)
+	for _, day := range []string{"2026-11-30", "2027-01-27"} {
+		need := assistantNeed()
+		need["applyBy"] = day
+		res := owner.do("POST", "/api/v1/owner/projects/"+id+"/needs", need)
+		if res.status != 422 || fieldErrors(res)["applyBy"] == nil {
+			t.Fatalf("apply-by %s outside the project: %d %v", day, res.status, res.body)
+		}
+	}
+	created := data(owner.do("POST", "/api/v1/owner/projects/"+id+"/needs", assistantNeed()))
+	moved := assistantNeed()
+	moved["applyBy"] = "2027-02-15"
+	res := owner.do("PATCH", "/api/v1/owner/needs/"+created["id"].(string), moved)
+	if res.status != 422 || fieldErrors(res)["applyBy"] == nil {
+		t.Fatalf("edit moved apply-by past the end date: %d %v", res.status, res.body)
+	}
+}
+
 func TestProjects_F2_AC1_PublishedNeedAppearsOnPublicPage(t *testing.T) {
 	h := newHarness(t)
 	owner := h.signedIn("owner")

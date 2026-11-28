@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, readCookie } from "@/lib/api/client";
 import { ApiError, unwrap } from "@/lib/api/errors";
 import type { T } from "@/i18n/i18n";
@@ -11,18 +11,25 @@ export type QueueItem = Schemas["QueueItem"];
 const retryServerErrors = (count: number, error: Error) =>
   count < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500);
 
-export function useEntries(agreementId: string | undefined) {
-  return useQuery({
+function entriesQuery(agreementId: string) {
+  return {
     queryKey: ["entries", agreementId],
-    enabled: Boolean(agreementId),
     retry: retryServerErrors,
     queryFn: async () =>
       unwrap(
         await api.GET("/student/agreements/{agreementId}/entries", {
-          params: { path: { agreementId: agreementId! } },
+          params: { path: { agreementId } },
         }),
       ),
-  });
+  };
+}
+
+export function useEntries(agreementId: string | undefined) {
+  return useQuery({ ...entriesQuery(agreementId ?? ""), enabled: Boolean(agreementId) });
+}
+
+export function useEntriesFor(agreementIds: string[]) {
+  return useQueries({ queries: agreementIds.map(entriesQuery) });
 }
 
 export function useEntry(entryId: string) {

@@ -164,4 +164,14 @@ export const logbook: Record<string, string> = {
   "We could not find this entry.": "Kami tidak menemukan entri ini.",
   "We could not find this file.": "Kami tidak menemukan berkas ini.",
   "Choose a file.": "Pilih berkas.",
+  "{count} to do": "{count} perlu dikerjakan",
+  "{title} ({count} to do)": "{title} ({count} perlu dikerjakan)",
+  "Week {week} ({range}) has no log yet. Due {date}.":
+    "Minggu {week} ({range}) belum dicatat. Tenggat {date}.",
+  "Week {week} was returned. Fix it and send it again.":
+    "Minggu {week} dikembalikan. Perbaiki lalu kirim ulang.",
+  "Week {week} is still a draft. Submit it so {owner} can verify it.":
+    "Minggu {week} masih draf. Kirim agar {owner} bisa memverifikasinya.",
+  "Open week {week}": "Buka minggu {week}",
+  "Log week {week}": "Catat minggu {week}",
 };

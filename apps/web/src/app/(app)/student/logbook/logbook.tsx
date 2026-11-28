@@ -10,7 +10,7 @@ import {
   Send,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { roleLabel } from "@/components/domain/credit";
@@ -33,6 +33,7 @@ import {
   uploadEvidence,
   useCreateEntry,
   useEntries,
+  useEntriesFor,
   useEntry,
   useSubmitEntry,
   useUpdateEntry,
@@ -44,11 +45,12 @@ import {
   todayInJakarta,
   type EntryValues,
 } from "@/features/logbook/schema";
+import { defaultWorkDate, weekTodos, type WeekTodo } from "@/features/logbook/todo";
 import { useT, type T } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import type { Schemas } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatDate, formatHours, formatWeeklyHours } from "@/lib/format";
+import { formatDate, formatDateRange, formatHours, formatWeeklyHours } from "@/lib/format";
 import { applyServerErrors, zodResolver } from "@/lib/forms";
 
 function failureText(t: T, error: unknown) {
@@ -124,6 +126,125 @@ function LogbookError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+function AgreementPicker({
+  list,
+  current,
+  todoCounts,
+}: {
+  list: AgreementSummary[];
+  current: AgreementSummary;
+  todoCounts: Map<string, number>;
+}) {
+  const t = useT();
+  const router = useRouter();
+  const total = [...todoCounts.values()].reduce((sum, n) => sum + n, 0);
+  return (
+    <div className="flex max-w-xl flex-col gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor="agreement-picker" className="text-body-sm font-medium">
+          {t("Agreement")}
+        </label>
+        {total > 0 && <Badge status="pending">{t("{count} to do", { count: total })}</Badge>}
+      </div>
+      <select
+        id="agreement-picker"
+        value={current.id}
+        onChange={(e) =>
+          router.replace(`/student/logbook?agreement=${e.target.value}`, { scroll: false })
+        }
+        className={cn(controlClasses, "h-12 md:h-10")}
+      >
+        {list.map((a) => {
+          const count = todoCounts.get(a.id) ?? 0;
+          return (
+            <option key={a.id} value={a.id}>
+              {count > 0
+                ? t("{title} ({count} to do)", { title: a.project.title, count })
+                : a.project.title}
+            </option>
+          );
+        })}
+      </select>
+    </div>
+  );
+}
+
+function WeekTodoList({
+  agreement,
+  todos,
+  onLogWeek,
+}: {
+  agreement: AgreementSummary;
+  todos: WeekTodo[];
+  onLogWeek: (todo: WeekTodo) => void;
+}) {
+  const t = useT();
+  const text = (todo: WeekTodo) => {
+    const vars = {
+      week: todo.weekNo,
+      range: formatDateRange(todo.weekStart, todo.weekEnd),
+      date: formatDate(todo.dueDate),
+      owner: agreement.owner.name,
+    };
+    if (todo.kind === "missing")
+      return t("Week {week} ({range}) has no log yet. Due {date}.", vars);
+    if (todo.kind === "returned")
+      return t("Week {week} was returned. Fix it and send it again.", vars);
+    return t("Week {week} is still a draft. Submit it so {owner} can verify it.", vars);
+  };
+  return (
+    <Card className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-h3">{t("To do")}</h2>
+        <span className="text-body-sm text-text-muted">({todos.length})</span>
+      </div>
+      <ul className="flex flex-col">
+        {todos.map((todo) => (
+          <li
+            key={`${todo.kind}-${todo.weekNo}`}
+            className="flex flex-col gap-3 border-b border-border py-3 last:border-b-0 sm:flex-row sm:items-center"
+          >
+            <span className="flex min-w-0 grow items-start gap-3">
+              <NotebookPen
+                aria-hidden
+                size={20}
+                strokeWidth={1.75}
+                className={cn(
+                  "mt-0.5 shrink-0",
+                  todo.kind === "returned" ? "text-returned" : "text-paper-blue",
+                )}
+              />
+              <span className="text-body-sm break-words">{text(todo)}</span>
+            </span>
+            {todo.entryId ? (
+              <Button
+                asChild
+                variant="secondary"
+                size="sm"
+                className="shrink-0 self-start sm:self-auto"
+              >
+                <Link href={`/student/logbook?agreement=${agreement.id}&entry=${todo.entryId}`}>
+                  {t("Open week {week}", { week: todo.weekNo })}
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="shrink-0 self-start sm:self-auto"
+                onClick={() => onLogWeek(todo)}
+              >
+                <Plus aria-hidden size={16} strokeWidth={1.75} />
+                {t("Log week {week}", { week: todo.weekNo })}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function Logbook() {
   const t = useT();
   const params = useSearchParams();
@@ -134,16 +255,42 @@ export function Logbook() {
     list.find((a) => a.status === "active") ??
     list[0];
   const entries = useEntries(agreement?.id);
+  const active = list.filter((a) => a.status === "active");
+  const allEntries = useEntriesFor(active.map((a) => a.id));
+  const today = todayInJakarta();
+  const todoCounts = new Map(
+    active.map((a, i) => {
+      const result = allEntries[i]?.data;
+      return [a.id, result ? weekTodos(result.data, result.meta, today).length : 0];
+    }),
+  );
+  const [composing, setComposing] = useState(false);
+  const [draftDate, setDraftDate] = useState<string>();
+
+  const startEntry = (workDate?: string) => {
+    setDraftDate(workDate);
+    setComposing(true);
+    requestAnimationFrame(() => {
+      const form = document.getElementById("new");
+      form?.scrollIntoView({ block: "start" });
+      form?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+    });
+  };
 
   const header = (subtitle?: string, action?: ReactNode) => (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="flex flex-col gap-1">
-        <MockDataLabel className="self-start" />
-        <h1 className="text-h1">{t("Logbook")}</h1>
-        {subtitle && <p className="text-text-muted">{subtitle}</p>}
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <MockDataLabel className="self-start" />
+          <h1 className="text-h1">{t("Logbook")}</h1>
+          {subtitle && <p className="text-text-muted">{subtitle}</p>}
+        </div>
+        {action}
       </div>
-      {action}
-    </div>
+      {agreement && list.length > 1 && (
+        <AgreementPicker list={list} current={agreement} todoCounts={todoCounts} />
+      )}
+    </>
   );
 
   if (agreements.isPending || (agreement && entries.isPending)) {
@@ -209,20 +356,33 @@ export function Logbook() {
     hours: formatWeeklyHours(meta.agreedMinutesPerWeek / 60),
   });
   const newButton = canLog ? (
-    <Button asChild>
-      <a href="#new">
-        <Plus aria-hidden size={20} strokeWidth={1.75} />
-        {t("New entry")}
-      </a>
+    <Button onClick={() => startEntry()}>
+      <Plus aria-hidden size={20} strokeWidth={1.75} />
+      {t("New entry")}
     </Button>
   ) : null;
+  const todos = canLog ? weekTodos(data, meta, today) : [];
 
   return (
     <div className="flex flex-col gap-6">
       {header(subtitle, newButton)}
       {!canLog && agreement.status !== "ended" && <NotActive agreementId={agreement.id} />}
+      {todos.length > 0 && (
+        <WeekTodoList
+          agreement={agreement}
+          todos={todos}
+          onLogWeek={(todo) => startEntry(defaultWorkDate(todo, today))}
+        />
+      )}
       {data.length === 0 ? (
-        <EmptyLogbook agreement={agreement} meta={meta} canLog={canLog} />
+        <EmptyLogbook
+          agreement={agreement}
+          meta={meta}
+          canLog={canLog}
+          open={composing}
+          onOpen={() => startEntry()}
+          draftDate={draftDate}
+        />
       ) : (
         <Entries
           agreement={agreement}
@@ -230,6 +390,7 @@ export function Logbook() {
           meta={meta}
           canLog={canLog}
           selectedId={params.get("entry")}
+          draftDate={draftDate}
         />
       )}
     </div>
@@ -240,13 +401,18 @@ function EmptyLogbook({
   agreement,
   meta,
   canLog,
+  open,
+  onOpen,
+  draftDate,
 }: {
   agreement: AgreementSummary;
   meta: Totals;
   canLog: boolean;
+  open: boolean;
+  onOpen: () => void;
+  draftDate?: string;
 }) {
   const t = useT();
-  const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col gap-6">
       <EmptyState
@@ -255,14 +421,21 @@ function EmptyLogbook({
         description={`${meta.startDate ? `${t("Your agreement starts {date}.", { date: formatDate(meta.startDate) })} ` : ""}${t("Log once a week, even short weeks. Only verified entries appear on your public portfolio.")}`}
         action={
           canLog && (
-            <Button onClick={() => setOpen(true)}>
+            <Button onClick={onOpen}>
               <Plus aria-hidden size={20} strokeWidth={1.75} />
               {t("Log your first week")}
             </Button>
           )
         }
       />
-      {open && <EntryForm agreement={agreement} roles={meta.roles ?? []} autoFocus />}
+      {open && (
+        <EntryForm
+          key={draftDate ?? "new"}
+          agreement={agreement}
+          roles={meta.roles ?? []}
+          defaultDate={draftDate}
+        />
+      )}
     </div>
   );
 }
@@ -273,12 +446,14 @@ function Entries({
   meta,
   canLog,
   selectedId,
+  draftDate,
 }: {
   agreement: AgreementSummary;
   entries: Entry[];
   meta: Totals;
   canLog: boolean;
   selectedId: string | null;
+  draftDate?: string;
 }) {
   const t = useT();
   const [initialId] = useState(
@@ -320,7 +495,14 @@ function Entries({
               canLog={canLog}
             />
           )}
-          {canLog && <EntryForm agreement={agreement} roles={meta.roles ?? []} />}
+          {canLog && (
+            <EntryForm
+              key={draftDate ?? "new"}
+              agreement={agreement}
+              roles={meta.roles ?? []}
+              defaultDate={draftDate}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -534,12 +716,14 @@ function EntryForm({
   entry,
   autoFocus,
   onDone,
+  defaultDate,
 }: {
   agreement: AgreementSummary;
   roles: Schemas["RoleWithDegree"][];
   entry?: Entry;
   autoFocus?: boolean;
   onDone?: () => void;
+  defaultDate?: string;
 }) {
   const t = useT();
   const create = useCreateEntry(agreement.id);
@@ -559,7 +743,12 @@ function EntryForm({
           role: entry.current.role,
           description: entry.current.description,
         }
-      : { workDate: "", hours: 0, role: "" as EntryValues["role"], description: "" },
+      : {
+          workDate: defaultDate ?? "",
+          hours: 0,
+          role: "" as EntryValues["role"],
+          description: "",
+        },
   });
   const { register, control, setError, formState, setValue, reset } = form;
   const hours = useWatch({ control, name: "hours" });

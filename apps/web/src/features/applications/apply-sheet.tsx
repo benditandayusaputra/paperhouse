@@ -343,12 +343,14 @@ function ApplyForm({
             {...register("shareProfile")}
             aria-invalid={errors.shareProfile ? true : undefined}
             aria-describedby={errors.shareProfile ? "share-error" : undefined}
+            aria-required
             className="mt-0.5 size-4.5 shrink-0 accent-paper-blue"
           />
           <span>
             {t("Share my profile with {owner} for this application.", {
               owner: project.owner.name,
-            })}{" "}
+            })}
+            <RequiredMark />{" "}
             <span className="text-text-muted">
               {t("Your email stays hidden until you are accepted.")}
             </span>

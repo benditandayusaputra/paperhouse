@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { Field, FieldError } from "@/components/ui/field";
+import { Field, FieldError, RequiredMark } from "@/components/ui/field";
 import { controlClasses, Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -297,11 +297,15 @@ function PledgeForm({
             onChange={(e) => setAcknowledged(e.target.checked)}
             aria-invalid={errors.acknowledgeSimulation ? true : undefined}
             aria-describedby={errors.acknowledgeSimulation ? ackError : undefined}
+            aria-required
             className="mt-0.5 size-5 shrink-0 accent-paper-blue"
           />
-          {t(
-            "I understand this is a simulation. No payment is made and no bank details are asked.",
-          )}
+          <span>
+            {t(
+              "I understand this is a simulation. No payment is made and no bank details are asked.",
+            )}
+            <RequiredMark />
+          </span>
         </label>
         {errors.acknowledgeSimulation && (
           <FieldError id={ackError}>{errors.acknowledgeSimulation}</FieldError>

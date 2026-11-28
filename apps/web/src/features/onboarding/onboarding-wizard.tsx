@@ -396,11 +396,15 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
                   {...register("signingAcknowledged")}
                   aria-invalid={errors.signingAcknowledged ? true : undefined}
                   aria-describedby={errors.signingAcknowledged ? "ack-error" : undefined}
+                  aria-required
                   className="mt-0.5 size-[18px] shrink-0 accent-paper-blue"
                 />
-                {t(
-                  "I understand that verified entries are signed, and later edits show as a new version.",
-                )}
+                <span>
+                  {t(
+                    "I understand that verified entries are signed, and later edits show as a new version.",
+                  )}
+                  <RequiredMark />
+                </span>
               </label>
               {errors.signingAcknowledged?.message && (
                 <FieldError id="ack-error">{errors.signingAcknowledged.message}</FieldError>

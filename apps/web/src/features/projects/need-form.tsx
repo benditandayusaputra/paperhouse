@@ -263,7 +263,12 @@ export function NeedForm({ form, editing, saving, formError, onSubmit, onCancel 
               control={control}
               name="skills"
               render={({ field }) => (
-                <Field label={t("Skills")} error={errors.skills?.message}>
+                <Field
+                  label={t("Skills")}
+                  required
+                  hint={t("Separate skills with a comma or press Enter.")}
+                  error={errors.skills?.message}
+                >
                   <SkillsInput
                     value={field.value}
                     onChange={field.onChange}

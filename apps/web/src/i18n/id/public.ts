@@ -326,6 +326,7 @@ export const publicPages: Record<string, string> = {
   "Short bio (optional)": "Bio singkat (opsional)",
   "Remove {skill}": "Hapus {skill}",
   "Add a skill": "Tambahkan keahlian",
+  "Separate skills with a comma or press Enter.": "Pisahkan keahlian dengan koma atau tekan Enter.",
   "Your portfolio is private by default. Nothing becomes public until you share a link.":
     "Portofolio Anda privat secara bawaan. Tidak ada yang menjadi publik sampai Anda membagikan tautan.",
   "Public portfolio": "Portofolio publik",

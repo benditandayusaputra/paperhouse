@@ -311,7 +311,7 @@ function OnboardingForm({ me, step }: { me: Me; step: 1 | 2 | 3 }) {
                 render={({ field }) => (
                   <Field
                     label={t("Skills")}
-                    hint="We use skills to match you with needs. Add up to 12."
+                    hint={`${t("Separate skills with a comma or press Enter.")} ${t("We use skills to match you with needs. Add up to 12.")}`}
                     error={errors.skills?.message}
                   >
                     <SkillsInput

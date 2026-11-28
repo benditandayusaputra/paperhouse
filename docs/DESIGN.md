@@ -246,6 +246,7 @@ The design's prototype note: press Play on D3. Path: **D3 -> C2 -> C3 -> C4 -> D
 | Public pages | Static | Sections fade in on scroll (GSAP ScrollTrigger), off with reduced motion | The team's request (27 Nov 2026) |
 | C9 photo | Initials avatar | Optional profile photo (PNG, JPG or WebP up to 2 MB), initials when none | The team's request (27 Nov 2026) |
 | Form labels | No required marker | A red asterisk after the label of every required field, with `aria-required` on the control | Required and optional fields looked the same; the team's request (28 Nov 2026) |
+| Skills inputs | No hint | "Separate skills with a comma or press Enter." under every skills field | The team's request (28 Nov 2026) |
 
 ## 9. Quality bar for every screen
 

@@ -385,7 +385,7 @@ function SkillsCard({ me }: { me: Me }) {
     <Section id="skills" title={t("Skills")}>
       <Field
         label={t("Your skills")}
-        hint={t("Skill match on Explore uses these. {count} of 12.", { count: skills.length })}
+        hint={`${t("Separate skills with a comma or press Enter.")} ${t("Skill match on Explore uses these. {count} of 12.", { count: skills.length })}`}
         error={error ?? undefined}
       >
         <SkillsInput value={skills} onChange={change} suggestions={suggestions.data} />

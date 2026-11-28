@@ -215,7 +215,7 @@ function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) =
         maxLength={80}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={t("Search by project, role or skill")}
+        placeholder={t("Search by project, role, skill or researcher")}
         className="h-12 pl-10 md:h-12"
       />
     </form>

@@ -27,7 +27,9 @@ SELECT n.id FROM needs n JOIN projects p ON p.id = n.project_id
 WHERE p.status = 'open' AND n.status = 'open'
   AND (n.type <> 'assistant' OR n.apply_by >= $1)
   AND (cardinality($2::text[]) = 0 OR n.type = ANY($2))
-  AND ($3 = '' OR n.title ILIKE '%' || $3 || '%' OR p.title ILIKE '%' || $3 || '%' OR p.abstract ILIKE '%' || $3 || '%')
+  AND ($3 = '' OR n.title ILIKE '%' || $3 || '%' OR p.title ILIKE '%' || $3 || '%' OR p.abstract ILIKE '%' || $3 || '%'
+       OR EXISTS (SELECT 1 FROM users u WHERE u.id = p.owner_id AND u.name ILIKE '%' || $3 || '%')
+       OR EXISTS (SELECT 1 FROM need_skills ns JOIN skills s ON s.id = ns.skill_id WHERE ns.need_id = n.id AND s.name ILIKE '%' || $3 || '%'))
   AND ($4 = '' OR EXISTS (SELECT 1 FROM need_skills ns JOIN skills s ON s.id = ns.skill_id WHERE ns.need_id = n.id AND s.name = $4))
   AND ($5 = 0 OR n.hours_per_week IS NULL OR n.hours_per_week <= $5)
   AND ($6 = 0 OR n.duration_weeks IS NULL OR n.duration_weeks <= $6)

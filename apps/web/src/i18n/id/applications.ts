@@ -148,7 +148,8 @@ export const applications: Record<string, string> = {
   Pages: "Halaman",
   "Page {page}": "Halaman {page}",
   "Search needs": "Cari kebutuhan",
-  "Search by project, role or skill": "Cari menurut proyek, peran, atau keahlian",
+  "Search by project, role, skill or researcher":
+    "Cari menurut proyek, peran, keahlian, atau peneliti",
   "Research roles across the {faculty} pilot. Sorted by skill match.":
     "Peran riset di seluruh pilot {faculty}. Diurutkan menurut kecocokan keahlian.",
   "Faculty of Computing": "Fakultas Ilmu Komputer",

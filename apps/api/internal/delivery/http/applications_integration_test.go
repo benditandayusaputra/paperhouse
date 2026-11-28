@@ -125,6 +125,20 @@ func TestExplore_F3_1_SortsByMatchAndShowsPercent(t *testing.T) {
 	}
 }
 
+func TestExplore_F3_1_SearchMatchesResearcherNameAndSkills(t *testing.T) {
+	w := newWorld(t)
+	if res := w.nadia.do("GET", "/api/v1/needs?q=rina%20kartika", nil); len(res.body["data"].([]any)) != 3 {
+		t.Fatalf("search by researcher name: %v", res.body)
+	}
+	res := w.nadia.do("GET", "/api/v1/needs?q=solder", nil)
+	if list := res.body["data"].([]any); len(list) != 1 || list[0].(map[string]any)["need"].(map[string]any)["title"] != "Hardware assistant" {
+		t.Fatalf("search by skill: %v", res.body)
+	}
+	if res := w.nadia.do("GET", "/api/v1/needs?q=nobody%20by%20this%20name", nil); len(res.body["data"].([]any)) != 0 {
+		t.Fatalf("unmatched search: %v", res.body)
+	}
+}
+
 func TestApply_F3_5_OneActiveApplicationPerNeed(t *testing.T) {
 	w := newWorld(t)
 	first := w.nadia.do("POST", "/api/v1/needs/"+w.need+"/applications", application())

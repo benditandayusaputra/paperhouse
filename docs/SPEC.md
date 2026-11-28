@@ -338,6 +338,8 @@ matchPercent = round_half_up(100 * (0.8 * S + 0.2 * P))
 
 Explore sorts by `matchPercent` desc, then `applyBy` asc, then `createdAt` desc. Informant, funds and resource needs have no match percentage. Values in the design mockups are illustrative.
 
+The Explore search box (`q`) matches, case-insensitively and as a substring, the need title, the project title and abstract, the project owner's name and the need's skill names (researcher name and skills added 28 Nov 2026).
+
 ### 8.4 Applications
 State machine:
 

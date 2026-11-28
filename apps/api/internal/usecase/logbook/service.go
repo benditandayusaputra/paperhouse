@@ -29,7 +29,7 @@ type Repository interface {
 	MarkVerified(ctx context.Context, v domain.EntryVersion) (bool, error)
 	MarkReturned(ctx context.Context, versionID, ownerID, note string, at time.Time) (bool, error)
 	DeleteEntry(ctx context.Context, id string) error
-	QueueEntryIDs(ctx context.Context, ownerID, projectID string) ([]string, error)
+	QueueEntryIDs(ctx context.Context, ownerID, projectID, status string) ([]string, error)
 	EntriesByID(ctx context.Context, ids []string) ([]domain.Entry, error)
 	OwnerEntryCounts(ctx context.Context, ownerID, projectID string) (map[string]int, error)
 }
@@ -322,8 +322,14 @@ type Queue struct {
 	Counts map[string]int
 }
 
-func (s *Service) Queue(ctx context.Context, actor domain.Actor, projectID string) (Queue, error) {
-	ids, err := s.Repo.QueueEntryIDs(ctx, actor.UserID, projectID)
+func (s *Service) Queue(ctx context.Context, actor domain.Actor, projectID, status string) (Queue, error) {
+	if status == "" {
+		status = domain.EntryPending
+	}
+	if status != domain.EntryPending && status != domain.EntryVerified && status != domain.EntryReturned {
+		return Queue{}, domain.Validation(map[string]string{"status": "Choose pending, verified or returned."})
+	}
+	ids, err := s.Repo.QueueEntryIDs(ctx, actor.UserID, projectID, status)
 	if err != nil {
 		return Queue{}, err
 	}

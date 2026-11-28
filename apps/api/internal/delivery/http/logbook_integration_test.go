@@ -72,6 +72,15 @@ func TestLogbook_F5_ReturnResubmitVerifyAndSign(t *testing.T) {
 	if returned["status"] != "returned" || returned["current"].(map[string]any)["returnNote"] != "Please attach the cleaned CSV." {
 		t.Fatalf("return: %v", returned)
 	}
+	for status, want := range map[string]int{"pending": 0, "returned": 1, "verified": 0} {
+		res := w.owner.do("GET", "/api/v1/owner/verify-queue?status="+status, nil)
+		if list := res.body["data"].([]any); res.status != 200 || len(list) != want {
+			t.Fatalf("queue %s: %d %v", status, res.status, res.body)
+		}
+	}
+	if res := w.owner.do("GET", "/api/v1/owner/verify-queue?status=draft", nil); res.status != 422 || fieldErrors(res)["status"] == nil {
+		t.Fatalf("drafts are not in the owner queue: %d %v", res.status, res.body)
+	}
 	fix := entryBody("2026-11-03", 390, true)
 	resubmitted := data(w.nadia.do("PATCH", "/api/v1/student/entries/"+entryID, fix))
 	if resubmitted["status"] != "pending" || len(resubmitted["versions"].([]any)) != 1 {
@@ -84,6 +93,10 @@ func TestLogbook_F5_ReturnResubmitVerifyAndSign(t *testing.T) {
 	}
 	if res := w.owner.do("POST", "/api/v1/owner/entries/"+entryID+"/verify", nil); res.status != 409 {
 		t.Fatalf("verifying twice: %d", res.status)
+	}
+	if res := w.owner.do("GET", "/api/v1/owner/verify-queue?status=verified", nil); len(res.body["data"].([]any)) != 1 ||
+		res.body["data"].([]any)[0].(map[string]any)["entry"].(map[string]any)["status"] != "verified" {
+		t.Fatalf("verified tab: %v", res.body)
 	}
 
 	var canonical, keyEd, keyML string

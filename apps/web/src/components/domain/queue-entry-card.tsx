@@ -3,6 +3,7 @@
 import { CircleCheck, Eye, RotateCcw } from "lucide-react";
 import { useState, type Ref } from "react";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -39,6 +40,59 @@ type QueueEntryCardProps = {
   onCheckedChange?: (on: boolean) => void;
   ref?: Ref<HTMLElement>;
 };
+
+export function HandledEntryCard({ item }: { item: QueueItem }) {
+  const t = useT();
+  const { entry, student, agreementRole } = item;
+  const version = entry.current;
+  return (
+    <article
+      aria-label={t("{name}, week {week}", { name: student.name, week: entry.weekNo })}
+      className={cn(recordSurface, "flex flex-col gap-4 p-6")}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 pr-4">
+        <div className="flex items-center gap-3">
+          <Avatar initials={student.initials} />
+          <div className="flex flex-col">
+            <span className="text-body-sm font-semibold">
+              {t("{name} · Week {week}, {range}", {
+                name: student.name,
+                week: entry.weekNo,
+                range: formatDateRange(entry.weekStart, entry.weekEnd),
+              })}
+            </span>
+            <span className="text-caption text-text-muted">{item.project.title}</span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <CreditRoleChip role={version.role} degree={agreementRole.degree} />
+          <span className="text-h3 text-ink-navy tabular-nums">{formatHours(version.minutes)}</span>
+        </div>
+      </div>
+      <p className="text-body-sm whitespace-pre-line">{version.description}</p>
+      <div className="flex flex-wrap items-center gap-2 text-caption text-text-muted">
+        <Badge status={entry.status === "verified" ? "verified" : "returned"} />
+        {entry.status === "verified" && version.verifiedAt && (
+          <span>
+            {t("Verified {date} by {name}", {
+              date: formatDate(version.verifiedAt),
+              name: version.verifiedBy?.name ?? t("you"),
+            })}
+          </span>
+        )}
+        {entry.status === "returned" && version.returnedAt && (
+          <span>{t("Returned {date}", { date: formatDate(version.returnedAt) })}</span>
+        )}
+      </div>
+      {entry.status === "returned" && version.returnNote && (
+        <div className="flex flex-col gap-1 rounded-control border border-border bg-canvas p-3">
+          <span className="text-caption text-text-muted">{t("Your note")}</span>
+          <p className="text-body-sm break-words whitespace-pre-line">{version.returnNote}</p>
+        </div>
+      )}
+    </article>
+  );
+}
 
 export function QueueEntryCard({
   item,

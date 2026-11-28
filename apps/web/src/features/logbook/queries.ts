@@ -97,10 +97,17 @@ export async function uploadEvidence(file: File) {
   ).data;
 }
 
-export function useVerifyQueue() {
+export type QueueStatus = "pending" | "verified" | "returned";
+
+export function useVerifyQueue(status: QueueStatus = "pending", projectId?: string) {
   return useQuery({
-    queryKey: ["verifyQueue"],
-    queryFn: async () => unwrap(await api.GET("/owner/verify-queue")),
+    queryKey: ["verifyQueue", status, projectId ?? ""],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/owner/verify-queue", {
+          params: { query: { status, projectId: projectId || undefined } },
+        }),
+      ),
   });
 }
 

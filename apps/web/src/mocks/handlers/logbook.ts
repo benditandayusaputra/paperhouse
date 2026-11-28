@@ -225,14 +225,15 @@ export const handlers: HttpHandler[] = [
     const entry = findEntry(params.id);
     return entry ? HttpResponse.json({ data: entry }) : entryNotFound();
   }),
-  http.get(apiPath("/owner/verify-queue"), async () => {
+  http.get(apiPath("/owner/verify-queue"), async ({ request }) => {
     const state = await viewStateResponse();
     if (state instanceof Response) return state;
+    const status = new URL(request.url).searchParams.get("status") ?? "pending";
     const pending =
       state === "empty"
         ? []
         : story.entries
-            .filter((e) => e.status === "pending")
+            .filter((e) => e.status === status)
             .sort((a, b) =>
               (a.current.submittedAt ?? "").localeCompare(b.current.submittedAt ?? ""),
             );

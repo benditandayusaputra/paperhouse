@@ -226,7 +226,7 @@ func (h Logbook) Queue(c fiber.Ctx) error {
 			return domain.Validation(map[string]string{"projectId": "Unknown project."})
 		}
 	}
-	q, err := h.Service.Queue(c.Context(), ActorOf(c), projectID)
+	q, err := h.Service.Queue(c.Context(), ActorOf(c), projectID, c.Query("status"))
 	if err != nil {
 		return err
 	}

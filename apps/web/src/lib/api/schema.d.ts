@@ -2454,11 +2454,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pending entries of my projects, oldest first (D6) */
+        /** Entries of my projects by status (D6). Pending oldest first; verified and returned newest first. */
         get: {
             parameters: {
                 query?: {
                     projectId?: string;
+                    status?: "pending" | "verified" | "returned";
                 };
                 header?: never;
                 path?: never;

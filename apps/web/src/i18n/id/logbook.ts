@@ -174,4 +174,17 @@ export const logbook: Record<string, string> = {
     "Minggu {week} masih draf. Kirim agar {owner} bisa memverifikasinya.",
   "Open week {week}": "Buka minggu {week}",
   "Log week {week}": "Catat minggu {week}",
+  "Entry status": "Status entri",
+  "Loading entries": "Memuat entri",
+  "We could not load these entries": "Kami tidak dapat memuat entri ini",
+  "No verified entries yet": "Belum ada entri terverifikasi",
+  "No returned entries": "Tidak ada entri yang dikembalikan",
+  "Entries you verify are listed here, newest first.":
+    "Entri yang Anda verifikasi tampil di sini, terbaru di atas.",
+  "Entries you return with a note are listed here until the student sends them again.":
+    "Entri yang Anda kembalikan dengan catatan tampil di sini sampai mahasiswa mengirimnya lagi.",
+  "Verified {date} by {name}": "Diverifikasi {date} oleh {name}",
+  "Returned {date}": "Dikembalikan {date}",
+  "Your note": "Catatan Anda",
+  you: "Anda",
 };

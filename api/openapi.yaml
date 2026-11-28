@@ -1087,9 +1087,10 @@ paths:
   /owner/verify-queue:
     get:
       tags: [logbook]
-      summary: Pending entries of my projects, oldest first (D6)
+      summary: Entries of my projects by status (D6). Pending oldest first; verified and returned newest first.
       parameters:
         - { name: projectId, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, verified, returned], default: pending } }
       responses:
         '200':
           description: OK

@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -180,11 +181,21 @@ func (r *Logbook) DeleteEntry(ctx context.Context, id string) error {
 	return err
 }
 
-func (r *Logbook) QueueEntryIDs(ctx context.Context, ownerID, projectID string) ([]string, error) {
+var queueOrder = map[string]string{
+	domain.EntryPending:  "e.submitted_at, e.id",
+	domain.EntryVerified: "e.updated_at DESC, e.id",
+	domain.EntryReturned: "e.updated_at DESC, e.id",
+}
+
+func (r *Logbook) QueueEntryIDs(ctx context.Context, ownerID, projectID, status string) ([]string, error) {
+	order, ok := queueOrder[status]
+	if !ok {
+		return nil, fmt.Errorf("unknown queue status %q", status)
+	}
 	rows, err := Conn(ctx, r.pool).Query(ctx, `
 SELECT e.id FROM log_entries e JOIN agreements g ON g.id = e.agreement_id
-WHERE g.owner_id = $1 AND e.status = 'pending' AND ($2 = '' OR g.project_id::text = $2)
-ORDER BY e.submitted_at, e.id`, ownerID, projectID)
+WHERE g.owner_id = $1 AND e.status = $3 AND ($2 = '' OR g.project_id::text = $2)
+ORDER BY `+order, ownerID, projectID, status)
 	if err != nil {
 		return nil, err
 	}

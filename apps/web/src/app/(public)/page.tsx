@@ -16,10 +16,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { recordSurface } from "@/components/domain/record-card";
 import { SealBlock, VerificationSeal } from "@/components/domain/verification-seal";
 import { Avatar } from "@/components/ui/avatar";
+import { useScrollReveal } from "@/components/layout/scroll-reveal";
 import { Button } from "@/components/ui/button";
 import { sessionHome, useSession } from "@/features/me/queries";
 import { useT } from "@/i18n/i18n";
@@ -136,8 +137,10 @@ function Overline({ children }: { children: ReactNode }) {
 export default function Home() {
   const t = useT();
   const session = useSession();
+  const root = useRef<HTMLElement>(null);
+  useScrollReveal(root);
   return (
-    <main id="main" className="flex flex-col">
+    <main ref={root} id="main" className="flex flex-col">
       <section className="dotgrid border-b border-border">
         <div className="mx-auto grid w-full max-w-content items-center gap-16 px-4 py-16 md:px-6 md:py-22 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
           <div data-reveal className="flex flex-col gap-6">

@@ -306,4 +306,19 @@ export const projects: Record<string, string> = {
   "Publish it to get a public page that students can find and you can share.":
     "Terbitkan agar punya halaman publik yang bisa ditemukan mahasiswa dan bisa Anda bagikan.",
   "Last updated {date}": "Terakhir diperbarui {date}",
+  "Loading to do": "Memuat daftar tugas",
+  "We could not load your to do list": "Kami tidak dapat memuat daftar tugas Anda",
+  "Nothing to do right now. New applications, agreements and logs show up here.":
+    "Belum ada yang perlu dilakukan. Lamaran, perjanjian, dan logbook baru akan muncul di sini.",
+  "{name} applied for {need} and waits for your decision":
+    "{name} melamar {need} dan menunggu keputusan Anda",
+  "{name} was accepted and waits for you to complete the Research Agreement":
+    "{name} sudah diterima dan menunggu Anda melengkapi Perjanjian Riset",
+  "{name} requested a change to the Research Agreement":
+    "{name} meminta perubahan pada Perjanjian Riset",
+  "{name} logged week {week} on {date}": "{name} mencatat logbook minggu {week} pada {date}",
+  "Review application": "Tinjau lamaran",
+  "Complete agreement": "Lengkapi perjanjian",
+  "Revise agreement": "Revisi perjanjian",
+  "Review log": "Tinjau logbook",
 };

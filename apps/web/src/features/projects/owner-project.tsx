@@ -18,6 +18,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { useT, type T } from "@/i18n/i18n";
 import { ApiError, errorCode } from "@/lib/api/errors";
 import { formatDate, formatDateRange } from "@/lib/format";
+import { ProjectTodo } from "./project-todo";
 import { ShareButton } from "./share-button";
 import { useOwnerProject, type OwnerProject } from "./queries";
 
@@ -150,6 +151,7 @@ export function OwnerProjectDetail() {
           {t("Publish it to get a public page that students can find and you can share.")}
         </Alert>
       )}
+      {!draft && <ProjectTodo project={p} />}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label={t("Needs")} value={p.needCount} />
         <StatCard label={t("Applicants")} value={p.applicantCount} />

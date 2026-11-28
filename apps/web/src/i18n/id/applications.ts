@@ -248,4 +248,6 @@ export const applications: Record<string, string> = {
   "Write a reason between 5 and 500 characters.": "Tulis alasan antara 5 dan 500 karakter.",
   "Reason from {owner}": "Alasan dari {owner}",
   "Reason you gave": "Alasan yang Anda berikan",
+  "{count} to review": "{count} perlu ditinjau",
+  "{title} ({count} to review)": "{title} ({count} perlu ditinjau)",
 };

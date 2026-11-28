@@ -147,17 +147,37 @@ export function useOwnerAssistantNeeds() {
   };
 }
 
-export function useApplicants(needId: string | undefined) {
-  return useQuery({
-    queryKey: applicationKeys.need(needId ?? ""),
-    enabled: Boolean(needId),
+function needApplicantsQuery(needId: string) {
+  return {
+    queryKey: applicationKeys.need(needId),
     queryFn: async () =>
       unwrap(
         await api.GET("/owner/needs/{needId}/applications", {
-          params: { path: { needId: needId! } },
+          params: { path: { needId } },
         }),
       ).data,
-  });
+  };
+}
+
+export function useApplicants(needId: string | undefined) {
+  return useQuery({ ...needApplicantsQuery(needId ?? ""), enabled: Boolean(needId) });
+}
+
+export const awaitingDecision = (status: ApplicationStatus) =>
+  status === "submitted" || status === "shortlisted";
+
+export function useNeedApplicantLists(needIds: string[]) {
+  return useQueries({ queries: needIds.map(needApplicantsQuery) });
+}
+
+export function useAwaitingDecisionCounts(needIds: string[]) {
+  const results = useQueries({ queries: needIds.map(needApplicantsQuery) });
+  return new Map(
+    needIds.map((id, i) => [
+      id,
+      (results[i]?.data ?? []).filter((a) => awaitingDecision(a.status)).length,
+    ]),
+  );
 }
 
 export function useApplicant(id: string | undefined) {

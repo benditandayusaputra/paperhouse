@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/domain/confirm-dialog";
 import { PageSkeleton } from "@/components/domain/page-skeleton";
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -19,7 +20,9 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatTime, formatWeeklyHours } from "@/lib/format";
 import {
   useApplicant,
+  awaitingDecision,
   useApplicants,
+  useAwaitingDecisionCounts,
   useBulkDecide,
   useDecide,
   useOwnerAssistantNeeds,
@@ -36,8 +39,7 @@ import {
   type TimelineItem,
 } from "./status";
 
-const decidable = (status: ApplicantSummary["status"]) =>
-  status === "submitted" || status === "shortlisted";
+const decidable = awaitingDecision;
 
 function personLine(person: ApplicantSummary["student"], t: T) {
   return [
@@ -456,6 +458,8 @@ export function Applicants() {
   const needId = current?.need.id;
   const appId = search.get("app") ?? undefined;
   const applicants = useApplicants(current?.need.id);
+  const awaiting = useAwaitingDecisionCounts(owned.needs.map((n) => n.need.id));
+  const awaitingTotal = [...awaiting.values()].reduce((sum, n) => sum + n, 0);
 
   const href = (next: { need?: string; app?: string | null }) => {
     const params = new URLSearchParams();
@@ -524,9 +528,14 @@ export function Applicants() {
       ) : (
         <>
           <div className="flex max-w-xl flex-col gap-1.5">
-            <label htmlFor="need-picker" className="text-body-sm font-medium">
-              {t("Need")}
-            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="need-picker" className="text-body-sm font-medium">
+                {t("Need")}
+              </label>
+              {awaitingTotal > 0 && (
+                <Badge status="pending">{t("{count} to review", { count: awaitingTotal })}</Badge>
+              )}
+            </div>
             <select
               id="need-picker"
               value={current?.need.id ?? ""}
@@ -542,7 +551,12 @@ export function Applicants() {
                     .filter((n) => n.project.id === p.id)
                     .map((n) => (
                       <option key={n.need.id} value={n.need.id}>
-                        {n.need.title}
+                        {awaiting.get(n.need.id)
+                          ? t("{title} ({count} to review)", {
+                              title: n.need.title,
+                              count: awaiting.get(n.need.id) ?? 0,
+                            })
+                          : n.need.title}
                       </option>
                     ))}
                 </optgroup>

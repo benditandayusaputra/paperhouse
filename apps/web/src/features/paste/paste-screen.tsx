@@ -364,7 +364,12 @@ function DraftForm({ projectId, draft }: { projectId: string; draft: PasteDraft 
         )}
 
         <Field
-          label={type === "informant" ? t("Who (optional)") : t("Description (optional)")}
+          label={t("Description (optional)")}
+          hint={
+            type === "informant"
+              ? t("Who you want to interview, for example their role and experience.")
+              : undefined
+          }
           error={errors.description?.message}
           counter={`${(watch("description") ?? "").length} / 1000`}
         >

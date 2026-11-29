@@ -211,7 +211,8 @@ export const projects: Record<string, string> = {
   "Need type": "Jenis kebutuhan",
   "Role title": "Judul peran",
   Title: "Judul",
-  "Who (optional)": "Siapa (opsional)",
+  "Who you want to interview, for example their role and experience.":
+    "Siapa yang ingin Anda wawancarai, misalnya peran dan pengalamannya.",
   "Description (optional)": "Deskripsi (opsional)",
   "Pick what this person will do. You set the degree (lead, equal, supporting) in the agreement.":
     "Pilih apa yang akan dikerjakan orang ini. Tingkatnya (utama, setara, pendukung) Anda atur di perjanjian.",

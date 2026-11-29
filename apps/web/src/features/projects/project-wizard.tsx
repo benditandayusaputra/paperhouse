@@ -291,17 +291,22 @@ function NeedsList({ project, onEdit }: { project: OwnerProject; onEdit: (id: st
           {project.needs.map((need) => (
             <li
               key={need.id}
-              className="flex flex-wrap items-center gap-3 border-b border-border py-3 last:border-b-0"
+              className="flex items-start gap-3 border-b border-border py-3 last:border-b-0"
             >
-              <NeedTypeChip type={need.type} />
-              <span className="min-w-0 grow text-body-sm">
-                {need.title}
-                <span className="text-text-muted"> · {needMeta(need, t)}</span>
-              </span>
-              {need.type === "funds" && <Chip variant="simulation">{t("Simulation")}</Chip>}
+              <div className="flex min-w-0 grow flex-col gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <NeedTypeChip type={need.type} />
+                  {need.type === "funds" && <Chip variant="simulation">{t("Simulation")}</Chip>}
+                </div>
+                <span className="text-body-sm">
+                  {need.title}
+                  <span className="text-text-muted"> · {needMeta(need, t)}</span>
+                </span>
+              </div>
               <Button
                 variant="tertiary"
                 size="sm"
+                className="shrink-0"
                 onClick={() => onEdit(need.id)}
                 aria-label={t("Edit {title}", { title: need.title })}
               >
